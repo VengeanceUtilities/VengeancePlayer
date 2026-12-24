@@ -156,13 +156,18 @@ object Updater {
     }
 
     private val semVerRegex =
-        Regex("""(?i)\bv?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?\b""")
+        Regex("""(?i)\bv?(\d+)\.(\d+)(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?\b""")
 
     private fun parseSemVerOrNull(text: String): SemVer? {
         val match = semVerRegex.find(text) ?: return null
         val major = match.groupValues.getOrNull(1)?.toIntOrNull() ?: return null
         val minor = match.groupValues.getOrNull(2)?.toIntOrNull() ?: return null
-        val patch = match.groupValues.getOrNull(3)?.toIntOrNull() ?: return null
+        val patch =
+            match.groupValues
+                .getOrNull(3)
+                ?.takeIf { it.isNotBlank() }
+                ?.toIntOrNull()
+                ?: 0
         val preReleaseText = match.groupValues.getOrNull(4)?.takeIf { it.isNotBlank() }
         val preRelease =
             preReleaseText
@@ -294,8 +299,9 @@ object Updater {
             getCachedReleases().firstOrNull { isSameVersion(getReleaseVersionName(it), version) }?.let {
                 return@runCatchingCancellable it
             }
-            val versionName = parseSemVerOrNull(version)?.normalizedName() ?: version.trim().removePrefix("v")
-            for (tag in listOf("v$versionName", versionName)) {
+            val rawVersion = version.trim().removePrefix("v").removePrefix("V")
+            val versionName = parseSemVerOrNull(version)?.normalizedName() ?: rawVersion
+            for (tag in listOf("v$versionName", versionName, "v$rawVersion", rawVersion).distinct()) {
                 val response = client.get("https://api.github.com/repos/$releaseOwner/$releaseRepo/releases/tags/${Uri.encode(tag)}") {
                     headers {
                         append("Accept", "application/vnd.github+json")
