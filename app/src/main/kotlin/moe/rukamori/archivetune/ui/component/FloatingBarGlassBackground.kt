@@ -28,6 +28,10 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
+import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 val isGlassBackgroundSupported: Boolean
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -43,6 +47,19 @@ fun FloatingBarGlassBackground(
     pureBlack: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val disableAnimations = LocalAnimationsDisabled.current
+    if (disableAnimations) {
+        Box(
+            modifier =
+                modifier.helioxSurface(
+                    shape = shape,
+                    role = UiSurfaceRole.BOTTOM_BAR,
+                    pureBlack = pureBlack,
+                    styleOverride = UiSurfaceStyle.MATTE,
+                ),
+        )
+        return
+    }
     if (!isGlassBackgroundSupported) {
         FloatingBarBlurBackground(
             hazeState = hazeState,

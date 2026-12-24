@@ -99,8 +99,9 @@ fun AmbientMeshBackground(
     baseColor: Color = VengeanceVoidBlack,
 ) {
     val disableAnimations = LocalAnimationsDisabled.current
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
     val timeState: State<Float> =
-        if (disableAnimations) {
+        if (disableAnimations || effectiveStyle == moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE) {
             remember { mutableFloatStateOf(0f) }
         } else {
             val infiniteTransition = rememberInfiniteTransition(label = "AmbientMeshTransition")
@@ -116,7 +117,10 @@ fun AmbientMeshBackground(
             )
         }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        !disableAnimations &&
+        effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE
+    ) {
         val shader = remember { RuntimeShader(AMBIENT_MESH_AGSL) }
         Canvas(
             modifier =
@@ -197,6 +201,31 @@ fun Modifier.vengeanceLiquidGlass(
 ): Modifier =
     composed {
         val activePalette = palette ?: LocalCoverGlassPalette.current
+        val disableAnimations = LocalAnimationsDisabled.current
+        val requestedStyle = LocalUiSurfaceStyle.current
+        val effectiveStyle = resolveEffectiveUiSurfaceStyle(requestedStyle, disableAnimations)
+        val isFallbackGradient = isUiSurfaceLiquidGlassFallbackActive(requestedStyle, disableAnimations)
+
+        if (effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.LIQUID_GLASS) {
+            return@composed Modifier.helioxSurface(
+                shape = shape,
+                role =
+                    when (surfaceLevel) {
+                        VengeanceGlassSurfaceLevel.FloatingPill -> UiSurfaceRole.PILL
+                        VengeanceGlassSurfaceLevel.CardSurface -> UiSurfaceRole.CARD
+                        VengeanceGlassSurfaceLevel.BaseCanvas -> UiSurfaceRole.BOTTOM_BAR
+                    },
+                baseColor =
+                    if (isFallbackGradient) {
+                        lerp(VengeanceVoidBlack, activePalette.ambientDark, 0.35f)
+                    } else {
+                        null
+                    },
+                accentColor = activePalette.vibrantAccent,
+                showBorder = showSpecularBorder,
+            )
+        }
+
         drawWithCache {
             val outline: Outline = shape.createOutline(size, layoutDirection, this)
             val clipPath = Path().apply { addOutline(outline) }

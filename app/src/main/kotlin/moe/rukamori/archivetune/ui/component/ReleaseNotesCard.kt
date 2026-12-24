@@ -24,9 +24,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.utils.Updater
 
 @Composable
@@ -41,15 +44,22 @@ fun ReleaseNotesCard() {
         }
     }
 
+    val cardShape = CardDefaults.shape
     Card(
         modifier =
             Modifier
                 .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                .fillMaxWidth()
+                .helioxSurface(
+                    shape = cardShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp),
+                ),
+        shape = cardShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp),
+                containerColor = Color.Transparent,
             ),
     ) {
         Column(

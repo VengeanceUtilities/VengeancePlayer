@@ -101,6 +101,8 @@ import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.NewsItem
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.viewmodels.NewsUiState
 import moe.rukamori.archivetune.viewmodels.NewsViewModel
 import java.time.Instant
@@ -418,22 +420,22 @@ private fun NewsCard(
     val hasId = item.id.isNotEmpty()
     var fullImageUrl by remember { mutableStateOf<String?>(null) }
 
+    val cardShape = MaterialTheme.shapes.extraLarge
     ElevatedCard(
         onClick = { if (hasId) onNavigateToArticle() },
         enabled = hasId,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = cardShape,
         colors =
             CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = Color.Transparent,
             ),
-        elevation =
-            CardDefaults.elevatedCardElevation(
-                defaultElevation = 2.dp,
-                pressedElevation = 6.dp,
-                focusedElevation = 4.dp,
-                hoveredElevation = 4.dp,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
+        modifier =
+            modifier.helioxSurface(
+                shape = cardShape,
+                role = UiSurfaceRole.CARD,
+                baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
-        modifier = modifier,
     ) {
         Column {
             if (hasImages) {

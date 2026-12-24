@@ -70,6 +70,8 @@ import androidx.graphics.shapes.RoundedPolygon
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.updates.WhatsNewCategory
 import moe.rukamori.archivetune.viewmodels.WhatsNewContent
 import moe.rukamori.archivetune.viewmodels.WhatsNewState
@@ -99,16 +101,22 @@ fun WhatsNewDialog(
             usePlatformDefaultWidth = false,
         ),
     ) {
+        val dialogShape = MaterialTheme.shapes.extraLarge
         Surface(
             modifier = modifier
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .heightIn(max = 720.dp)
-                .semantics { paneTitle = dialogTitle },
-            shape = MaterialTheme.shapes.extraLarge,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+                .semantics { paneTitle = dialogTitle }
+                .helioxSurface(
+                    shape = dialogShape,
+                    role = UiSurfaceRole.DIALOG,
+                    baseColor = AlertDialogDefaults.containerColor,
+                ),
+            shape = dialogShape,
+            color = Color.Transparent,
+            tonalElevation = 0.dp,
         ) {
             Column {
                 key(state.version) {

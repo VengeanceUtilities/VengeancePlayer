@@ -43,6 +43,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,6 +67,7 @@ fun LibraryMediaListCard(
     val interactionSource = remember { MutableInteractionSource() }
     val scale by rememberLibraryPressScale(interactionSource, pressedScale = 0.98f)
 
+    val cardShape = MaterialTheme.shapes.largeIncreased
     Row(
         modifier =
             modifier
@@ -73,8 +76,13 @@ fun LibraryMediaListCard(
                     scaleX = scale
                     scaleY = scale
                     alpha = contentAlpha
-                }.clip(MaterialTheme.shapes.largeIncreased)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                }.clip(cardShape)
+                .helioxSurface(
+                    shape = cardShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    accentColor = sourceColor,
+                )
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = ripple(),

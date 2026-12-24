@@ -141,6 +141,7 @@ val MiniPlayerLastAnchorKey = intKey("miniPlayerLastAnchor")
 val MiniPlayerBackgroundStyleKey = stringKey("miniPlayerBackgroundStyle")
 val NavigationBarBackgroundStyleKey = stringKey("navigationBarBackgroundStyle")
 val NavigationBarModeKey = stringKey("navigationBarMode")
+val UiSurfaceStyleKey = stringKey("uiSurfaceStyle")
 
 enum class AodThumbnailShape {
     ROUNDED,
@@ -778,6 +779,12 @@ enum class NavigationBarBackgroundStyle {
     BLUR,
     ACRYLIC,
     GLASS,
+}
+
+enum class UiSurfaceStyle {
+    MATTE,
+    GLOSSY,
+    LIQUID_GLASS,
 }
 
 enum class NavigationBarMode {

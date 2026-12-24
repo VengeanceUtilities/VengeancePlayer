@@ -105,6 +105,9 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.HISTORY_DURATION_DEFAULT
 import moe.rukamori.archivetune.constants.HISTORY_DURATION_RANGE
 import moe.rukamori.archivetune.ui.player.EditorialMorphShape
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceOverlay
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -164,13 +167,18 @@ private fun preferenceItemShapes(
 @Composable
 private fun preferenceItemColors(): ListItemColors {
     val colorScheme = MaterialTheme.colorScheme
+    val containerColor =
+        helioxSurfaceContainerColor(
+            role = UiSurfaceRole.SETTINGS_TILE,
+            baseColor = colorScheme.surfaceContainerLow,
+        )
     return ListItemDefaults.segmentedColors(
-        containerColor = colorScheme.surfaceContainerLow,
+        containerColor = containerColor,
         contentColor = colorScheme.onSurface,
         supportingContentColor = colorScheme.onSurfaceVariant,
         trailingContentColor = colorScheme.onSurfaceVariant,
-        disabledContainerColor = colorScheme.surfaceContainerLow,
-        selectedContainerColor = colorScheme.surfaceContainerLow,
+        disabledContainerColor = containerColor,
+        selectedContainerColor = containerColor,
         selectedContentColor = colorScheme.onSurface,
         selectedSupportingContentColor = colorScheme.onSurfaceVariant,
         selectedTrailingContentColor = colorScheme.onSurfaceVariant,
@@ -232,12 +240,17 @@ private fun PreferenceListItem(
     val isPressed by interactionSource.collectIsPressedAsState()
     val isChecked = checked == true
 
+    val restingShape = shape ?: preferenceItemShapeForPosition(groupPosition)
     val itemModifier =
         modifier
             .fillMaxWidth()
             .padding(
                 horizontal = if (inGroup) 0.dp else 16.dp,
                 vertical = if (inGroup) 0.dp else 3.dp,
+            )
+            .helioxSurfaceOverlay(
+                shape = restingShape,
+                role = UiSurfaceRole.SETTINGS_TILE,
             )
 
     val leadingContent: (@Composable () -> Unit)? =

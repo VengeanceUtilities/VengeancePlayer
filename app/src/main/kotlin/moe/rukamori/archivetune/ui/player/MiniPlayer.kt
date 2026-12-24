@@ -58,6 +58,8 @@ import moe.rukamori.archivetune.constants.NavigationBarMode
 import moe.rukamori.archivetune.constants.SwipeSensitivityKey
 import moe.rukamori.archivetune.ui.component.FloatingBarBlurBackground
 import moe.rukamori.archivetune.ui.component.FloatingBarGlassBackground
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.ui.theme.PlayerColorExtractor
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -315,7 +317,13 @@ private fun MiniPlayerBackground(
     when (style) {
         MiniPlayerBackgroundStyle.THEME -> {
             Box(
-                modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                modifier =
+                    modifier.helioxSurface(
+                        shape = shape,
+                        role = UiSurfaceRole.PILL,
+                        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        pureBlack = pureBlack,
+                    ),
             )
         }
 

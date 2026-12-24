@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.viewmodels.MoodAndGenresArtworkState
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -76,9 +78,16 @@ internal fun SearchGenreTile(
     Card(
         onClick = onClick,
         shape = tileShape,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         border = BorderStroke(1.dp, accent),
-        modifier = modifier,
+        modifier =
+            modifier.helioxSurface(
+                shape = tileShape,
+                role = UiSurfaceRole.CARD,
+                baseColor = colors.surfaceContainerLow,
+                accentColor = accent,
+                showBorder = false,
+            ),
     ) {
         Layout(
             content = {

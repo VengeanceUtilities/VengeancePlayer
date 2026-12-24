@@ -327,7 +327,13 @@ import moe.rukamori.archivetune.ui.theme.DefaultThemeColor
 import moe.rukamori.archivetune.ui.theme.extractThemeColor
 import moe.rukamori.archivetune.ui.theme.extractWallpaperThemeColor
 import moe.rukamori.archivetune.ui.utils.LocalIsTvDevice
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
+import moe.rukamori.archivetune.constants.UiSurfaceStyleKey
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
+import moe.rukamori.archivetune.ui.vengeance.LocalPureBlack
+import moe.rukamori.archivetune.ui.vengeance.LocalUiSurfaceStyle
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
 import moe.rukamori.archivetune.ui.vengeance.rememberCoverGlassPalette
 import moe.rukamori.archivetune.ui.utils.TvRippleThemeConfiguration
 import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
@@ -801,6 +807,10 @@ class MainActivity : ComponentActivity() {
                 }
             val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
             val pureBlack = pureBlackEnabled && useDarkTheme
+            val uiSurfaceStyle by rememberEnumPreference(
+                UiSurfaceStyleKey,
+                defaultValue = UiSurfaceStyle.LIQUID_GLASS,
+            )
 
             val customThemeSeedPalette =
                 remember(customThemeColorValue) {
@@ -914,7 +924,11 @@ class MainActivity : ComponentActivity() {
                     }
 
                 if (shouldShowOnboarding) {
-                    CompositionLocalProvider(LocalAnimationsDisabled provides disableAnimations) {
+                    CompositionLocalProvider(
+                        LocalAnimationsDisabled provides disableAnimations,
+                        LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalPureBlack provides pureBlack,
+                    ) {
                         if (showOnboardingLogin) {
                             CompositionLocalProvider(
                                 LocalPlayerAwareWindowInsets provides WindowInsets.systemBars,
@@ -947,6 +961,8 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(
                         LocalPlayerAwareWindowInsets provides WindowInsets.systemBars,
                         LocalAnimationsDisabled provides disableAnimations,
+                        LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalPureBlack provides pureBlack,
                     ) {
                         AppUpdateScreen(
                             navController = navController,
@@ -1765,6 +1781,8 @@ class MainActivity : ComponentActivity() {
                         LocalSyncUtils provides syncUtils,
                         LocalIsTvDevice provides isTvDevice,
                         LocalCoverGlassPalette provides coverGlassPalette,
+                        LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalPureBlack provides pureBlack,
                         LocalRippleThemeConfiguration provides
                             if (isTvDevice) TvRippleThemeConfiguration else LocalRippleThemeConfiguration.current,
                         moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState provides bottomSheetPageState,
@@ -1816,7 +1834,12 @@ class MainActivity : ComponentActivity() {
                                         )
                                     } else {
                                         NavigationRail(
-                                            containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                            containerColor =
+                                                helioxSurfaceContainerColor(
+                                                    role = UiSurfaceRole.BOTTOM_BAR,
+                                                    baseColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                                    pureBlack = pureBlack,
+                                                ),
                                             contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                             header = { Spacer(Modifier.height(24.dp)) },
                                         ) {

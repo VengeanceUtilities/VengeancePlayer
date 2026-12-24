@@ -61,6 +61,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.ui.utils.LocalIsTvDevice
 import moe.rukamori.archivetune.ui.utils.top
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 val LocalBottomSheetPageState = compositionLocalOf { BottomSheetPageState() }
 
@@ -130,6 +132,7 @@ fun BottomSheetPage(
             ),
         modifier = modifier,
     ) {
+        val sheetShape = ShapeDefaults.Large.top()
         Column(
             modifier =
                 Modifier
@@ -137,8 +140,12 @@ fun BottomSheetPage(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
                     .padding(top = 100.dp) // Give enough space from top
-                    .clip(ShapeDefaults.Large.top())
-                    .background(background)
+                    .clip(sheetShape)
+                    .helioxSurface(
+                        shape = sheetShape,
+                        role = UiSurfaceRole.SHEET,
+                        baseColor = background,
+                    )
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(
                             onDragEnd = {

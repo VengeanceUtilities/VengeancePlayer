@@ -70,6 +70,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 @Composable
 fun DefaultDialog(
@@ -97,10 +99,17 @@ fun DefaultDialog(
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
+                modifier =
+                    Modifier
+                        .heightIn(max = maxHeight)
+                        .helioxSurface(
+                            shape = AlertDialogDefaults.shape,
+                            role = UiSurfaceRole.DIALOG,
+                            baseColor = AlertDialogDefaults.containerColor,
+                        ),
                 shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     modifier = modifier.padding(24.dp),
@@ -194,10 +203,17 @@ fun ActionPromptDialog(
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
+                modifier =
+                    Modifier
+                        .heightIn(max = maxHeight)
+                        .helioxSurface(
+                            shape = AlertDialogDefaults.shape,
+                            role = UiSurfaceRole.DIALOG,
+                            baseColor = AlertDialogDefaults.containerColor,
+                        ),
                 shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -278,10 +294,17 @@ fun ListDialog(
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
+                modifier =
+                    Modifier
+                        .heightIn(max = maxHeight)
+                        .helioxSurface(
+                            shape = AlertDialogDefaults.shape,
+                            role = UiSurfaceRole.DIALOG,
+                            baseColor = AlertDialogDefaults.containerColor,
+                        ),
                 shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,

@@ -1518,4 +1518,10 @@
         <item quantity="other">%d songs couldn\'t be imported</item>
     </plurals>
     <string name="import_result_failed_items">Couldn\'t import</string>
+    <string name="ui_surface_style">Surface style</string>
+    <string name="ui_surface_style_desc">Switch live between Matte, Glossy, and Liquid Glass across the app</string>
+    <string name="ui_surface_style_matte">Matte</string>
+    <string name="ui_surface_style_glossy">Glossy</string>
+    <string name="ui_surface_style_liquid_glass">Liquid Glass</string>
+    <string name="ui_surface_style_fallback_notice">Liquid Glass falls back to Matte/Gradient on Android &lt; 13 or with animations disabled</string>
 </resources>

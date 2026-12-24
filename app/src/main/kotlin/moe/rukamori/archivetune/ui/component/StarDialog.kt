@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,11 +64,18 @@ fun StarDialog(
         onDismissRequest = onDismissRequest,
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .helioxSurface(
+                        shape = AlertDialogDefaults.shape,
+                        role = UiSurfaceRole.DIALOG,
+                        baseColor = AlertDialogDefaults.containerColor,
+                    ),
             shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
+            color = androidx.compose.ui.graphics.Color.Transparent,
             contentColor = AlertDialogDefaults.textContentColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+            tonalElevation = 0.dp,
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Row(

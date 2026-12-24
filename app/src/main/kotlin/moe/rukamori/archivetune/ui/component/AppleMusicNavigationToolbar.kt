@@ -56,7 +56,11 @@ import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.NavigationBarHeight
 import moe.rukamori.archivetune.constants.NavigationBarMaxWidth
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.ui.screens.Screens
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
+import moe.rukamori.archivetune.ui.vengeance.rememberEffectiveUiSurfaceStyle
 
 @Composable
 internal fun AppleMusicNavigationToolbar(
@@ -85,6 +89,8 @@ internal fun AppleMusicNavigationToolbar(
         label = "appleMusicSelectionAlpha",
     )
     val indicatorColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+    val effectiveSurfaceStyle = rememberEffectiveUiSurfaceStyle()
+    val useGlassBar = effectiveSurfaceStyle == UiSurfaceStyle.LIQUID_GLASS
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -102,12 +108,25 @@ internal fun AppleMusicNavigationToolbar(
         ) {
             if (groupedItems.isNotEmpty()) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(shape)) {
-                    FloatingBarGlassBackground(
-                        hazeState = hazeState,
-                        shape = shape,
-                        pureBlack = pureBlack,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (useGlassBar) {
+                        FloatingBarGlassBackground(
+                            hazeState = hazeState,
+                            shape = shape,
+                            pureBlack = pureBlack,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .helioxSurface(
+                                        shape = shape,
+                                        role = UiSurfaceRole.BOTTOM_BAR,
+                                        pureBlack = pureBlack,
+                                    ),
+                        )
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
@@ -148,12 +167,25 @@ internal fun AppleMusicNavigationToolbar(
             }
             if (hasSearch) {
                 Box(modifier = Modifier.size(NavigationBarHeight).clip(shape)) {
-                    FloatingBarGlassBackground(
-                        hazeState = hazeState,
-                        shape = shape,
-                        pureBlack = pureBlack,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (useGlassBar) {
+                        FloatingBarGlassBackground(
+                            hazeState = hazeState,
+                            shape = shape,
+                            pureBlack = pureBlack,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .helioxSurface(
+                                        shape = shape,
+                                        role = UiSurfaceRole.BOTTOM_BAR,
+                                        pureBlack = pureBlack,
+                                    ),
+                        )
+                    }
                     AppleMusicNavigationItem(
                         screen = Screens.Search,
                         selected = isSelected(Screens.Search),

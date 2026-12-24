@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.playback.VengeanceAudioBassAnalyzer
 
 private const val BASS_AURA_AGSL = """
@@ -171,8 +172,12 @@ fun CoverStageWithBassAura(
         label = "GyroY",
     )
 
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !disableAnimations) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !disableAnimations &&
+            effectiveStyle == UiSurfaceStyle.LIQUID_GLASS
+        ) {
             val auraShader = remember { RuntimeShader(BASS_AURA_AGSL) }
             Canvas(
                 modifier =

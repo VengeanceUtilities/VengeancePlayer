@@ -167,6 +167,8 @@ import moe.rukamori.archivetune.ui.utils.highRes
 import moe.rukamori.archivetune.ui.utils.tvFocusIndicationOrNull
 import moe.rukamori.archivetune.ui.vengeance.AmbientMeshBackground
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.rememberLowDataModeActive
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -469,11 +471,17 @@ fun PlayerTopActions(
                         context.startActivity(Intent.createChooser(intent, null))
                     },
                     shape = RoundedCornerShape(14.dp),
-                    color = textBackgroundColor.copy(alpha = 0.12f),
+                    color = Color.Transparent,
                     modifier =
                         Modifier
                             .height(44.dp)
-                            .width(44.dp),
+                            .width(44.dp)
+                            .helioxSurface(
+                                shape = RoundedCornerShape(14.dp),
+                                role = UiSurfaceRole.PLAYER_OVERLAY,
+                                baseColor = textBackgroundColor.copy(alpha = 0.12f),
+                                accentColor = textBackgroundColor,
+                            ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
@@ -488,16 +496,27 @@ fun PlayerTopActions(
                 Surface(
                     onClick = { playerConnection.toggleLike() },
                     shape = RoundedCornerShape(14.dp),
-                    color =
-                        if (currentSongLiked) {
-                            MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
-                        } else {
-                            textBackgroundColor.copy(alpha = 0.12f)
-                        },
+                    color = Color.Transparent,
                     modifier =
                         Modifier
                             .height(44.dp)
-                            .width(44.dp),
+                            .width(44.dp)
+                            .helioxSurface(
+                                shape = RoundedCornerShape(14.dp),
+                                role = UiSurfaceRole.PLAYER_OVERLAY,
+                                baseColor =
+                                    if (currentSongLiked) {
+                                        MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
+                                    } else {
+                                        textBackgroundColor.copy(alpha = 0.12f)
+                                    },
+                                accentColor =
+                                    if (currentSongLiked) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        textBackgroundColor
+                                    },
+                            ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
@@ -541,11 +560,17 @@ fun PlayerTopActions(
                         }
                     },
                     shape = RoundedCornerShape(14.dp),
-                    color = textBackgroundColor.copy(alpha = 0.12f),
+                    color = Color.Transparent,
                     modifier =
                         Modifier
                             .height(44.dp)
-                            .width(44.dp),
+                            .width(44.dp)
+                            .helioxSurface(
+                                shape = RoundedCornerShape(14.dp),
+                                role = UiSurfaceRole.PLAYER_OVERLAY,
+                                baseColor = textBackgroundColor.copy(alpha = 0.12f),
+                                accentColor = textBackgroundColor,
+                            ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
@@ -1325,8 +1350,16 @@ fun PlayerPlaybackControls(
                             },
                             enabled = canSkipPrevious,
                             shape = RoundedCornerShape(largeRadius),
-                            color = textBackgroundColor.copy(alpha = 0.15f),
-                            modifier = Modifier.size(large),
+                            color = Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .size(large)
+                                    .helioxSurface(
+                                        shape = RoundedCornerShape(largeRadius),
+                                        role = UiSurfaceRole.PLAYER_OVERLAY,
+                                        baseColor = textBackgroundColor.copy(alpha = 0.15f),
+                                        accentColor = textBackgroundColor,
+                                    ),
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -1400,8 +1433,16 @@ fun PlayerPlaybackControls(
                             },
                             enabled = canSkipNext,
                             shape = RoundedCornerShape(largeRadius),
-                            color = textBackgroundColor.copy(alpha = 0.15f),
-                            modifier = Modifier.size(large),
+                            color = Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .size(large)
+                                    .helioxSurface(
+                                        shape = RoundedCornerShape(largeRadius),
+                                        role = UiSurfaceRole.PLAYER_OVERLAY,
+                                        baseColor = textBackgroundColor.copy(alpha = 0.15f),
+                                        accentColor = textBackgroundColor,
+                                    ),
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),

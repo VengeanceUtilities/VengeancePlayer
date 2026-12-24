@@ -18,9 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 /**
  * A Material 3 Expressive style settings group component
@@ -47,15 +50,21 @@ fun Material3SettingsGroup(
         }
 
         // Settings card
+        val groupShape = RoundedCornerShape(24.dp)
         Card(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .animateContentSize(),
-            shape = RoundedCornerShape(24.dp),
+                    .animateContentSize()
+                    .helioxSurface(
+                        shape = groupShape,
+                        role = UiSurfaceRole.CARD,
+                        baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    ),
+            shape = groupShape,
             colors =
                 CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    containerColor = Color.Transparent,
                 ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {

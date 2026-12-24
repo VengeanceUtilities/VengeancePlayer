@@ -33,6 +33,8 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.findViewTreeNavigationEventDispatcherOwner
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.back.BackOwnershipPolicy
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,13 +51,18 @@ fun BackAwareModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    val resolvedContainerColor =
+        helioxSurfaceContainerColor(
+            role = UiSurfaceRole.SHEET,
+            baseColor = containerColor,
+        )
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         shape = shape,
-        containerColor = containerColor,
+        containerColor = resolvedContainerColor,
         contentColor = contentColor,
         dragHandle = dragHandle,
         contentWindowInsets = contentWindowInsets,

@@ -27,6 +27,8 @@ import org.gradle.api.tasks.TaskAction
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
@@ -42,6 +44,10 @@ abstract class GenerateIconPackTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val svgDirectory: DirectoryProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val rasterDirectory: DirectoryProperty
 
     @get:Input
     abstract val applicationId: Property<String>
@@ -99,8 +105,22 @@ abstract class GenerateIconPackTask : DefaultTask() {
                     throw GradleException("IconPack generated identifier collision for Id \"$id\".")
                 }
 
-                val sourceFile = resolveSource(source)
-                val analysis = analyzeSvg(sourceFile)
+                val (sourceFile, isSvg) = resolveSource(source)
+                val drawableName = "icon_pack_$hash"
+                val targetFile = File(resourcesDirectory, "drawable-nodpi/$drawableName.png")
+                targetFile.parentFile.mkdirs()
+                val analysis =
+                    if (isSvg) {
+                        val svgAnalysis = analyzeSvg(sourceFile)
+                        rasterizeSvg(sourceFile, targetFile)
+                        svgAnalysis
+                    } else {
+                        rasterizeBitmap(sourceFile, targetFile)
+                        SvgAnalysis(
+                            hasIntegratedBackground = targetFile.readOpaqueCornerColor() != null,
+                            recommendedBackgroundColor = DefaultTransparentIconBackground,
+                        )
+                    }
                 val hasIntegratedBackground =
                     when (backgroundMode.lowercase()) {
                         "" -> {
@@ -122,10 +142,6 @@ abstract class GenerateIconPackTask : DefaultTask() {
                             )
                         }
                     }
-                val drawableName = "icon_pack_$hash"
-                val targetFile = File(resourcesDirectory, "drawable-nodpi/$drawableName.png")
-                targetFile.parentFile.mkdirs()
-                rasterizeSvg(sourceFile, targetFile)
                 val backgroundColor =
                     if (configuredBackgroundColor.isEmpty()) {
                         if (hasIntegratedBackground) {
@@ -185,20 +201,62 @@ abstract class GenerateIconPackTask : DefaultTask() {
             ?: throw GradleException("IconPack metadata.json must contain a JSON array.")
     }
 
-    private fun resolveSource(source: String): File {
-        if (!source.endsWith(".svg", ignoreCase = true) ||
-            source.contains('/') ||
-            source.contains('\\')
-        ) {
-            throw GradleException("IconPack Source \"$source\" must be an SVG basename.")
+    private fun resolveSource(source: String): Pair<File, Boolean> {
+        if (source.contains('/') || source.contains('\\')) {
+            throw GradleException("IconPack Source \"$source\" must be a file basename.")
         }
 
-        val root = svgDirectory.get().asFile.canonicalFile
+        val isSvg = source.endsWith(".svg", ignoreCase = true)
+        val isRaster =
+            source.endsWith(".png", ignoreCase = true) ||
+                source.endsWith(".jpg", ignoreCase = true) ||
+                source.endsWith(".jpeg", ignoreCase = true)
+        if (!isSvg && !isRaster) {
+            throw GradleException("IconPack Source \"$source\" must be an .svg, .png, or .jpg/.jpeg file.")
+        }
+
+        val root = (if (isSvg) svgDirectory else rasterDirectory).get().asFile.canonicalFile
         val sourceFile = File(root, source).canonicalFile
         if (sourceFile.parentFile != root || !sourceFile.isFile) {
             throw GradleException("IconPack Source \"$source\" is missing from ${root.path}.")
         }
-        return sourceFile
+        return sourceFile to isSvg
+    }
+
+    private fun rasterizeBitmap(
+        sourceFile: File,
+        targetFile: File,
+    ) {
+        val loaded =
+            try {
+                ImageIO.read(sourceFile)
+            } catch (error: Exception) {
+                throw GradleException("Unable to read IconPack raster \"${sourceFile.name}\".", error)
+            } ?: throw GradleException("IconPack Source \"${sourceFile.name}\" is not a valid image.")
+
+        val outputImage = BufferedImage(IconRasterSize, IconRasterSize, BufferedImage.TYPE_INT_ARGB)
+        val graphics = outputImage.createGraphics()
+        try {
+            graphics.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BICUBIC,
+            )
+            graphics.setRenderingHint(
+                RenderingHints.KEY_RENDERING,
+                RenderingHints.VALUE_RENDER_QUALITY,
+            )
+            graphics.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON,
+            )
+            graphics.drawImage(loaded, 0, 0, IconRasterSize, IconRasterSize, null)
+        } finally {
+            graphics.dispose()
+        }
+
+        if (!ImageIO.write(outputImage, "png", targetFile)) {
+            throw GradleException("Unable to write PNG for IconPack Source \"${sourceFile.name}\".")
+        }
     }
 
     private fun rasterizeSvg(

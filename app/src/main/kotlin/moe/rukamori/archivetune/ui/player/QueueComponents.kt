@@ -87,6 +87,8 @@ import moe.rukamori.archivetune.db.entities.formattedFileSize
 import moe.rukamori.archivetune.db.entities.formattedSampleRate
 import moe.rukamori.archivetune.models.ActiveOutputDevice
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -1115,8 +1117,16 @@ fun QueueCollapsedContentV8(
                 Surface(
                     onClick = onExpandQueue,
                     shape = CircleShape,
-                    color = textBackgroundColor.copy(alpha = 0.08f),
-                    modifier = Modifier.size(42.dp),
+                    color = Color.Transparent,
+                    modifier =
+                        Modifier
+                            .size(42.dp)
+                            .helioxSurface(
+                                shape = CircleShape,
+                                role = UiSurfaceRole.PLAYER_OVERLAY,
+                                baseColor = textBackgroundColor.copy(alpha = 0.08f),
+                                accentColor = textBackgroundColor,
+                            ),
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -1134,8 +1144,16 @@ fun QueueCollapsedContentV8(
                 Surface(
                     onClick = onShowLyrics,
                     shape = CircleShape,
-                    color = textBackgroundColor.copy(alpha = 0.08f),
-                    modifier = Modifier.size(42.dp),
+                    color = Color.Transparent,
+                    modifier =
+                        Modifier
+                            .size(42.dp)
+                            .helioxSurface(
+                                shape = CircleShape,
+                                role = UiSurfaceRole.PLAYER_OVERLAY,
+                                baseColor = textBackgroundColor.copy(alpha = 0.08f),
+                                accentColor = textBackgroundColor,
+                            ),
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -1150,16 +1168,24 @@ fun QueueCollapsedContentV8(
                     }
                 }
 
+                val timerShape = if (sleepTimerEnabled) RoundedCornerShape(20.dp) else CircleShape
                 Surface(
                     onClick = onSleepTimerClick,
-                    shape = if (sleepTimerEnabled) RoundedCornerShape(20.dp) else CircleShape,
-                    color = textBackgroundColor.copy(alpha = if (sleepTimerEnabled) 0.16f else 0.08f),
+                    shape = timerShape,
+                    color = Color.Transparent,
                     modifier =
-                        if (sleepTimerEnabled) {
-                            Modifier.height(42.dp)
-                        } else {
-                            Modifier.size(42.dp)
-                        },
+                        (
+                            if (sleepTimerEnabled) {
+                                Modifier.height(42.dp)
+                            } else {
+                                Modifier.size(42.dp)
+                            }
+                        ).helioxSurface(
+                            shape = timerShape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = textBackgroundColor.copy(alpha = if (sleepTimerEnabled) 0.16f else 0.08f),
+                            accentColor = textBackgroundColor,
+                        ),
                 ) {
                     AnimatedContent(
                         label = "v7SleepTimer",
@@ -1198,8 +1224,16 @@ fun QueueCollapsedContentV8(
             Surface(
                 onClick = onDeviceClick,
                 shape = RoundedCornerShape(20.dp),
-                color = textBackgroundColor.copy(alpha = 0.08f),
-                modifier = Modifier.height(36.dp),
+                color = Color.Transparent,
+                modifier =
+                    Modifier
+                        .height(36.dp)
+                        .helioxSurface(
+                            shape = RoundedCornerShape(20.dp),
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = textBackgroundColor.copy(alpha = 0.08f),
+                            accentColor = textBackgroundColor,
+                        ),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

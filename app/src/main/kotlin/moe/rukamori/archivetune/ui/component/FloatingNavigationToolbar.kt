@@ -54,6 +54,8 @@ import moe.rukamori.archivetune.constants.NavigationBarHeight
 import moe.rukamori.archivetune.constants.NavigationBarMaxWidth
 import moe.rukamori.archivetune.constants.NavigationBarMode
 import moe.rukamori.archivetune.ui.screens.Screens
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 private val NavigationItemsMaxWidth = 360.dp
 private val NavigationItemVerticalPadding = 8.dp
@@ -94,12 +96,7 @@ fun FloatingNavigationToolbar(
                 bottomEnd = lerp(FloatingBarStandaloneCornerRadius.value, FloatingBarOuterCornerRadius.value, miniPlayerProximity).dp,
             )
         }
-    val navigationContainerColor =
-        if (backgroundStyle == NavigationBarBackgroundStyle.THEME) {
-            if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-        } else {
-            Color.Transparent
-        }
+    val navigationContainerColor = Color.Transparent
     val motionScheme = MaterialTheme.motionScheme
     Box(
         modifier =
@@ -137,7 +134,19 @@ fun FloatingNavigationToolbar(
                             pureBlack = pureBlack,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else if (backgroundStyle != NavigationBarBackgroundStyle.THEME) {
+                    } else if (backgroundStyle == NavigationBarBackgroundStyle.THEME) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .helioxSurface(
+                                        shape = navigationShape,
+                                        role = UiSurfaceRole.BOTTOM_BAR,
+                                        baseColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                        pureBlack = pureBlack,
+                                    ),
+                        )
+                    } else {
                         FloatingBarBlurBackground(
                             hazeState = hazeState,
                             isAcrylic = backgroundStyle == NavigationBarBackgroundStyle.ACRYLIC,

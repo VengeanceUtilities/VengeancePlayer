@@ -77,6 +77,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -185,11 +188,19 @@ internal fun LibraryCollectionHero(
         label = "LibraryHeroContainer",
     )
 
+    val heroShape = MaterialTheme.shapes.extraLarge
     Surface(
-        color = containerColor,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxWidth(),
+        shape = heroShape,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .helioxSurface(
+                    shape = heroShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = containerColor,
+                ),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),

@@ -81,6 +81,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceOverlay
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -1086,10 +1089,16 @@ fun LibraryPinnedCollectionTile(
     subtitle: String? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
+    val pinnedShape = RoundedCornerShape(24.dp)
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier,
+        shape = pinnedShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        modifier =
+            modifier.helioxSurfaceOverlay(
+                shape = pinnedShape,
+                role = UiSurfaceRole.CARD,
+                accentColor = accentColor,
+            ),
     ) {
         Box(
             modifier =
@@ -1297,18 +1306,22 @@ fun LibraryAlbumSpotlightCard(
         extractedGlowColor = withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
     }
 
+    val albumBaseColor =
+        if (isActive) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        }
     Card(
         shape = shape,
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    if (isActive) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        modifier =
+            modifier.helioxSurface(
+                shape = shape,
+                role = UiSurfaceRole.CARD,
+                baseColor = albumBaseColor,
+                accentColor = glowColor.takeIf { it != Color.Transparent },
             ),
-        modifier = modifier,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1412,8 +1425,14 @@ fun LibraryArtistSpotlightCard(
     }
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        modifier =
+            modifier.helioxSurface(
+                shape = shape,
+                role = UiSurfaceRole.CARD,
+                baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                accentColor = glowColor.takeIf { it != Color.Transparent },
+            ),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

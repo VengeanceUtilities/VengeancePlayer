@@ -556,25 +556,50 @@ fun VengeanceMiniPlayerPill(
                 )
             }
 
+    val effectiveSurfaceStyle = rememberEffectiveUiSurfaceStyle()
     val surfaceModifier =
         baseBoxModifier
             .graphicsLayer {
                 translationX = if (isDragging) activeDragX else reboundOffsetX.value
             }.let { mod ->
-                if (pureBlack) {
-                    mod
-                        .clip(shape)
-                        .background(Color.Black)
-                } else {
-                    mod
-                        .clip(shape)
-                        .background(palette.ambientDark.copy(alpha = 0.78f))
-                        .vengeanceLiquidGlass(
-                            shape = shape,
-                            surfaceLevel = VengeanceGlassSurfaceLevel.FloatingPill,
-                            palette = palette,
-                            showSpecularBorder = true,
-                        )
+                when (effectiveSurfaceStyle) {
+                    moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE -> {
+                        mod
+                            .clip(shape)
+                            .helioxSurface(
+                                shape = shape,
+                                role = UiSurfaceRole.PILL,
+                                baseColor = if (pureBlack) Color.Black else Color(0xFF121318),
+                                accentColor = palette.vibrantAccent,
+                                pureBlack = pureBlack,
+                            )
+                    }
+
+                    moe.rukamori.archivetune.constants.UiSurfaceStyle.GLOSSY -> {
+                        mod
+                            .clip(shape)
+                            .helioxSurface(
+                                shape = shape,
+                                role = UiSurfaceRole.PILL,
+                                baseColor = if (pureBlack) Color(0xFF0A0C12) else palette.ambientDark,
+                                accentColor = palette.vibrantAccent,
+                                pureBlack = pureBlack,
+                            )
+                    }
+
+                    moe.rukamori.archivetune.constants.UiSurfaceStyle.LIQUID_GLASS -> {
+                        mod
+                            .clip(shape)
+                            .background(
+                                if (pureBlack) Color.Black.copy(alpha = 0.78f) else palette.ambientDark.copy(alpha = 0.78f),
+                            )
+                            .vengeanceLiquidGlass(
+                                shape = shape,
+                                surfaceLevel = VengeanceGlassSurfaceLevel.FloatingPill,
+                                palette = palette,
+                                showSpecularBorder = true,
+                            )
+                    }
                 }
             }.let { mod ->
                 if (onExpand != null) {

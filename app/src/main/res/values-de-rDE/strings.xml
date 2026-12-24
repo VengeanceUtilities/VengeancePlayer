@@ -984,4 +984,10 @@
     <string name="custom_background_permission_error">Heliox Player konnte den Zugriff auf dieses Bild nicht aufrechterhalten.</string>
     <string name="eq_signal">Signal</string>
     <string name="enable_betterlyrics_portato">BetterLyrics Portato aktivieren</string>
+    <string name="ui_surface_style">Oberflächen-Stil</string>
+    <string name="ui_surface_style_desc">Live zwischen Matt, Glänzend und Liquid Glass in der App wechseln</string>
+    <string name="ui_surface_style_matte">Matt</string>
+    <string name="ui_surface_style_glossy">Glänzend</string>
+    <string name="ui_surface_style_liquid_glass">Liquid Glass</string>
+    <string name="ui_surface_style_fallback_notice">Liquid Glass nutzt unter Android 13 oder ohne Animationen automatisch den Matt-/Gradient-Fallback</string>
 </resources>

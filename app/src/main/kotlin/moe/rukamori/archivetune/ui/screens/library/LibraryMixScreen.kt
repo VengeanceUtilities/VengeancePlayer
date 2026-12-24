@@ -103,6 +103,8 @@ import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.ItemThumbnail
 import moe.rukamori.archivetune.ui.utils.navigateToAlbum
 import moe.rukamori.archivetune.ui.utils.navigateToArtist
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.viewmodels.LibraryMixViewModel
 import moe.rukamori.archivetune.viewmodels.LibraryRefreshState
@@ -548,17 +550,25 @@ private fun LikedSongsTile(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scale by rememberLibraryPressScale(interactionSource)
+    val heroShape = MaterialTheme.shapes.extraLarge
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = heroShape,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier =
-            modifier.graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
+            modifier
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .helioxSurface(
+                    shape = heroShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.primaryContainer,
+                    accentColor = MaterialTheme.colorScheme.primary,
+                ),
     ) {
         Column(
             modifier =
@@ -610,11 +620,12 @@ private fun QuickAccessTile(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scale by rememberLibraryPressScale(interactionSource)
+    val tileShape = MaterialTheme.shapes.large
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = tileShape,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier =
             modifier
@@ -622,7 +633,13 @@ private fun QuickAccessTile(
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                },
+                }
+                .helioxSurface(
+                    shape = tileShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    accentColor = accent,
+                ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -675,12 +692,20 @@ private fun MostPlayedAlbumSpotlight(
             thumbnailUrl = album.thumbnailUrl,
             fallbackColor = MaterialTheme.colorScheme.surfaceContainer,
         )
+    val spotlightShape = MaterialTheme.shapes.extraLarge
     Surface(
         onClick = onOpenAlbum,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = containerColor,
+        shape = spotlightShape,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .helioxSurface(
+                    shape = spotlightShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = containerColor,
+                ),
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1062,14 +1087,20 @@ private fun TopMixesEmptyCard(
     onConfigureAi: () -> Unit,
 ) {
     val sparkleShape = MaterialShapes.Sunny.toShape()
+    val cardShape = MaterialTheme.shapes.extraLarge
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = cardShape,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = LibraryContentHorizontalPadding),
+                .padding(horizontal = LibraryContentHorizontalPadding)
+                .helioxSurface(
+                    shape = cardShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
@@ -1147,11 +1178,12 @@ private fun TopMixCard(
     val artworkUrls = remember(mix.tracks) { mix.tracks.mapNotNull { it.thumbnailUrl }.distinct().take(3) }
     val ringColor = MaterialTheme.colorScheme.secondaryContainer
 
+    val mixShape = MaterialTheme.shapes.extraLarge
     Surface(
         onClick = onPlay,
         interactionSource = interactionSource,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = mixShape,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier =
             Modifier
@@ -1160,7 +1192,12 @@ private fun TopMixCard(
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                },
+                }
+                .helioxSurface(
+                    shape = mixShape,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.secondaryContainer,
+                ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
