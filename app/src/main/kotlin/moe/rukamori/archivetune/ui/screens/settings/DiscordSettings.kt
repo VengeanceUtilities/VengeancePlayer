@@ -329,7 +329,7 @@ fun DiscordSettings(navController: NavController) {
     val (button2Label) =
         rememberPreference(
             key = DiscordActivityButton2LabelKey,
-            defaultValue = "Go to VengeancePlayer",
+            defaultValue = "Go to Heliox Player",
         )
     val (button2Enabled) =
         rememberPreference(
@@ -1212,7 +1212,7 @@ fun RichPresence(
     button1Enabled: Boolean = true,
     button1UrlSource: String = "songurl",
     button1CustomUrl: String = "",
-    button2Label: String = "Go to VengeancePlayer",
+    button2Label: String = "Go to Heliox Player",
     button2Enabled: Boolean = true,
     button2UrlSource: String = "custom",
     button2CustomUrl: String = "https://github.com/VengeanceUtilities/VengeancePlayer",

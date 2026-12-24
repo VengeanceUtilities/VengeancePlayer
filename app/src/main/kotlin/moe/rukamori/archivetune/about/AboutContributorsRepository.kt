@@ -142,7 +142,7 @@ class AboutContributorsRepository
                 client.get("https://api.github.com/repos/$owner/$repo/contributors?per_page=$perPage") {
                     headers {
                         append("Accept", "application/vnd.github+json")
-                        append("User-Agent", "VengeancePlayer")
+                        append("User-Agent", "HelioxPlayer")
                     }
                 }
             return ContributorsNetworkResult(

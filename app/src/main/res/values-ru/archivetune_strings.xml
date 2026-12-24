@@ -364,7 +364,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Полночной Архив</string>
-    <string name="aod_customize_sample_artist">сборка moriee</string>
+    <string name="aod_customize_sample_artist">ансамбль Heliox</string>
     <string name="aod_customize_sample_album">Всегда На Сессии</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
@@ -390,7 +390,7 @@
     <string name="aod_background_soft_radial">Смягчененый круглый</string>
     <string name="force_sync_on_switch_account_desc">Ре-синхронизировать плейлисты, любимые песни, исполнителей, и альбомы выбранного аккаунта после смены</string>
     <string name="aod_customize_mode_enabled">Включить режим AOD</string>
-    <string name="aod_customize_mode_enabled_desc">Разрешить VengeancePlayer показывать всегда включенный экран плеера</string>
+    <string name="aod_customize_mode_enabled_desc">Разрешить Heliox Player показывать всегда включенный экран плеера</string>
     <string name="aod_customize_ambient_intensity">Интенсивность окружения</string>
     <string name="aod_background_tonal_edge">Тональный край</string>
     <string name="aod_background_ambient_glow">Окружающее свечение</string>
@@ -447,7 +447,7 @@
     <string name="aod_customize_auto_start_screen_off">Показывать AOD при выключении экрана</string>
     <string name="aod_customize_auto_start_screen_off_desc">Автоматически показывать экран AOD при выключении экрана во время воспроизведения</string>
     <string name="aod_customize_screensaver_info_title">Системная заставка (AOD при зарядке)</string>
-    <string name="aod_customize_screensaver_info_desc">Чтобы автоматически активировать AOD при зарядке или в доке, перейдите в Настройки Android &gt; Дисплей &gt; Заставка и выберите VengeancePlayer.</string>
+    <string name="aod_customize_screensaver_info_desc">Чтобы автоматически активировать AOD при зарядке или в доке, перейдите в Настройки Android &gt; Дисплей &gt; Заставка и выберите Heliox Player.</string>
     <string name="playlist_sync_progress_step">%1$d/%2$d песен</string>
     <string name="playlist_sync_failed">Синхронизация плейлиста не удалась: %1$s</string>
     <string name="lyrics_share_resolution_value">%1$d x %2$d</string>
@@ -485,10 +485,10 @@
     <string name="storage_folder_selected_restart">Папка хранилища сохранена. Приложение перезапустится через 3 секунды.</string>
     <string name="storage_folder_invalid">Выберите допустимую папку.</string>
     <string name="storage_folder_unsupported">Эта папка не может использоваться для файлового медиа-кеша.</string>
-    <string name="storage_folder_not_writable">VengeancePlayer не может записывать файлы кеша в эту папку.</string>
+    <string name="storage_folder_not_writable">Heliox Player не может записывать файлы кеша в эту папку.</string>
     <string name="storage_cache_cleared">Кеш очищен.</string>
     <string name="storage_cache_clear_failed">Не удалось очистить кеш. Проверьте доступ к SD-карте.</string>
-    <string name="storage_cache_clear_warning">Оставьте VengeancePlayer открытым во время удаления файлов кеша.</string>
+    <string name="storage_cache_clear_warning">Оставьте Heliox Player открытым во время удаления файлов кеша.</string>
     <string name="history_duration_desc">Минимальное время воспроизведения для засчета прослушивания песни</string>
     <string name="history_duration_seconds">%1$s с</string>
     <string name="monthly_listeners">Слушателей в месяц</string>

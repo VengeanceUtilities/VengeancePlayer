@@ -77,7 +77,7 @@
     <string name="library_top_mixes_refresh">Refresh mixes</string>
     <string name="library_top_mixes_configure_ai">Configure AI</string>
     <string name="library_top_mixes_ai_not_configured_title">Configure AI to build mixes</string>
-    <string name="library_top_mixes_ai_not_configured_desc">AI integration is required before VengeancePlayer can build personal top mixes.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">AI integration is required before Heliox Player can build personal top mixes.</string>
     <string name="library_top_mixes_no_recent_history_title">No recent listening mix yet</string>
     <string name="library_top_mixes_no_recent_history">Listen to more songs, then refresh to build AI mixes from your recent history.</string>
     <string name="library_top_mixes_no_valid_mixes">AI did not return any playable mixes from your recent history.</string>
@@ -186,7 +186,7 @@
     <string name="retry">Retry</string>
     <string name="cast">Cast</string>
     <string name="cast_devices">Cast devices</string>
-    <string name="cast_sheet_subtitle">Choose where VengeancePlayer plays</string>
+    <string name="cast_sheet_subtitle">Choose where Heliox Player plays</string>
     <string name="cast_available_devices">Available devices</string>
     <string name="cast_searching_devices">Searching for devices</string>
     <string name="cast_no_devices">No Cast devices found</string>
@@ -206,7 +206,7 @@
     <string name="play">Play</string>
     <string name="widget_pause">Pause</string>
     <string name="widget_previous">Previous</string>
-    <string name="widget_tap_to_open">Tap to open VengeancePlayer</string>
+    <string name="widget_tap_to_open">Tap to open Heliox Player</string>
     <string name="widget_insights_title">Listening Insights</string>
     <string name="widget_recommendations">Recommendations</string>
     <string name="widget_listening_time_empty">No listening time yet</string>
@@ -424,7 +424,7 @@
     <string name="app_icon_available">Available icons</string>
     <string name="app_icon_builtin">Built in</string>
     <string name="app_icon_community">Community icon</string>
-    <string name="app_icon_builtin_description">Original VengeancePlayer icon</string>
+    <string name="app_icon_builtin_description">Original Heliox Player icon</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">Community icons are created by users and may change over time.</string>
     <plurals name="app_icon_count">
@@ -551,13 +551,13 @@
     <string name="custom_background_adjustments_description">Adjust image in both previews.</string>
     <string name="custom_background_blur_value">%1$d dp</string>
     <string name="custom_background_scale_value">%1$d%%</string>
-    <string name="custom_background_permission_error">VengeancePlayer could not keep access to this image.</string>
+    <string name="custom_background_permission_error">Heliox Player could not keep access to this image.</string>
     <string name="custom_background_permission_cleanup_error">The previous image access could not be released.</string>
     <string name="add_image">Add image</string>
     <string name="blur">Blur</string>
     <string name="contrast">Contrast</string>
     <string name="brightness">Brightness</string>
-    <string name="archivetune_canvas">VengeancePlayer Canvas</string>
+    <string name="archivetune_canvas">Heliox Player Canvas</string>
     <string name="archivetune_canvas_desc">Animate album artwork while playing</string>
     <string name="player_background_style_v8_v9_desc">Unavailable with V8, V9, and V10 player styles</string>
     <string name="show_button1_description">Toggle visibility of button 1 in Discord Rich Presence</string>
@@ -602,9 +602,9 @@
     <string name="login">Login</string>
     <string name="not_logged_in">Not logged in</string>
     <string name="playback_confirmation_required" translatable="false">Playback confirmation required</string>
-    <string name="playback_requires_youtube_music_confirmation" translatable="false">Confirm playback in YouTube Music, then return to VengeancePlayer.</string>
+    <string name="playback_requires_youtube_music_confirmation" translatable="false">Confirm playback in YouTube Music, then return to Heliox Player.</string>
     <string name="playback_login_refresh_required" translatable="false">Refresh YouTube Music login</string>
-    <string name="playback_requires_youtube_music_login_refresh" translatable="false">Refresh your YouTube Music login, then return to VengeancePlayer.</string>
+    <string name="playback_requires_youtube_music_login_refresh" translatable="false">Refresh your YouTube Music login, then return to Heliox Player.</string>
     <string name="playback_error_unknown" translatable="false">Unknown error</string>
     <string name="playback_error_no_internet" translatable="false">No network connection</string>
     <string name="playback_error_details" translatable="false">Details</string>
@@ -618,7 +618,7 @@
     <string name="playback_error_http_title">Server error</string>
     <string name="playback_error_hint_no_internet">Check your Wi-Fi or mobile data connection, then try again.</string>
     <string name="playback_error_hint_timeout">The server took too long to respond. Trying again usually helps.</string>
-    <string name="playback_error_hint_no_stream">VengeancePlayer couldn\'t get a playable stream for this track. Try again, or play something else.</string>
+    <string name="playback_error_hint_no_stream">Heliox Player couldn\'t get a playable stream for this track. Try again, or play something else.</string>
     <string name="playback_error_hint_malformed_stream">The stream source returned data that couldn\'t be read. Try again in a moment.</string>
     <string name="playback_error_hint_decoder">This device couldn\'t decode the audio of this track.</string>
     <string name="playback_error_hint_http">The server responded with HTTP %1$d. Try again in a moment.</string>
@@ -785,7 +785,7 @@
     <string name="eq_screen_subtitle">Shape playback for your ears and equipment</string>
     <string name="eq_sound_shaping_on">Sound shaping is on</string>
     <string name="eq_sound_shaping_off">Sound shaping is off</string>
-    <string name="eq_enable_description">Applies these controls to VengeancePlayer playback</string>
+    <string name="eq_enable_description">Applies these controls to Heliox Player playback</string>
     <string name="eq_basic">Basic</string>
     <string name="eq_advanced">Advanced</string>
     <string name="eq_basic_description">Quick presets and broad tone shaping</string>
@@ -908,12 +908,12 @@
     <string name="restore_failed">Failed to restore backup</string>
     <string name="discord_integration">Discord Integration</string>
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>
-    <string name="discord_login_description">Connect your Discord account with OAuth so VengeancePlayer can publish Rich Presence.</string>
+    <string name="discord_login_description">Connect your Discord account with OAuth so Heliox Player can publish Rich Presence.</string>
     <string name="discord_open_authorization">Open Discord authorization</string>
     <string name="discord_waiting_for_authorization">Waiting for Discord authorization...</string>
     <string name="discord_authorization_success">Discord account connected</string>
     <string name="discord_authorization_failed">Discord authorization failed</string>
-    <string name="discord_account_ready">VengeancePlayer is ready to publish Rich Presence for your listening session.</string>
+    <string name="discord_account_ready">Heliox Player is ready to publish Rich Presence for your listening session.</string>
     <string name="discord_reauthorize_required_title">Discord session expired</string>
     <string name="discord_reauthorize_required_description">Rich Presence cannot be shown until you authorize Discord again.</string>
     <string name="discord_reauthorize_action">Reauthorize</string>
@@ -1002,7 +1002,7 @@
     <string name="target_language">Target Language</string>
     <string name="close_dialog">Close</string>
     <string name="support_development_title">Support development</string>
-    <string name="support_development_message">If VengeancePlayer has earned a place in your daily listening, you can help support the project by joining our Discord community or starring it on GitHub.</string>
+    <string name="support_development_message">If Heliox Player has earned a place in your daily listening, you can help support the project by joining our Discord community or starring it on GitHub.</string>
     <string name="support_development_donate">Donate to support development</string>
     <string name="support_development_star">Star on GitHub</string>
     <string name="later">Later</string>
@@ -1011,11 +1011,11 @@
     <string name="app_update_title">App update</string>
     <string name="app_update_not_checked">Check for updates to see the latest release.</string>
     <string name="app_update_checking">Checking for updates</string>
-    <string name="app_update_checking_description">Looking for the latest VengeancePlayer release.</string>
+    <string name="app_update_checking_description">Looking for the latest Heliox Player release.</string>
     <string name="app_update_available">A fresh release is ready</string>
     <string name="app_update_required">Update required</string>
-    <string name="app_update_required_description">This version is at least two stable releases behind. Update VengeancePlayer to continue.</string>
-    <string name="app_update_required_notice">Update VengeancePlayer to continue.</string>
+    <string name="app_update_required_description">This version is at least two stable releases behind. Update Heliox Player to continue.</string>
+    <string name="app_update_required_notice">Update Heliox Player to continue.</string>
     <string name="app_update_available_description">See what’s changed, then update when you’re ready.</string>
     <string name="app_update_current">All caught up</string>
     <string name="app_update_empty">No release published yet</string>
@@ -1052,7 +1052,7 @@
     <string name="app_update_install_failed">Android couldn’t open the installer. You can try installing the downloaded APK again.</string>
     <string name="app_update_install_failed_title">Couldn’t open the installer</string>
     <string name="app_update_permission_title">Allow app installation</string>
-    <string name="app_update_permission_required">Allow VengeancePlayer to install apps in Android settings, then try installing again.</string>
+    <string name="app_update_permission_required">Allow Heliox Player to install apps in Android settings, then try installing again.</string>
     <string name="app_update_open_release_failed">The release page couldn’t open. Check that a browser is available and try again.</string>
     <string name="app_update_open_release_failed_title">Couldn’t open the release</string>
     <string name="update_text">Update</string>
@@ -1154,7 +1154,7 @@
     <string name="update_channel_release">Release</string>
     <string name="update_channel_release_desc">Tested updates from official GitHub Releases.</string>
     <string name="early_access_programs">Early access programs</string>
-    <string name="early_access_programs_desc">Try upcoming features before release and help shape VengeancePlayer with your feedback. Join the Discord community to take part.</string>
+    <string name="early_access_programs_desc">Try upcoming features before release and help shape Heliox Player with your feedback. Join the Discord community to take part.</string>
     <string name="early_access_open_failed">Could not open the Discord invitation. Check that a browser or Discord is installed.</string>
     <string name="recent_commits">Recent Commits</string>
     <string name="updates_loading_commits">Loading recent commits</string>
@@ -1183,7 +1183,7 @@
     <string name="update_notification_channel_name">App Updates</string>
     <string name="update_notification_channel_desc">Notifications for new app updates</string>
     <string name="update_notification_title">Update Available</string>
-    <string name="update_notification_text">VengeancePlayer %s is now available</string>
+    <string name="update_notification_text">Heliox Player %s is now available</string>
     <string name="download">Download</string>
     <string name="downloads">Downloads</string>
     <string name="download_in_progress">In progress</string>
@@ -1247,21 +1247,21 @@
         <item quantity="one">%d selected download will stop and its partial file will be deleted.</item>
         <item quantity="other">%d selected downloads will stop and their partial files will be deleted.</item>
     </plurals>
-    <string name="permissions_title">Allow VengeancePlayer to work best</string>
+    <string name="permissions_title">Allow Heliox Player to work best</string>
     <string name="permissions_subtitle">We use a few permissions to play and manage your music reliably. You can change these anytime in system settings.</string>
     <string name="permission_storage_title">Storage access</string>
     <string name="permission_storage_desc">Required to read your downloaded and local audio files for playback.</string>
     <string name="permission_status_allowed">Allowed</string>
     <string name="next">Next</string>
     <string name="allow">Allow</string>
-    <string name="onboarding_welcome_title">Welcome to VengeancePlayer</string>
+    <string name="onboarding_welcome_title">Welcome to Heliox Player</string>
     <string name="onboarding_welcome_subtitle">Stream music and listen to your local collection.</string>
     <string name="onboarding_permissions_title">Choose your access</string>
     <string name="onboarding_permissions_subtitle">Every permission is optional. Choose what to allow now, or continue and decide later.</string>
     <string name="onboarding_login_title">Connect YouTube Music</string>
     <string name="onboarding_login_subtitle">Log in to sync your library and history across devices and get more reliable playback.</string>
     <string name="onboarding_login_optional">Optional. You can log in later from Settings.</string>
-    <string name="onboarding_login_benefits_title">Your account helps VengeancePlayer</string>
+    <string name="onboarding_login_benefits_title">Your account helps Heliox Player</string>
     <string name="onboarding_login_library_title">Sync your library</string>
     <string name="onboarding_login_library_desc">Keep your saved music and playlists available wherever you listen.</string>
     <string name="onboarding_login_history_title">Keep your history</string>
@@ -1270,7 +1270,7 @@
     <string name="onboarding_login_playback_desc">Use your account context for a more dependable playback experience.</string>
     <string name="onboarding_login_skip">Skip for now</string>
     <string name="onboarding_community_title">Make yourself at home</string>
-    <string name="onboarding_community_subtitle">Follow development, meet other listeners, or help shape VengeancePlayer.</string>
+    <string name="onboarding_community_subtitle">Follow development, meet other listeners, or help shape Heliox Player.</string>
     <string name="onboarding_finish">Start listening</string>
     <string name="onboarding_gms_variant">GMS edition</string>
     <string name="onboarding_foss_variant">FOSS edition</string>
@@ -1282,17 +1282,17 @@
     <string name="onboarding_permission_notifications_title">Notifications</string>
     <string name="onboarding_permission_notifications_desc">Receive music activity and app alerts in the notification shade.</string>
     <string name="onboarding_permission_device_audio_capture_title">On-device audio recognition</string>
-    <string name="onboarding_permission_device_audio_capture_desc">Recognize music playing in other apps without using the microphone. Android asks for screen and audio capture approval each time, VengeancePlayer processes audio only.</string>
+    <string name="onboarding_permission_device_audio_capture_desc">Recognize music playing in other apps without using the microphone. Android asks for screen and audio capture approval each time, Heliox Player processes audio only.</string>
     <string name="onboarding_permission_bluetooth_connect_title">Bluetooth audio connection</string>
     <string name="onboarding_permission_bluetooth_connect_desc">Connect to nearby Bluetooth audio devices for playback.</string>
     <string name="onboarding_permission_network_title">Network access</string>
     <string name="onboarding_permission_network_desc">Stream music, load artwork, and check online app content.</string>
     <string name="onboarding_permission_playback_service_title">Background playback</string>
-    <string name="onboarding_permission_playback_service_desc">Keep music playing reliably when VengeancePlayer is in the background.</string>
+    <string name="onboarding_permission_playback_service_desc">Keep music playing reliably when Heliox Player is in the background.</string>
     <string name="onboarding_permission_audio_settings_title">Audio settings and vibration</string>
     <string name="onboarding_permission_audio_settings_desc">Adjust playback audio behavior and provide light touch feedback.</string>
     <string name="onboarding_permission_app_installation_title">App installation</string>
-    <string name="onboarding_permission_app_installation_desc">Install downloaded APK updates from VengeancePlayer.</string>
+    <string name="onboarding_permission_app_installation_desc">Install downloaded APK updates from Heliox Player.</string>
     <string name="onboarding_permission_bluetooth_scan_title">Bluetooth scan</string>
     <string name="onboarding_permission_bluetooth_scan_desc">Discover Cast and nearby playback devices.</string>
     <string name="onboarding_community_github_desc">Star the repository and follow releases.</string>
@@ -1310,14 +1310,14 @@
     <string name="onboarding_permission_group_extras">Extras</string>
     <string name="onboarding_permission_group_extras_desc">Enable music recognition, Bluetooth and Cast devices, and in-app updates.</string>
     <string name="onboarding_permission_group_included">Included</string>
-    <string name="onboarding_permission_group_included_desc">Granted when VengeancePlayer is installed, or requested by Android only when needed.</string>
+    <string name="onboarding_permission_group_included_desc">Granted when Heliox Player is installed, or requested by Android only when needed.</string>
     <string name="onboarding_permission_group_summary">%1$d of %2$d allowed</string>
     <string name="onboarding_open_settings">Open settings</string>
     <string name="onboarding_permission_optional">Not allowed · optional</string>
     <string name="onboarding_permission_blocked">Not allowed · change in Android settings</string>
     <string name="onboarding_permission_approval_at_use">Android asks when recognition starts</string>
     <string name="onboarding_permission_action_description">%1$s: %2$s</string>
-    <string name="onboarding_community_discord_desc">Discuss VengeancePlayer, share feedback, and try early-access builds.</string>
+    <string name="onboarding_community_discord_desc">Discuss Heliox Player, share feedback, and try early-access builds.</string>
     <string name="onboarding_support_development">Support development</string>
     <string name="onboarding_support_optional">Donations help support development. Joining the community and donating are optional.</string>
     <string name="onboarding_saving">Finishing setup…</string>
@@ -1330,7 +1330,7 @@
     <string name="playlist_suggestion_source_title">Playlist title</string>
     <string name="playlist_suggestion_source_content">Playlist content</string>
     <string name="playlist_suggestion_source_both">Playlist title and content</string>
-    <string name="music_together">VengeancePlayer Music Together</string>
+    <string name="music_together">Heliox Player Music Together</string>
     <string name="together_display_name">Display name</string>
     <string name="together_display_name_placeholder">Your name</string>
     <string name="together_port">Session port</string>
@@ -1399,10 +1399,10 @@
     <string name="together_activity_error">Error: %1$s</string>
     <string name="got_it">Got it</string>
     <string name="together_dont_show_again">Don\'t show this again</string>
-    <string name="together_welcome_title">Welcome to VengeancePlayer Music Together</string>
+    <string name="together_welcome_title">Welcome to Heliox Player Music Together</string>
     <string name="together_welcome_body">Music Together lets multiple devices share a live session with a synced queue and playback.</string>
     <string name="together_welcome_host_title">Host a session</string>
-    <string name="together_welcome_host_body">Tap Start session, then share the session link. Keep VengeancePlayer open in the background while hosting.</string>
+    <string name="together_welcome_host_body">Tap Start session, then share the session link. Keep Heliox Player open in the background while hosting.</string>
     <string name="together_welcome_join_title">Join from another device</string>
     <string name="together_welcome_join_body">Open the shared link, or enter code and tap Join. Your queue and playback will follow the host.</string>
     <string name="together_welcome_permissions_title">Permissions and safety</string>
@@ -1436,7 +1436,7 @@
     <string name="scheduled_backup_enabled_description">Backups run automatically using the schedule below.</string>
     <string name="scheduled_backup_disabled_description">Automatic backups are paused.</string>
     <string name="scheduled_backup_frequency">Backup schedule</string>
-    <string name="scheduled_backup_frequency_description">Choose how often VengeancePlayer creates a backup.</string>
+    <string name="scheduled_backup_frequency_description">Choose how often Heliox Player creates a backup.</string>
     <string name="scheduled_backup_daily">Daily</string>
     <string name="scheduled_backup_weekly">Weekly</string>
     <string name="scheduled_backup_monthly">Monthly</string>
@@ -1450,13 +1450,13 @@
     <string name="scheduled_backup_directory_saved">Backup directory saved</string>
     <string name="scheduled_backup_load_failed">Scheduled backup settings could not be loaded</string>
     <string name="scheduled_backup_update_failed">Scheduled backup settings could not be saved</string>
-    <string name="gatekeeper_connection_blocked">Connection blocked by VengeancePlayer Remote. This app could not be verified as an official VengeancePlayer build. Install an official build from https://github.com/VengeanceUtilities/VengeancePlayer or https://t.me/ArchiveTuneGC.</string>
+    <string name="gatekeeper_connection_blocked">Connection blocked by Heliox Player Remote. This app could not be verified as an official Heliox Player build. Install an official build from https://github.com/VengeanceUtilities/VengeancePlayer or https://discord.gg/JKddehtTKT.</string>
     <string name="local_songs_metadata_unavailable">Imported %1$d songs. Online metadata is unavailable; file tags were kept.</string>
     <string name="modules_session_verify">Verify connection</string>
     <string name="modules_session_connected">Module connection verified</string>
     <string name="modules_session_failed">Module verification failed or expired. Open module settings to try again.</string>
     <string name="crash_report_title">Crash report</string>
-    <string name="crash_report_headline">VengeancePlayer stopped unexpectedly</string>
+    <string name="crash_report_headline">Heliox Player stopped unexpectedly</string>
     <string name="crash_report_supporting">The details below describe what went wrong. Share them with the developers to help fix the problem, or restart the app.</string>
     <string name="crash_report_diagnosis">What happened</string>
     <string name="crash_report_device">Device</string>
@@ -1474,7 +1474,7 @@
     <string name="crash_report_copy_report">Copy crash report</string>
     <string name="crash_report_restart">Restart</string>
     <string name="crash_report_close">Close</string>
-    <string name="crash_report_restart_failed">Couldn\'t restart VengeancePlayer</string>
+    <string name="crash_report_restart_failed">Couldn\'t restart Heliox Player</string>
     <string name="crash_report_device_os">OS version</string>
     <string name="crash_report_device_name">Phone name</string>
     <string name="crash_report_device_model">Model</string>

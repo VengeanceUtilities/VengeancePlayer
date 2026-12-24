@@ -23,7 +23,7 @@ import kotlin.math.abs
 
 object LrcRed {
     private const val BASE_URL = "https://lrc.red/"
-    private const val DEFAULT_CONTACT = "https://github.com/rukamori/ArchiveTune; me@miuka.moe"
+    private const val DEFAULT_CONTACT = "https://github.com/VengeanceUtilities/VengeancePlayer"
     private const val MAX_DURATION_DELTA_SECONDS = 3.0
     private const val MAX_RESULTS = 3
 
@@ -36,7 +36,7 @@ object LrcRed {
     private val diacriticsRegex = Regex("""\p{Mn}+""")
 
     @Volatile
-    var userAgent: String = "ArchiveTune (+$DEFAULT_CONTACT)"
+    var userAgent: String = "HelioxPlayer (+$DEFAULT_CONTACT)"
         private set
 
     fun setUserAgent(

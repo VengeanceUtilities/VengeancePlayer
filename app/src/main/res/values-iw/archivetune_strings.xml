@@ -318,10 +318,10 @@
     <string name="storage_folder_selected_restart">תיקיית האחסון נשמרה. האפליקציה תופעל מחדש בעוד 3 שניות.</string>
     <string name="storage_folder_invalid">בחר תיקייה תקינה.</string>
     <string name="storage_folder_unsupported">לא ניתן להשתמש בתיקייה זו על ידי מטמון המדיה המגובה בקבצים.</string>
-    <string name="storage_folder_not_writable">ל-VengeancePlayer אין אפשרות לכתוב קבצי מטמון בתיקייה זו.</string>
+    <string name="storage_folder_not_writable">ל-Heliox Player אין אפשרות לכתוב קבצי מטמון בתיקייה זו.</string>
     <string name="storage_cache_cleared">המטמון נוקה.</string>
     <string name="storage_cache_clear_failed">לא ניתן היה לנקות את המטמון. בדוק את הגישה לכרטיס ה-SD.</string>
-    <string name="storage_cache_clear_warning">השאר את VengeancePlayer פתוח בזמן הסרת קבצי המטמון.</string>
+    <string name="storage_cache_clear_warning">השאר את Heliox Player פתוח בזמן הסרת קבצי המטמון.</string>
     <string name="sensitivity_percentage">%1$d%%</string>
     <string name="clear_song_cache_dialog">האם אתה בטוח שאתה רוצה לנקות את כל השירים במטמון?</string>
     <string name="clear_image_cache_dialog">האם אתה בטוח שאתה רוצה לנקות את כל התמונות במטמון?</string>

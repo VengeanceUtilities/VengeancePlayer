@@ -58,7 +58,7 @@
     <string name="play">Puter</string>
     <string name="widget_pause">Jeda</string>
     <string name="widget_previous">Sadurunge</string>
-    <string name="widget_tap_to_open">Ketuk untuk membuka VengeancePlayer</string>
+    <string name="widget_tap_to_open">Ketuk untuk membuka Heliox Player</string>
     <string name="play_next">Puter sabanjure</string>
     <string name="add_to_queue">Tambahke ke antrean</string>
     <string name="add_to_library">Tambahke ke pustaka</string>
@@ -276,7 +276,7 @@
     <string name="blur">Blur</string>
     <string name="contrast">Kontras</string>
     <string name="brightness">Kecerahan</string>
-    <string name="archivetune_canvas">Kanvas VengeancePlayer</string>
+    <string name="archivetune_canvas">Kanvas Heliox Player</string>
     <string name="archivetune_canvas_desc">Menganimasikan sampul album saat diputer</string>
     <string name="show_button1_description">Alihkan visibilitas tombol 1 di Discord Rich Presence</string>
     <string name="show_button2_description">Alihkan visibilitas tombol 2 di Discord Rich Presence</string>
@@ -443,12 +443,12 @@
     <string name="restore_success">Cadangan berhasil dipulihkan</string>
     <string name="restore_failed">Gagal memulihkan cadangan</string>
     <string name="discord_integration">Integrasi Discord</string>
-    <string name="discord_login_description">Hubungkan akun Discord Kowe dengan OAuth agar VengeancePlayer dapat mempublikasikan Rich Presence melalui Social SDK resmi Discord.</string>
+    <string name="discord_login_description">Hubungkan akun Discord Kowe dengan OAuth agar Heliox Player dapat mempublikasikan Rich Presence melalui Social SDK resmi Discord.</string>
     <string name="discord_open_authorization">Sambungkan ke Discord</string>
     <string name="discord_waiting_for_authorization">Menunggu otorisasi Discord...</string>
     <string name="discord_authorization_success">Akun Discord terhubung</string>
     <string name="discord_authorization_failed">Otorisasi Discord gagal</string>
-    <string name="discord_account_ready">VengeancePlayer siap mempublikasikan Rich Presence untuk sesi mendengarkan Kowe.</string>
+    <string name="discord_account_ready">Heliox Player siap mempublikasikan Rich Presence untuk sesi mendengarkan Kowe.</string>
     <string name="discord_connection_settings">Koneksi</string>
     <string name="discord_activity_content">Isi Aktivitas</string>
     <string name="discord_refresh_success">Presence Discord diperbarui</string>
@@ -511,7 +511,7 @@
     <string name="target_language">Bahasa Sasaran</string>
     <string name="close_dialog">Tutup</string>
     <string name="support_development_title">Dukung pengembangan</string>
-    <string name="support_development_message">Halo! Saya Koiverse, pengembang ArchiveTune. Jika ArchiveTune telah menemani aktivitas mendengarkan musikmu sehari-hari, kamu bisa membantu agar proyek ini terus berkembang dengan cara berdonasi atau memberikan bintang (star) pada proyek ini di GitHub. Terima kasih telah mendukung proses pengembangan di balik aplikasi ini.</string>
+    <string name="support_development_message">Yen Heliox Player wis dadi bagian saka aktivitas ngrungokake musik saben dina, sampeyan bisa ndhukung proyek iki kanthi gabung ing komunitas Discord utawa menehi lintang ing GitHub.</string>
     <string name="support_development_donate">Donasi untuk mendukung pembangunan</string>
     <string name="support_development_star">Bintangi di GitHub</string>
     <string name="later">Nanti</string>
@@ -600,9 +600,9 @@
     <string name="update_notification_channel_name">Pembaruan Aplikasi</string>
     <string name="update_notification_channel_desc">Pemberitahuan untuk pembaruan aplikasi baru</string>
     <string name="update_notification_title">Pembaruan Tersedia</string>
-    <string name="update_notification_text">VengeancePlayer %s kini tersedia</string>
+    <string name="update_notification_text">Heliox Player %s kini tersedia</string>
     <string name="download">Unduh</string>
-    <string name="permissions_title">Izinkan VengeancePlayer bekerja dengan optimal</string>
+    <string name="permissions_title">Izinkan Heliox Player bekerja dengan optimal</string>
     <string name="permissions_subtitle">Kami menggunakan beberapa izin untuk memutar dan mengelola musik Kowe dengan andal. Kowe dapat mengubahnya kapan saja di pengaturan sistem.</string>
     <string name="permission_storage_title">Akses penyimpanan</string>
     <string name="permission_storage_desc">Diperlukan untuk membaca file audio lokal dan unduhan Kowe untuk diputer.</string>
@@ -615,7 +615,7 @@
     <string name="playlist_suggestion_source_title">Judul playlist</string>
     <string name="playlist_suggestion_source_content">Konten playlist</string>
     <string name="playlist_suggestion_source_both">Judul dan konten playlist</string>
-    <string name="music_together">VengeancePlayer Musik Bersama</string>
+    <string name="music_together">Heliox Player Musik Bersama</string>
     <string name="together_display_name">Nama tampilan</string>
     <string name="together_display_name_placeholder">Nama Kowe</string>
     <string name="together_port">Port sesi</string>
@@ -659,10 +659,10 @@
     <string name="together_error_state">Kesalahan</string>
     <string name="got_it">Mengerti</string>
     <string name="together_dont_show_again">Jangan tampilkan ini lagi</string>
-    <string name="together_welcome_title">Selamat datang di VengeancePlayer Musik Bersama</string>
+    <string name="together_welcome_title">Selamat datang di Heliox Player Musik Bersama</string>
     <string name="together_welcome_body">Music Together memungkinkan beberapa perangkat berbagi sesi langsung dengan antrean dan pemutaran yang disinkronkan.</string>
     <string name="together_welcome_host_title">Selenggarakan sesi</string>
-    <string name="together_welcome_host_body">Ketuk Mulai sesi, lalu bagikan tautan sesi. Biarkan VengeancePlayer tetap terbuka di latar belakang saat menghosting.</string>
+    <string name="together_welcome_host_body">Ketuk Mulai sesi, lalu bagikan tautan sesi. Biarkan Heliox Player tetap terbuka di latar belakang saat menghosting.</string>
     <string name="together_welcome_join_title">Bergabunglah dari perangkat lain</string>
     <string name="together_welcome_join_body">Buka tautan yang dibagikan, atau masukkan kode dan ketuk Gabung. Antrian dan pemutaran Kowe akan mengikuti host.</string>
     <string name="together_welcome_permissions_title">Idin dan keamanan</string>

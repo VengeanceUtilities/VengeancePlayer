@@ -472,7 +472,7 @@
     <string name="sort_order_ascending">Aufsteigend</string>
     <string name="sort_order_descending">Absteigend</string>
     <string name="no_matching_playlists">Keine übereinstimmende Playlist</string>
-    <string name="archivetune_canvas">VengeancePlayer-Canvas</string>
+    <string name="archivetune_canvas">Heliox Player-Canvas</string>
     <string name="archivetune_canvas_desc">Albumcover animieren während des Abpielens</string>
     <string name="player_background_style_v8_v9_desc">Nicht verfügbar mit V8 und V9 Player-Stil</string>
     <string name="disable_animations">Animationen deaktivieren</string>
@@ -507,7 +507,7 @@
     <string name="library_top_mixes_loading">Bereite deine KI-Mixe vor…</string>
     <string name="widget_pause">Pause</string>
     <string name="widget_previous">Vorheriger</string>
-    <string name="widget_tap_to_open">Tippe, um VengeancePlayer zu öffnen</string>
+    <string name="widget_tap_to_open">Tippe, um Heliox Player zu öffnen</string>
     <string name="removed_n_songs_from_queue">%d Songs aus der Warteschlange entfernt</string>
     <string name="sort_by_most_played">Meistgespielt</string>
     <string name="slider_style_wavy">Wellig</string>
@@ -570,7 +570,7 @@
     <string name="romanization">Romanisierung</string>
     <string name="hide_video">Musikvideos verstecken</string>
     <string name="restore_success">Sicherung erfolgreich wiederhergestellt</string>
-    <string name="discord_login_description">Verbinde dein Discord-Konto über OAuth, damit VengeancePlayer Rich Presence veröffentlichen kann.</string>
+    <string name="discord_login_description">Verbinde dein Discord-Konto über OAuth, damit Heliox Player Rich Presence veröffentlichen kann.</string>
     <string name="discord_open_authorization">Discord-Autorisierung öffnen</string>
     <string name="discord_waiting_for_authorization">Warte auf Discord Autorisierung…</string>
     <string name="discord_authorization_success">Discord-Konto verbunden</string>
@@ -589,7 +589,7 @@
     <string name="discord_activity_type_playing_label">Spielt</string>
     <string name="discord_activity_type_streaming_label">Streamt</string>
     <string name="support_development_title">Entwicklung unterstützen</string>
-    <string name="support_development_message">Hallo! Ich bin rukamori, der Entwickler von ArchiveTune. Wenn ArchiveTune einen festen Platz in deinem Musikalltag gefunden hat, kannst du dazu beitragen, dass es weiterentwickelt wird, indem du spendest oder das Projekt auf GitHub mit einem Stern markierst. Vielen Dank für deine Unterstützung der Arbeit hinter der App.</string>
+    <string name="support_development_message">Wenn Heliox Player einen festen Platz in deinem Musikalltag gefunden hat, kannst du das Projekt unterstützen, indem du unserer Discord-Community beitrittst oder es auf GitHub mit einem Stern markierst.</string>
     <string name="support_development_donate">Spende, um die Entwicklung zu unterstützen</string>
     <string name="support_development_star">Stern auf GitHub geben</string>
     <string name="later">Später</string>
@@ -626,9 +626,9 @@
     <string name="update_notification_channel_name">App-Updates</string>
     <string name="update_notification_channel_desc">Benachrichtigungen bei neuen App-Updates</string>
     <string name="update_notification_title">Update verfügbar</string>
-    <string name="update_notification_text">VengeancePlayer %s ist jetzt verfügbar</string>
+    <string name="update_notification_text">Heliox Player %s ist jetzt verfügbar</string>
     <string name="download">Herunterladen</string>
-    <string name="permissions_title">Erlaube VengeancePlayer am Besten zu funktionieren</string>
+    <string name="permissions_title">Erlaube Heliox Player am Besten zu funktionieren</string>
     <string name="permissions_subtitle">Wir verwenden einige Berechtigungen um deine Musik zuverlässig zu spielen und verwalten. Diese kannst du jederzeit in den Systemeinstellungen verändern.</string>
     <string name="permission_storage_title">Speicherzugriff</string>
     <string name="permission_storage_desc">Benötigt um deine heruntergeladene und lokale Audiodateien wiederzugeben.</string>
@@ -754,15 +754,15 @@
     <string name="lastfm_login_network_error">Netzwerkfehler. Prüfe deine Verbindung.</string>
     <string name="lastfm_login_failed">Anmeldung fehlgeschlagen. Versuche es erneut.</string>
     <string name="duration_seconds_short">%1$ds</string>
-    <string name="onboarding_welcome_title">Willkommen bei VengeancePlayer</string>
+    <string name="onboarding_welcome_title">Willkommen bei Heliox Player</string>
     <string name="top_mixes">Top-Mixe für dich</string>
-    <string name="library_top_mixes_ai_not_configured_desc">KI-Integration wird benötigt, bevor VengeancePlayer persönliche Top-Mixe erstellen kann.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">KI-Integration wird benötigt, bevor Heliox Player persönliche Top-Mixe erstellen kann.</string>
     <string name="library_top_mixes_no_valid_mixes">KI hat keine abspielbaren Mixe aus deinem bisherigen Verlauf zurückgegeben.</string>
     <string name="library_top_mixes_failed">Erstellung der Top-Mixe fehlgeschlagen</string>
     <string name="subscribed_only">Nur Abonnierte</string>
     <string name="app_icon_available">Verfügbare Symbole</string>
     <string name="app_icon_community">Community-Symbol</string>
-    <string name="app_icon_builtin_description">Originales VengeancePlayer‐Symbol</string>
+    <string name="app_icon_builtin_description">Originales Heliox Player‐Symbol</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <plurals name="app_icon_count">
         <item quantity="one">%d Symbol</item>
@@ -827,7 +827,7 @@
     <string name="together_transfer_host_confirm">Host an %1$s übertragen?</string>
     <string name="lyrics_search_still_searching">Suche noch</string>
     <string name="unsupported_language">Sprache nicht unterstützt: %1$s</string>
-    <string name="cast_sheet_subtitle">Wähle wo VengeancePlayer spielen soll</string>
+    <string name="cast_sheet_subtitle">Wähle wo Heliox Player spielen soll</string>
     <string name="cast_disconnect">Trennen</string>
     <string name="app_icon_description">App-Symbol auswählen</string>
     <string name="app_icon_subtitle">Personalisiere deinen Startbildschirm</string>
@@ -872,7 +872,7 @@
     <string name="scheduled_backup">Automatische, geplante Sicherung</string>
     <string name="scheduled_backup_enabled">Geplante Sicherung aktivieren</string>
     <string name="scheduled_backup_frequency">Sicherungsplan</string>
-    <string name="scheduled_backup_frequency_description">Wähle, wie oft VengeancePlayer eine Sicherung erstellt.</string>
+    <string name="scheduled_backup_frequency_description">Wähle, wie oft Heliox Player eine Sicherung erstellt.</string>
     <string name="scheduled_backup_daily">Täglich</string>
     <string name="scheduled_backup_weekly">Wöchentlich</string>
     <string name="scheduled_backup_monthly">Monatlich</string>
@@ -925,7 +925,7 @@
     <string name="eq_screen_subtitle">Passe die Wiedergabe für deine Ohren und dein Equipment an</string>
     <string name="eq_sound_shaping_on">Soundanpassung ist an</string>
     <string name="eq_sound_shaping_off">Soundanpassung ist aus</string>
-    <string name="eq_enable_description">Diese Kontrollen auf die VengeancePlayer-Wiedergabe anwenden</string>
+    <string name="eq_enable_description">Diese Kontrollen auf die Heliox Player-Wiedergabe anwenden</string>
     <string name="eq_advanced">Erweitert</string>
     <string name="eq_preset_number">Voreinstellung %1$d</string>
     <string name="eq_profiles_description">Behalte, importiere und teile ganze Konfigurationen</string>
@@ -934,16 +934,16 @@
     <string name="download_speed">%1$s/s</string>
     <string name="download_progress_summary">%1$d%% · %2$s/s</string>
     <string name="download_action_failed">Download konnte nicht aktualisiert werden</string>
-    <string name="onboarding_community_subtitle">Folge der Entwicklung, melde Probleme oder unterstütze VengeancePlayer.</string>
+    <string name="onboarding_community_subtitle">Folge der Entwicklung, melde Probleme oder unterstütze Heliox Player.</string>
     <string name="onboarding_permission_app_installation_title">App-Installation</string>
-    <string name="onboarding_permission_app_installation_desc">Installiere heruntergeladene APK-Updates von VengeancePlayer.</string>
+    <string name="onboarding_permission_app_installation_desc">Installiere heruntergeladene APK-Updates von Heliox Player.</string>
     <string name="source">Quelle</string>
     <string name="onboarding_welcome_subtitle">Richte die Wiedergabe und lokale Musik ein und aktualisiere die Berechtigungen bevor du mit dem Hören beginnst.</string>
     <string name="onboarding_permission_notifications_desc">Wiedergabesteuerung und Musikaktivitäten im Benachrichtigungscenter anzeigen.</string>
     <string name="onboarding_permission_bluetooth_connect_desc">Verbinde mit Bluetooth-Audiogeräten in der Nähe für die Wiedergabe.</string>
-    <string name="music_together">VengeancePlayer Music Together</string>
+    <string name="music_together">Heliox Player Music Together</string>
     <string name="together_activity_playback_state_changed">%1$s änderte den Wiedergabestatus</string>
-    <string name="together_welcome_title">Willkommen bei VengeancePlayer Music Together</string>
+    <string name="together_welcome_title">Willkommen bei Heliox Player Music Together</string>
     <string name="eq_presets_description">Beginne ausgehend von einem geräteangepassten Sound</string>
     <string name="no_matching_downloads">Keine passenden Downloads</string>
     <string name="search_downloads">Downloads durchsuchen</string>
@@ -957,10 +957,10 @@
     <string name="together_welcome_host_title">Hoste eine Sitzung</string>
     <string name="together_welcome_join_body">Öffne den geteilten Link oder gib den Code ein und tippe Beitreten. Deine Warteschlange und Wiedergabe werden dem Host folgen.</string>
     <string name="together_welcome_permissions_body">Hosts können entscheiden, ob Gäste Songs hinzufügen oder die Wiedergabe kontrollieren können und ob sie eine Bestätigung zum Beitritt benötigen.</string>
-    <string name="gatekeeper_connection_blocked">Verbindung durch VengeancePlayer Remote blockiert. Diese App konnte nicht als offizieller VengeancePlayer-Build verifiziert werden. Installiere einen offiziellen Build von https://github.com/VengeanceUtilities/VengeancePlayer oder https://t.me/ArchiveTuneGC.</string>
+    <string name="gatekeeper_connection_blocked">Verbindung durch Heliox Player Remote blockiert. Diese App konnte nicht als offizieller Heliox Player-Build verifiziert werden. Installiere einen offiziellen Build von https://github.com/VengeanceUtilities/VengeancePlayer oder https://discord.gg/JKddehtTKT.</string>
     <string name="scheduled_backup_disabled_description">Automatische Sicherungen sind pausiert.</string>
     <string name="scheduled_backup_enabled_description">Sicherungen laufen automatisch nach dem untenstehenden Plan.</string>
-    <string name="together_welcome_host_body">Tippe Sitzung starten und teile dann den Sitzungslink. Lasse VengeancePlayer während dem Hosten im Hintergrund offen.</string>
+    <string name="together_welcome_host_body">Tippe Sitzung starten und teile dann den Sitzungslink. Lasse Heliox Player während dem Hosten im Hintergrund offen.</string>
     <string name="together_activity_log_empty_body">Sitzungsereignisse werden hier erscheinen wenn sie passieren.</string>
     <string name="together_activity_log">Aktivitätslog</string>
     <string name="together_playback_playing">Spielt</string>
@@ -981,7 +981,7 @@
     <string name="widget_top_song_summary">Aktuell Top: %1$s</string>
     <string name="custom_background_subtitle">Vorschau und Anpassung des Players und des Hintergrunds für die Songtexte</string>
     <string name="custom_background_preview_player">Player</string>
-    <string name="custom_background_permission_error">VengeancePlayer konnte den Zugriff auf dieses Bild nicht aufrechterhalten.</string>
+    <string name="custom_background_permission_error">Heliox Player konnte den Zugriff auf dieses Bild nicht aufrechterhalten.</string>
     <string name="eq_signal">Signal</string>
     <string name="enable_betterlyrics_portato">BetterLyrics Portato aktivieren</string>
 </resources>

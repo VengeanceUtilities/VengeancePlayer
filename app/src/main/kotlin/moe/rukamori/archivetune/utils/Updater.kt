@@ -305,7 +305,7 @@ object Updater {
                 val response = client.get("https://api.github.com/repos/$releaseOwner/$releaseRepo/releases/tags/${Uri.encode(tag)}") {
                     headers {
                         append("Accept", "application/vnd.github+json")
-                        append("User-Agent", "VengeancePlayer")
+                        append("User-Agent", "HelioxPlayer")
                     }
                     timeout { requestTimeoutMillis = 10_000 }
                 }
@@ -339,7 +339,7 @@ object Updater {
                 timeout { requestTimeoutMillis = 10_000 }
                 headers {
                     append("Accept", "application/vnd.github+json")
-                    append("User-Agent", "VengeancePlayer")
+                    append("User-Agent", "HelioxPlayer")
                     if (!cachedEtag.isNullOrBlank()) {
                         append("If-None-Match", cachedEtag)
                     }

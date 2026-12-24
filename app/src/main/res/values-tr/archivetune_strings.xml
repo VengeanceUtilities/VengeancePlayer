@@ -271,7 +271,7 @@
     <string name="aod_customize_entry_desc">Her zaman açık oyantma ekranını kişiselleştir</string>
     <string name="aod_customize_preview">Canlı önizleme</string>
     <string name="aod_customize_mode_enabled">AOD modunu aç</string>
-    <string name="aod_customize_mode_enabled_desc">VengeancePlayer\'a her zaman açık oynatma ekranını gösterme izni ver</string>
+    <string name="aod_customize_mode_enabled_desc">Heliox Player\'a her zaman açık oynatma ekranını gösterme izni ver</string>
     <string name="aod_customize_visibility">Görünürlük</string>
     <string name="aod_customize_show_thumbnail">Küçük resmi göster</string>
     <string name="aod_customize_show_artist">Sanatçıyı göster</string>
@@ -385,7 +385,7 @@
     <string name="aod_customize_auto_start_screen_off">Ekran kapalıyken AOD\'i göster</string>
     <string name="aod_customize_auto_start_screen_off_desc">Oynatma sırasında ekran kapandığında AOD ambiyans ekranını otomatik olarak göster</string>
     <string name="aod_customize_screensaver_info_title">Sistem Ekran Koruyucusu (Şarj olurken Her Zaman Açık Ekran)</string>
-    <string name="aod_customize_screensaver_info_desc">Şarj sırasında veya yuvadayken AOD\'yi otomatik olarak etkinleştirmek için Android Ayarları &gt; Ekran &gt; Ekran koruyucu bölümüne gidin ve VengeancePlayer\'u seçin.</string>
+    <string name="aod_customize_screensaver_info_desc">Şarj sırasında veya yuvadayken AOD\'yi otomatik olarak etkinleştirmek için Android Ayarları &gt; Ekran &gt; Ekran koruyucu bölümüne gidin ve Heliox Player\'ı seçin.</string>
     <string name="playlist_sync_progress_step">%1$d/%2$d Şarkılar</string>
     <string name="playlist_sync_failed">Oynatma listesi senkronizasyonu başarısız oldu: %1$s</string>
     <string name="lyrics_share_layout">Düzen</string>
@@ -446,10 +446,10 @@
     <string name="storage_folder_selected_restart">Depolama konumu kaydedildi. Uygulama 3 saniye içinde yeniden başlayacak.</string>
     <string name="storage_folder_invalid">Geçerli bir klasör seçin.</string>
     <string name="storage_folder_unsupported">Bu klasör, dosya tabanlı medya önbelleği tarafından kullanılamaz.</string>
-    <string name="storage_folder_not_writable">VengeancePlayer bu klasöre önbellek dosyaları yazamaz.</string>
+    <string name="storage_folder_not_writable">Heliox Player bu klasöre önbellek dosyaları yazamaz.</string>
     <string name="storage_cache_cleared">Önbellek temizlendi.</string>
     <string name="storage_cache_clear_failed">Önbellek temizlenemedi. SD kart erişimini kontrol edin.</string>
-    <string name="storage_cache_clear_warning">Önbellek dosyaları temizlenirken VengeancePlayer\'u açık tutun.</string>
+    <string name="storage_cache_clear_warning">Önbellek dosyaları temizlenirken Heliox Player\'ı açık tutun.</string>
     <string name="canvas_cache">Canvas Önbelleği</string>
     <string name="clear_canvas_cache">Canvas önbellegini temizle</string>
     <string name="clear_canvas_cache_dialog">Bütün önbelleklenmiş Canvas\'ı temizlemek istediginize emin misiniz?</string>

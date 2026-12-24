@@ -1112,7 +1112,7 @@ private fun buildCrashReport(
     stack: String,
 ): String =
     buildString {
-        appendLine("VengeancePlayer crash report")
+        appendLine("Heliox Player crash report")
         if (timestampText.isNotBlank()) appendLine("Time: $timestampText")
         if (versionLabel != null) appendLine("App: $versionLabel")
         appendLine("Package: $packageName")

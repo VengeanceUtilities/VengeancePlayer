@@ -46,7 +46,7 @@ internal class BrowserSupportPageRepository
             }
 
         private fun supportPageUnavailable(exception: RuntimeException): SupportPageOpenResult {
-            Timber.w(exception, "Unable to open the VengeancePlayer support link")
+            Timber.w(exception, "Unable to open the Heliox Player support link")
             return SupportPageOpenResult.Unavailable
         }
 

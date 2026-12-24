@@ -54,7 +54,7 @@ object YouLyPlus {
 
             defaultRequest {
                 headers.append("Accept", "application/json")
-                headers.append("User-Agent", "ArchiveTune")
+                headers.append("User-Agent", "HelioxPlayer")
             }
 
             expectSuccess = false
