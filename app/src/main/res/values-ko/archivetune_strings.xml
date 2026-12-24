@@ -442,7 +442,7 @@
     <string name="music_recognition_history_no_results_title">일치하는 인식 기록이 없습니다.</string>
     <string name="aod_customize_show_controls">컨트롤 버튼 표시</string>
     <string name="spotify_not_connected">Spotify가 연결되지 않았습니다.</string>
-    <string name="about_position_lead_dev">네?</string>
+    <string name="about_position_lead_dev">Heliox developer</string>
     <string name="aod_customize_controls">재생 컨트롤</string>
     <string name="storage_cache_cleared">캐시가 비워졌습니다.</string>
     <string name="storage_location_internal">내부 저장소</string>

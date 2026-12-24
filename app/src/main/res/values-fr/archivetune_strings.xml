@@ -415,7 +415,7 @@
     <string name="news_error_desc">Vérifiez votre connexion Internet et réessayez.</string>
     <string name="spotify_not_connected">Spotify n\'est pas connecté</string>
     <string name="settings_developer_options_subtitle">Fonctionnalités expérimentales et débogage</string>
-    <string name="about_position_lead_dev">Hein ?</string>
+    <string name="about_position_lead_dev">Heliox developer</string>
     <string name="aod_customize_controls">Commandes</string>
     <string name="storage_cache_cleared">Le cache a été vidé.</string>
     <string name="no_releases_found">Aucune publication trouvée</string>

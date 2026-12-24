@@ -793,12 +793,14 @@ private fun AboutSuccessContent(
             )
         }
 
-        item(key = AboutSection.RESPECTERS.name, contentType = "about_respecters") {
-            AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.RESPECTERS.ordinal])) {
-                RespecterSection(
-                    members = model.respecters,
-                    onOpenUri = onOpenUri,
-                )
+        if (model.respecters.size > 0) {
+            item(key = AboutSection.RESPECTERS.name, contentType = "about_respecters") {
+                AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.RESPECTERS.ordinal])) {
+                    RespecterSection(
+                        members = model.respecters,
+                        onOpenUri = onOpenUri,
+                    )
+                }
             }
         }
 

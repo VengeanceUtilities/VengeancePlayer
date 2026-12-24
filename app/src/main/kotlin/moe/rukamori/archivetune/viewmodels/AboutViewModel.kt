@@ -423,213 +423,63 @@ class AboutViewModel
                             id = "github",
                             iconResId = R.drawable.github,
                             labelResId = R.string.about_content_desc_github,
-                            url = "https://github.com/VengeanceUtilities/VengeancePlayer",
+                            url = GitHubRepoUrl,
                             emphasis = AboutLinkEmphasis.PRIMARY,
-                        ),
-                        AboutLinkUiModel(
-                            id = "website",
-                            iconResId = R.drawable.website,
-                            labelResId = R.string.about_content_desc_website,
-                            url = "https://archivetune.miuka.moe",
-                        ),
-                        AboutLinkUiModel(
-                            id = "telegram",
-                            iconResId = R.drawable.telegram,
-                            labelResId = R.string.about_content_desc_telegram,
-                            url = "https://t.me/ArchiveTuneGC",
-                        ),
-                        AboutLinkUiModel(
-                            id = "donate",
-                            iconResId = R.drawable.coffee,
-                            labelResId = R.string.about_content_desc_donate,
-                            url = "https://miuka.moe/donate",
-                            emphasis = AboutLinkEmphasis.ACCENT,
                         ),
                         AboutLinkUiModel(
                             id = "discord",
                             iconResId = R.drawable.discord,
-                            labelResId = R.string.discord,
-                            url = "https://discord.gg/JKddehtTKT",
+                            labelResId = R.string.about_content_desc_discord,
+                            url = DiscordInviteUrl,
                         ),
                         AboutLinkUiModel(
-                            id = "privacy_policy",
-                            iconResId = R.drawable.lock,
-                            labelResId = R.string.privacy,
-                            url = "https://archivetune.miuka.moe/privacy",
+                            id = "instagram",
+                            iconResId = R.drawable.instagram,
+                            labelResId = R.string.about_content_desc_instagram,
+                            url = InstagramProfileUrl,
+                            emphasis = AboutLinkEmphasis.ACCENT,
                         ),
                     ),
                 leadDeveloper =
                     TeamMember(
-                        avatarUrl = "https://avatars.githubusercontent.com/u/107134739?v=4",
-                        name = "morieattonkatsu",
+                        avatarUrl = DeveloperAvatarUrl,
+                        name = "UpperEchelon",
                         positionResId = R.string.about_position_lead_dev,
-                        profileUrl = "https://github.com/rukamori",
-                        links =
-                            AboutLinkCollection.of(
-                                AboutLinkUiModel(
-                                    id = "github",
-                                    iconResId = R.drawable.github,
-                                    labelResId = R.string.about_content_desc_github,
-                                    url = "https://github.com/rukamori",
-                                ),
-                                AboutLinkUiModel(
-                                    id = "website",
-                                    iconResId = R.drawable.website,
-                                    labelResId = R.string.about_content_desc_website,
-                                    url = "https://miuka.moe",
-                                ),
-                                AboutLinkUiModel(
-                                    id = "discord",
-                                    iconResId = R.drawable.alternate_email,
-                                    labelResId = R.string.about_content_desc_discord,
-                                    url = "https://discord.com/users/886971572668219392",
-                                ),
-                            ),
+                        profileUrl = GitHubProfileUrl,
+                        links = developerLinks(),
                     ),
                 collaborators =
                     TeamMemberCollection.of(
                         TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/89002922?v=4",
-                            name = "Miko",
-                            positionResId = R.string.about_position_developers,
-                            profileUrl = "https://github.com/mikooochi",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/mikooochi",
-                                    ),
-                                ),
+                            avatarUrl = DeveloperAvatarUrl,
+                            name = "UpperEchelon",
+                            positionResId = R.string.about_position_lead_dev,
+                            profileUrl = GitHubProfileUrl,
+                            links = developerLinks(),
                         ),
                         TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/195509093?v=4",
-                            name = "Shino",
+                            avatarUrl = DeveloperAvatarUrl,
+                            name = "Vengeance Utilities",
                             positionResId = R.string.about_position_developers,
-                            profileUrl = "https://github.com/shinonatsukii",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/shinonatsukii",
-                                    ),
-                                    AboutLinkUiModel(
-                                        id = "telegram",
-                                        iconResId = R.drawable.alternate_email,
-                                        labelResId = R.string.about_content_desc_telegram,
-                                        url = "https://t.me/shinonatsukii",
-                                    ),
-                                ),
+                            profileUrl = GitHubRepoUrl,
+                            links = developerLinks(),
                         ),
                         TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/93458424?v=4",
-                            name = "WTTexe",
+                            avatarUrl = DeveloperAvatarUrl,
+                            name = "iVrx",
                             positionResId = R.string.about_position_developers,
-                            profileUrl = "https://github.com/Windowstechtips",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/Windowstechtips",
-                                    ),
-                                    AboutLinkUiModel(
-                                        id = "discord",
-                                        iconResId = R.drawable.alternate_email,
-                                        labelResId = R.string.about_content_desc_discord,
-                                        url = "https://discord.com/users/840839409640800258",
-                                    ),
-                                ),
+                            profileUrl = GitHubProfileUrl,
+                            links = developerLinks(),
                         ),
                         TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/203143605?v=4",
-                            name = "Yuki/Reze",
-                            positionResId = R.string.about_position_yuki,
-                            profileUrl = "https://github.com/4nx3b",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/4nx3b",
-                                    ),
-                                ),
+                            avatarUrl = DeveloperAvatarUrl,
+                            name = "Viriix",
+                            positionResId = R.string.about_position_developers,
+                            profileUrl = GitHubProfileUrl,
+                            links = developerLinks(),
                         ),
                     ),
-                respecters =
-                    TeamMemberCollection.of(
-                        TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/80542861?v=4",
-                            name = "MO AGAMY",
-                            positionResId = R.string.about_position_mo_agamy,
-                            profileUrl = "https://github.com/mostafaalagamy",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/mostafaalagamy",
-                                    ),
-                                ),
-                        ),
-                        TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/110614797?v=4",
-                            name = "Zion Huang",
-                            positionResId = R.string.about_position_zion_huang,
-                            profileUrl = "https://github.com/z-huang",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/z-huang",
-                                    ),
-                                ),
-                        ),
-                        TeamMember(
-                            avatarUrl = "https://avatars.githubusercontent.com/u/26746725?v=4",
-                            name = "Boidushya",
-                            positionResId = R.string.about_position_boidushya,
-                            profileUrl = "https://github.com/boidushya",
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "github",
-                                        iconResId = R.drawable.github,
-                                        labelResId = R.string.about_content_desc_github,
-                                        url = "https://github.com/boidushya",
-                                    ),
-                                AboutLinkUiModel(
-                                    id = "website",
-                                    iconResId = R.drawable.website,
-                                    labelResId = R.string.about_content_desc_website,
-                                    url = "https://https://boidu.dev",
-                                ),
-                            ),
-                        ),
-                        TeamMember(
-                            avatarUrl = LrcRedAvatarUri,
-                            name = "lrc.red",
-                            positionResId = R.string.about_position_lrcred,
-                            profileUrl = LrcRedUrl,
-                            links =
-                                AboutLinkCollection.of(
-                                    AboutLinkUiModel(
-                                        id = "website",
-                                        iconResId = R.drawable.website,
-                                        labelResId = R.string.about_content_desc_website,
-                                        url = LrcRedUrl,
-                                    ),
-                                ),
-                        ),
-                    ),
+                respecters = TeamMemberCollection.of(),
                 contributorsState = contributorsState,
                 contributorsReadMoreUrl = ContributorsReadMoreUrl,
                 activeDialog = activeDialog,
@@ -681,12 +531,36 @@ class AboutViewModel
                 licenses = licenses,
             )
 
+        private fun developerLinks(): AboutLinkCollection =
+            AboutLinkCollection.of(
+                AboutLinkUiModel(
+                    id = "github",
+                    iconResId = R.drawable.github,
+                    labelResId = R.string.about_content_desc_github,
+                    url = GitHubProfileUrl,
+                ),
+                AboutLinkUiModel(
+                    id = "discord",
+                    iconResId = R.drawable.discord,
+                    labelResId = R.string.about_content_desc_discord,
+                    url = DiscordInviteUrl,
+                ),
+                AboutLinkUiModel(
+                    id = "instagram",
+                    iconResId = R.drawable.instagram,
+                    labelResId = R.string.about_content_desc_instagram,
+                    url = InstagramProfileUrl,
+                ),
+            )
+
         private companion object {
             const val MaxDisplayedContributors = 20
             const val DebugBuildBadge = "DEBUG"
+            const val GitHubProfileUrl = "https://github.com/VengeanceUtilities"
+            const val GitHubRepoUrl = "https://github.com/VengeanceUtilities/VengeancePlayer"
+            const val DiscordInviteUrl = "https://discord.gg/JKddehtTKT"
+            const val InstagramProfileUrl = "https://www.instagram.com/upperechelon.dev/"
+            const val DeveloperAvatarUrl = "https://avatars.githubusercontent.com/u/73239226?v=4"
             const val ContributorsReadMoreUrl = "https://github.com/VengeanceUtilities/VengeancePlayer/graphs/contributors"
-            const val LrcRedUrl = "https://lrc.red"
-            const val LrcRedAvatarUri =
-                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAnklEQVR42u3RMQ0AQAjAQCYMvH91CAELP5JwTargIiRJkiRJkiRJkiR9VPn60gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJsBJEmSJEmSJEmSpJUNCtLbRu3GUiYAAAAASUVORK5CYII="
         }
     }
