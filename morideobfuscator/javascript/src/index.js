@@ -677,11 +677,20 @@ async function resolveWithClient(youtube, request, client, preparedInfo) {
   const mimeType = mime.split(";", 1)[0];
   const codecs = /codecs="([^"]+)"/.exec(mime)?.[1] || "";
   const basicInfo = info.basic_info || {};
+  const clientUpper = String(client || "").toUpperCase();
   const headers = {
     Accept: "*/*",
-    Origin: "https://www.youtube.com",
-    Referer: "https://www.youtube.com/",
   };
+  if (clientUpper === "MWEB") {
+    headers.Origin = "https://m.youtube.com";
+    headers.Referer = "https://m.youtube.com/";
+  } else if (clientUpper === "WEB_REMIX" || clientUpper === "YTMUSIC") {
+    headers.Origin = "https://music.youtube.com";
+    headers.Referer = "https://music.youtube.com/";
+  } else if (clientUpper === "WEB" || clientUpper === "WEB_CREATOR" || clientUpper === "WEB_EMBEDDED_PLAYER") {
+    headers.Origin = "https://www.youtube.com";
+    headers.Referer = "https://www.youtube.com/";
+  }
   const userAgent = playbackUserAgent(youtube, client);
   if (userAgent) headers["User-Agent"] = userAgent;
   const audioConfig = info.player_config?.audio_config;

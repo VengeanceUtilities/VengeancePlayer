@@ -132,11 +132,14 @@ object YTPlayerUtils {
     private val STREAM_FALLBACK_CLIENTS: Array<YouTubeClient> =
         arrayOf(
             VISIONOS,
-            ANDROID_VR_1_65_10,
             WEB_REMIX,
             WEB,
             MWEB,
             WEB_CREATOR,
+            TVHTML5,
+            IOS,
+            ANDROID_VR_1_65_10,
+            ANDROID_MUSIC,
         )
 
     private data class CachedStreamUrl(
@@ -666,14 +669,17 @@ object YTPlayerUtils {
         preferredStreamClient: PlayerStreamClient = PlayerStreamClient.WEB_REMIX,
         // if provided, this preference overrides ConnectivityManager.isActiveNetworkMetered
         networkMetered: Boolean? = null,
+        authStateOverride: PlaybackAuthState? = null,
     ): Result<PlaybackData> {
         val isMetered = networkMetered ?: connectivityManager.isActiveNetworkMetered
+        val effectiveAuthFingerprint =
+            (authStateOverride ?: YouTube.currentPlaybackAuthState()).streamCacheFingerprint
         val initialKey =
             buildPlaybackDataCacheKey(
                 videoId = videoId,
                 audioQuality = audioQuality,
                 networkMetered = isMetered,
-                authFingerprint = YouTube.currentPlaybackAuthState().streamCacheFingerprint,
+                authFingerprint = effectiveAuthFingerprint,
             )
         getCachedPlaybackData(initialKey)?.let { return Result.success(it) }
         val resolutionMutex =
@@ -684,7 +690,7 @@ object YTPlayerUtils {
                     videoId = videoId,
                     audioQuality = audioQuality,
                     networkMetered = isMetered,
-                    authFingerprint = YouTube.currentPlaybackAuthState().streamCacheFingerprint,
+                    authFingerprint = (authStateOverride ?: YouTube.currentPlaybackAuthState()).streamCacheFingerprint,
                 )
             getCachedPlaybackData(currentKey)?.let { return@withLock Result.success(it) }
             resolvePlaybackData(
@@ -694,6 +700,7 @@ object YTPlayerUtils {
                 connectivityManager = connectivityManager,
                 preferredStreamClient = preferredStreamClient,
                 networkMetered = isMetered,
+                authStateOverride = authStateOverride,
             ).onSuccess { playbackData ->
                 cachePlaybackData(
                     key = currentKey.copy(authFingerprint = playbackData.authFingerprint),
@@ -713,6 +720,7 @@ object YTPlayerUtils {
         connectivityManager: ConnectivityManager,
         preferredStreamClient: PlayerStreamClient,
         networkMetered: Boolean,
+        authStateOverride: PlaybackAuthState? = null,
     ): Result<PlaybackData> =
         runCatching {
             val attempts =
@@ -735,6 +743,7 @@ object YTPlayerUtils {
                             connectivityManager = connectivityManager,
                             preferredStreamClient = preferredStreamClient,
                             networkMetered = networkMetered,
+                            authStateOverride = authStateOverride,
                         )
                     }
                 if (attemptResult.isSuccess) return@runCatching attemptResult.getOrThrow()
@@ -839,12 +848,13 @@ object YTPlayerUtils {
         connectivityManager: ConnectivityManager,
         preferredStreamClient: PlayerStreamClient,
         networkMetered: Boolean?,
+        authStateOverride: PlaybackAuthState? = null,
     ): PlaybackData {
         Timber.tag(logTag).i("Fetching player response for videoId: $videoId, playlistId: $playlistId")
         val signatureTimestamp = getSignatureTimestampOrNull(videoId)
         Timber.tag(logTag).v("Signature timestamp: $signatureTimestamp")
 
-        var authState = YouTube.currentPlaybackAuthState()
+        var authState = authStateOverride ?: YouTube.currentPlaybackAuthState()
         val hasLoginCookie = authState.hasLoginCookie
         var canUseLoggedInPlayback = authState.hasPlaybackLoginContext
         if (!canUseLoggedInPlayback) {

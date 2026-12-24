@@ -120,13 +120,13 @@ fun StarDialog(
                             colors = supportItemColors,
                             modifier = Modifier.semantics(mergeDescendants = true) {},
                             leadingContent = {
-                                Icon(painterResource(R.drawable.coffee), contentDescription = null)
+                                Icon(painterResource(R.drawable.discord), contentDescription = null)
                             },
                             supportingContent = {
-                                Text(stringResource(R.string.onboarding_community_donate_desc))
+                                Text(stringResource(R.string.onboarding_community_discord_desc))
                             },
                         ) {
-                            Text(stringResource(R.string.about_content_desc_donate))
+                            Text(stringResource(R.string.onboarding_community_discord_title))
                         }
 
                         SegmentedListItem(
@@ -150,7 +150,7 @@ fun StarDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
-                            uriHandler.openUri("https://miuka.moe/donate")
+                            uriHandler.openUri("https://discord.gg/JKddehtTKT")
                             onSupport()
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -158,13 +158,13 @@ fun StarDialog(
                         contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight, hasStartIcon = true),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.coffee),
+                            painter = painterResource(R.drawable.discord),
                             contentDescription = null,
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(
-                            text = stringResource(R.string.support_development_donate),
+                            text = stringResource(R.string.onboarding_community_discord_title),
                             textAlign = TextAlign.Center,
                         )
                     }

@@ -518,14 +518,22 @@ class MusicService :
 
                 val requestProfile = StreamClientUtils.resolveRequestProfile(request.url)
                 val requestBuilder = request.newBuilder()
-                if (request.header("User-Agent") == null) {
+                if (request.header("User-Agent").isNullOrBlank()) {
                     requestBuilder.header("User-Agent", requestProfile.userAgent)
                 }
-                if (request.header("Origin") == null && requestProfile.origin != null) {
-                    requestBuilder.header("Origin", requestProfile.origin)
+                if (requestProfile.origin != null) {
+                    if (request.header("Origin").isNullOrBlank()) {
+                        requestBuilder.header("Origin", requestProfile.origin)
+                    }
+                } else {
+                    requestBuilder.removeHeader("Origin")
                 }
-                if (request.header("Referer") == null && requestProfile.referer != null) {
-                    requestBuilder.header("Referer", requestProfile.referer)
+                if (requestProfile.referer != null) {
+                    if (request.header("Referer").isNullOrBlank()) {
+                        requestBuilder.header("Referer", requestProfile.referer)
+                    }
+                } else {
+                    requestBuilder.removeHeader("Referer")
                 }
                 chain.proceed(
                     requestBuilder.build(),
@@ -3554,6 +3562,7 @@ class MusicService :
         val requestProfile = StreamClientUtils.resolveRequestProfile(failedUrl)
         val failedExpiredUrl = YTPlayerUtils.isExpiredOrNearExpiredStreamUrl(failedUrl)
 
+        resolveAudioStream.reportPlaybackFailure(mediaId, failedUrl, responseException.responseCode)
         resolveAudioStream.invalidate(mediaId)
         YTPlayerUtils.invalidateCachedStreamUrls(mediaId)
         if (!failedExpiredUrl && requestProfile.clientKey.isNotEmpty()) {
@@ -9238,7 +9247,7 @@ class MusicService :
         private const val TOGETHER_HOST_INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000L
         const val ERROR_CODE_NO_STREAM = 1000001
         private const val PLAYBACK_FORMAT_ID_METADATA_KEY = "archivetune_playback_format_id"
-        const val CHUNK_LENGTH = 8 * 1024 * 1024L
+        const val CHUNK_LENGTH = 512 * 1024L
         val RETRYABLE_STREAM_RESPONSE_CODES = setOf(403, 404, 410, 416)
         const val PERSISTENT_QUEUE_FILE = "persistent_queue.data"
         const val PERSISTENT_AUTOMIX_FILE = "persistent_automix.data"

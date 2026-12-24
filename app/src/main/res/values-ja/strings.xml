@@ -1119,7 +1119,7 @@
     <string name="updates_latest_version_unknown">不明</string>
     <string name="updates_get_update">アップデートを入手</string>
     <string name="updates_preferences">設定</string>
-    <string name="updates_commit_branch">開発ブランチ</string>
+    <string name="updates_commit_branch">main ブランチ</string>
     <string name="updates_commits_error">最近のコミットを読み込めませんでした</string>
     <string name="updates_commit_meta">%1$s · %2$s</string>
     <string name="updates_commit_date_unknown">利用できない日付</string>

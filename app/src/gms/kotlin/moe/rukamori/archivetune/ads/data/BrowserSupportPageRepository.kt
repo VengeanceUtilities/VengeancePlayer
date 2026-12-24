@@ -46,12 +46,12 @@ internal class BrowserSupportPageRepository
             }
 
         private fun supportPageUnavailable(exception: RuntimeException): SupportPageOpenResult {
-            Timber.w(exception, "Unable to open the ArchiveTune support page")
+            Timber.w(exception, "Unable to open the VengeancePlayer support link")
             return SupportPageOpenResult.Unavailable
         }
 
         private companion object {
-            val SUPPORT_PAGE_URI: Uri = Uri.parse("https://archivetune.miuka.moe/support")
+            val SUPPORT_PAGE_URI: Uri = Uri.parse("https://discord.gg/JKddehtTKT")
         }
     }
 

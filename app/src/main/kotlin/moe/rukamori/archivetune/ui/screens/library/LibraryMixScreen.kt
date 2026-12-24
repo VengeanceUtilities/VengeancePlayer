@@ -265,15 +265,6 @@ fun LibraryMixScreen(
                     }
                 }
 
-                if (supportArchiveTuneAvailable) {
-                    item(key = "support_archive_tune", contentType = "support_ad") {
-                        SupportArchiveTuneSection(
-                            onMessage = showMessage,
-                            modifier = Modifier.padding(horizontal = LibraryContentHorizontalPadding),
-                        )
-                    }
-                }
-
                 if (recentSongs.isNotEmpty()) {
                     item(key = "recently_played", contentType = "media_row") {
                         LibraryMixSection(title = recentlyPlayedTitle) {

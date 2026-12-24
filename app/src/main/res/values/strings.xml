@@ -1002,7 +1002,7 @@
     <string name="target_language">Target Language</string>
     <string name="close_dialog">Close</string>
     <string name="support_development_title">Support development</string>
-    <string name="support_development_message">Hey there! I\'m rukamori, the developer of ArchiveTune. If ArchiveTune has earned a place in your daily listening, you can help keep it moving forward by donating or starring the project on GitHub. Thanks for supporting the work behind the app.</string>
+    <string name="support_development_message">If VengeancePlayer has earned a place in your daily listening, you can help support the project by joining our Discord community or starring it on GitHub.</string>
     <string name="support_development_donate">Donate to support development</string>
     <string name="support_development_star">Star on GitHub</string>
     <string name="later">Later</string>
@@ -1168,7 +1168,7 @@
     <string name="updates_latest_version_unknown">Unknown</string>
     <string name="updates_get_update">Get Update</string>
     <string name="updates_preferences">Preferences</string>
-    <string name="updates_commit_branch">dev branch</string>
+    <string name="updates_commit_branch">main branch</string>
     <string name="updates_commits_error">Couldn\'t load recent commits</string>
     <string name="updates_commit_meta">%1$s · %2$s</string>
     <string name="updates_commit_date_unknown">Date unavailable</string>

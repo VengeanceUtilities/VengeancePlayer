@@ -230,7 +230,7 @@ class BuildOnboardingUiStateUseCase
                         titleResId = R.string.onboarding_community_discord_title,
                         descriptionResId = R.string.onboarding_community_discord_desc,
                         iconResId = R.drawable.discord,
-                        url = "https://discord.gg/archivetune",
+                        url = "https://discord.gg/JKddehtTKT",
                     ),
                     OnboardingCommunityActionUiModel(
                         id = "telegram",

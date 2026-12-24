@@ -22,6 +22,7 @@ import moe.rukamori.archivetune.morideobfuscator.youtubei.YoutubeiFailureKind
 import moe.rukamori.archivetune.morideobfuscator.youtubei.YoutubeiResolutionPriority
 import moe.rukamori.archivetune.morideobfuscator.youtubei.YoutubeiResolver
 import moe.rukamori.archivetune.morideobfuscator.youtubei.YoutubeiStreamRequest
+import moe.rukamori.archivetune.utils.StreamClientUtils
 import moe.rukamori.archivetune.utils.YTPlayerUtils
 import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
 import okhttp3.Call
@@ -188,6 +189,7 @@ class YoutubeiStreamRepository
                 }
 
             val resolvedUrl = resolved.url.toHttpUrlOrNull()
+            val sanitizedRequestHeaders = sanitizeStreamRequestHeaders(resolved.url, resolved.requestHeaders)
             val verifiedStream =
                 resolvedUrl?.let { url ->
                     verifyGvsPoToken(
@@ -196,9 +198,15 @@ class YoutubeiStreamRepository
                         authState = authState,
                         streamUrl = url,
                         contentLength = resolved.contentLength,
-                        requestHeaders = resolved.requestHeaders,
+                        requestHeaders = sanitizedRequestHeaders,
                     )
                 }
+            if (resolvedUrl != null && verifiedStream == null && resolvedUrl.queryParameter("sabr") != "1") {
+                verifyDirectStreamAccess(
+                    streamUrl = resolvedUrl,
+                    requestHeaders = sanitizedRequestHeaders,
+                )
+            }
             val streamUrl = verifiedStream?.url ?: resolvedUrl
             val tokenBinding =
                 verifiedStream?.binding?.name?.lowercase()
@@ -214,13 +222,13 @@ class YoutubeiStreamRepository
                 streamUrl?.queryParameter("n")?.startsWith("enhanced_except_") == true,
                 !streamUrl?.queryParameter("sig").isNullOrBlank() ||
                     !streamUrl?.queryParameter("signature").isNullOrBlank(),
-                resolved.requestHeaders.any { (name, value) -> name.equals("User-Agent", ignoreCase = true) && value.isNotBlank() },
+                sanitizedRequestHeaders.any { (name, value) -> name.equals("User-Agent", ignoreCase = true) && value.isNotBlank() },
                 YouTube.streamOkHttpProxy.type().name,
                 YouTube.streamOkHttpProxy.type().name,
             )
             return ResolvedAudioStream(
                 url = streamUrl?.toString() ?: resolved.url,
-                requestHeaders = resolved.requestHeaders,
+                requestHeaders = sanitizedRequestHeaders,
                 formatId = resolved.formatId,
                 mimeType = resolved.mimeType,
                 codecs = resolved.codecs,
@@ -294,6 +302,52 @@ class YoutubeiStreamRepository
             } catch (failure: IOException) {
                 Timber.tag(LOG_TAG).w("Stream token check failed type=%s", failure.javaClass.simpleName)
                 null
+            }
+        }
+
+        private suspend fun verifyDirectStreamAccess(
+            streamUrl: HttpUrl,
+            requestHeaders: Map<String, String>,
+        ) {
+            val statusCode = probeStreamStatus(streamUrl, 0L..DIRECT_PROBE_LAST_BYTE, requestHeaders) ?: return
+            if (statusCode == 403 || statusCode == 410) {
+                throw YoutubeiException(
+                    kind = YoutubeiFailureKind.HTTP,
+                    message = "Direct YouTube stream probe returned HTTP $statusCode",
+                    httpStatus = statusCode,
+                )
+            }
+        }
+
+        private fun sanitizeStreamRequestHeaders(
+            streamUrl: String,
+            upstreamHeaders: Map<String, String>,
+        ): Map<String, String> {
+            val requestProfile = StreamClientUtils.resolveRequestProfile(streamUrl)
+            val clientParam = streamUrl.toHttpUrlOrNull()?.queryParameter("c")?.uppercase()
+            return buildMap {
+                upstreamHeaders.forEach { (name, value) ->
+                    if (
+                        !name.equals("Origin", ignoreCase = true) &&
+                        !name.equals("Referer", ignoreCase = true) &&
+                        !name.equals("User-Agent", ignoreCase = true)
+                    ) {
+                        put(name, value)
+                    }
+                }
+                val upstreamUserAgent =
+                    upstreamHeaders.entries
+                        .firstOrNull { (name, value) ->
+                            name.equals("User-Agent", ignoreCase = true) && value.isNotBlank()
+                        }?.value
+                        ?.takeUnless { clientParam == "MWEB" && it.contains("OPR/", ignoreCase = true) }
+                put("User-Agent", upstreamUserAgent ?: requestProfile.userAgent)
+                if (requestProfile.origin != null) {
+                    put("Origin", requestProfile.origin)
+                }
+                if (requestProfile.referer != null) {
+                    put("Referer", requestProfile.referer)
+                }
             }
         }
 
@@ -371,6 +425,7 @@ class YoutubeiStreamRepository
             const val LOG_TAG = "YoutubeiResolver"
             const val STREAM_PROBE_TIMEOUT_SECONDS = 10L
             const val MAX_TOKEN_GENERATOR_ATTEMPTS = 3
+            const val DIRECT_PROBE_LAST_BYTE = 1023L
             val AUTHENTICATED_STREAM_CLIENTS = setOf("WEB_CREATOR")
             val ANONYMOUS_STREAM_CLIENTS = setOf("MWEB", "VISIONOS")
             val CONTENT_CONFIRMATION_REASONS =

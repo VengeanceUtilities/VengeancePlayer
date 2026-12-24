@@ -130,14 +130,22 @@ class DownloadUtil
 
                     val requestProfile = StreamClientUtils.resolveRequestProfile(request.url)
                     val requestBuilder = request.newBuilder()
-                    if (request.header("User-Agent") == null) {
+                    if (request.header("User-Agent").isNullOrBlank()) {
                         requestBuilder.header("User-Agent", requestProfile.userAgent)
                     }
-                    if (request.header("Origin") == null && requestProfile.origin != null) {
-                        requestBuilder.header("Origin", requestProfile.origin)
+                    if (requestProfile.origin != null) {
+                        if (request.header("Origin").isNullOrBlank()) {
+                            requestBuilder.header("Origin", requestProfile.origin)
+                        }
+                    } else {
+                        requestBuilder.removeHeader("Origin")
                     }
-                    if (request.header("Referer") == null && requestProfile.referer != null) {
-                        requestBuilder.header("Referer", requestProfile.referer)
+                    if (requestProfile.referer != null) {
+                        if (request.header("Referer").isNullOrBlank()) {
+                            requestBuilder.header("Referer", requestProfile.referer)
+                        }
+                    } else {
+                        requestBuilder.removeHeader("Referer")
                     }
                     chain.proceed(requestBuilder.build())
                 }.build()
@@ -325,7 +333,9 @@ class DownloadUtil
                     ?.uri
                     ?.toString()
             val streamRejected = rejectedStreamUrl != null
-            rejectedStreamUrl?.let(resolveAudioStream::reportRejectedStream)
+            rejectedStreamUrl?.let { url ->
+                resolveAudioStream.reportPlaybackFailure(mediaId, url, 403)
+            }
             resolveAudioStream.invalidate(mediaId, StreamPurpose.DOWNLOAD)
             if (streamRejected) {
                 resolveAudioStream.invalidateSession()

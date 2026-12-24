@@ -449,7 +449,7 @@ class AboutViewModel
                             id = "discord",
                             iconResId = R.drawable.discord,
                             labelResId = R.string.discord,
-                            url = "https://discord.gg/archivetune",
+                            url = "https://discord.gg/JKddehtTKT",
                         ),
                         AboutLinkUiModel(
                             id = "privacy_policy",
