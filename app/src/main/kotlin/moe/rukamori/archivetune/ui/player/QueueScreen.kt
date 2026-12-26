@@ -11,6 +11,7 @@ package moe.rukamori.archivetune.ui.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ColorScheme
@@ -60,21 +62,25 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +89,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.materialkolor.ktx.toColor
 import com.materialkolor.ktx.toHct
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.utils.joinByBullet
 import sh.calvin.reorderable.DragGestureDetector
@@ -116,8 +123,11 @@ fun QueueScreen(
     }
     val background = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
     if (model == null) {
-        Column(modifier.fillMaxSize().background(background).then(headerModifier), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier.fillMaxSize().background(background).then(headerModifier),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             BottomSheetDefaults.DragHandle()
             when (screenState) {
                 QueueScreenState.Loading -> LoadingIndicator()
@@ -134,15 +144,29 @@ fun QueueScreen(
         }
         return
     }
-    BackHandler(enabled = visible && model.selectionCount > 0) { onAction(QueueAction.ClearSelection) }
+
+    val haptic = LocalHapticFeedback.current
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val updatedOnAction by rememberUpdatedState(onAction)
+    val dismissThreshold = remember { { distance: Float -> distance * 0.8f } }
+    val colors = MaterialTheme.colorScheme
+    val rowHighlight = remember(colors.surface, colors.primaryContainer, colors.onPrimaryContainer) { colors.queueHighlight() }
+    val density = LocalDensity.current
+    val normalArtworkPx = with(density) { 52.dp.roundToPx() }
+    val currentArtworkPx = with(density) { 64.dp.roundToPx() }
+
+    BackHandler(enabled = visible && model.selectionCount > 0) { updatedOnAction(QueueAction.ClearSelection) }
     BoxWithConstraints(modifier.fillMaxSize().background(background)) {
-        val scrollingHeader = maxHeight < 560.dp || LocalDensity.current.fontScale >= 1.5f
+        val scrollingHeader = maxHeight < 560.dp || density.fontScale >= 1.5f
         val currentIndex = remember(model.entries) { model.entries.values.indexOfFirst { it.current } }
         val listState = rememberLazyListState()
         val reorderable = rememberReorderableLazyListState(listState) { from, to ->
             val source = from.key as? String
             val target = to.key as? String
-            if (source != null && target != null) onAction(QueueAction.Drag(source, target))
+            if (source != null && target != null && source != target) {
+                haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                updatedOnAction(QueueAction.Drag(source, target))
+            }
         }
         LaunchedEffect(visible) {
             if (visible) {
@@ -157,15 +181,15 @@ fun QueueScreen(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 if (model.selectionCount > 0) {
-                    QueueSelectionToolbar(model, onAction, Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp))
+                    QueueSelectionToolbar(model, updatedOnAction, Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp))
                 }
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-                QueueHeader(model, onAction, headerModifier, showPlaybackControls = !scrollingHeader)
+                QueueHeader(model, updatedOnAction, headerModifier, showPlaybackControls = !scrollingHeader)
                 if (!scrollingHeader) {
-                    QueueRecommendationChips(model, onAction)
-                    if (screenState is QueueScreenState.Error) QueueError(screenState.message, onAction)
+                    QueueRecommendationChips(model, updatedOnAction)
+                    if (screenState is QueueScreenState.Error) QueueError(screenState.message, updatedOnAction)
                 }
                 LazyColumn(
                     state = listState,
@@ -180,25 +204,34 @@ fun QueueScreen(
                     if (scrollingHeader) {
                         item(key = "queue_header", contentType = "queue_header") {
                             Column {
-                                QueuePlaybackControls(model, onAction)
-                                QueueRecommendationChips(model, onAction)
-                                if (screenState is QueueScreenState.Error) QueueError(screenState.message, onAction)
+                                QueuePlaybackControls(model, updatedOnAction)
+                                QueueRecommendationChips(model, updatedOnAction)
+                                if (screenState is QueueScreenState.Error) QueueError(screenState.message, updatedOnAction)
                             }
                         }
                     }
-                    itemsIndexed(model.entries.values, key = { _, row -> row.id }, contentType = { _, row -> if (row.current) "queue_current" else "queue_song" }) { index, entry ->
+                    itemsIndexed(
+                        model.entries.values,
+                        key = { _, row -> row.id },
+                        contentType = { _, row -> if (row.current) "queue_current" else "queue_song" },
+                    ) { index, entry ->
                         ReorderableItem(
                             reorderable,
                             key = entry.id,
                             modifier = Modifier.padding(vertical = if (entry.current) 4.dp else 0.dp),
                         ) { dragging ->
-                            val swipe = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.8f })
+                            val swipe = rememberSwipeToDismissBoxState(positionalThreshold = dismissThreshold)
                             LaunchedEffect(swipe.currentValue) {
-                                if (swipe.currentValue != SwipeToDismissBoxValue.Settled) onAction(QueueAction.Remove(entry.id))
+                                if (swipe.currentValue != SwipeToDismissBoxValue.Settled) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    updatedOnAction(QueueAction.Remove(entry.id))
+                                }
                             }
                             val handle = Modifier.draggableHandle(
                                 enabled = !model.locked,
                                 dragGestureDetector = QueueDragGestureDetector,
+                                onDragStarted = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick) },
+                                onDragStopped = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) },
                             )
                             val previousId = model.entries.values.getOrNull(index - 1)?.id
                             val nextId = model.entries.values.getOrNull(index + 1)?.id
@@ -238,7 +271,20 @@ fun QueueScreen(
                                     }
                                 },
                             ) {
-                                QueueSongRow(entry, groupIndex, groupCount, controls, dragging, pureBlack, visible, onAction, handle)
+                                QueueSongRow(
+                                    entry = entry,
+                                    index = groupIndex,
+                                    count = groupCount,
+                                    controls = controls,
+                                    highlight = rowHighlight,
+                                    artworkPx = if (entry.current && controls.locked) currentArtworkPx else normalArtworkPx,
+                                    dragging = dragging,
+                                    animationsDisabled = animationsDisabled,
+                                    pureBlack = pureBlack,
+                                    loadArtwork = visible,
+                                    onAction = updatedOnAction,
+                                    handle = handle,
+                                )
                             }
                         }
                     }
@@ -264,14 +310,17 @@ private fun QueueSongRow(
     index: Int,
     count: Int,
     controls: QueueRowControls,
+    highlight: QueueHighlight,
+    artworkPx: Int,
     dragging: Boolean,
+    animationsDisabled: Boolean,
     pureBlack: Boolean,
     loadArtwork: Boolean,
     onAction: (QueueAction) -> Unit,
     handle: Modifier,
 ) {
+    val actionState by rememberUpdatedState(onAction)
     val colors = MaterialTheme.colorScheme
-    val highlight = remember(colors.surface, colors.primaryContainer, colors.onPrimaryContainer) { colors.queueHighlight() }
     val target = when {
         dragging -> colors.surfaceContainerHighest
         entry.current -> highlight.container
@@ -291,24 +340,36 @@ private fun QueueSongRow(
         MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "QueueRowSecondaryContentColor",
     )
-    val click = remember(entry.id, onAction) { { onAction(QueueAction.Play(entry.id)) } }
-    val select = remember(entry.id, onAction) { { onAction(QueueAction.Select(entry.id)) } }
-    val menu = remember(entry.id, onAction) { { onAction(QueueAction.Menu(entry.id)) } }
+    val dragProgress by animateFloatAsState(
+        targetValue = if (dragging) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "QueueRowDragProgress",
+    )
+    val handleBg by animateColorAsState(
+        targetValue = if (dragging) colors.primary.copy(alpha = 0.16f) else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "QueueHandleBg",
+    )
+    val handleTint = if (dragging) colors.primary else secondaryContent.copy(alpha = 0.72f)
+
+    val click = remember(entry.id) { { actionState(QueueAction.Play(entry.id)) } }
+    val select = remember(entry.id) { { actionState(QueueAction.Select(entry.id)) } }
+    val menu = remember(entry.id) { { actionState(QueueAction.Menu(entry.id)) } }
     val moveUp = stringResource(R.string.queue_move_up)
     val moveDown = stringResource(R.string.queue_move_down)
     val reorderDescription = stringResource(R.string.queue_reorder)
-    val accessibility = remember(controls.locked, controls.previousId, controls.nextId, entry.id, onAction, moveUp, moveDown) {
+    val accessibility = remember(controls.locked, controls.previousId, controls.nextId, entry.id, moveUp, moveDown) {
         buildList {
             if (!controls.locked) {
                 controls.previousId?.let { id ->
                     add(CustomAccessibilityAction(moveUp) {
-                        onAction(QueueAction.Drag(entry.id, id))
+                        actionState(QueueAction.Drag(entry.id, id))
                         true
                     })
                 }
                 controls.nextId?.let { id ->
                     add(CustomAccessibilityAction(moveDown) {
-                        onAction(QueueAction.Drag(entry.id, id))
+                        actionState(QueueAction.Drag(entry.id, id))
                         true
                     })
                 }
@@ -335,6 +396,12 @@ private fun QueueSongRow(
         verticalAlignment = Alignment.CenterVertically,
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxWidth()
+            .graphicsLayer {
+                val scale = if (animationsDisabled) 1f else 1f + 0.02f * dragProgress
+                scaleX = scale
+                scaleY = scale
+                shadowElevation = 12.dp.toPx() * dragProgress
+            }
             .semantics { customActions = accessibility },
         colors = ListItemDefaults.segmentedColors(
             containerColor = container,
@@ -348,23 +415,35 @@ private fun QueueSongRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!controls.locked) {
                     Box(
-                        modifier = handle.size(48.dp).semantics { contentDescription = reorderDescription },
+                        modifier = handle
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(handleBg)
+                            .semantics { contentDescription = reorderDescription },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(painterResource(R.drawable.drag_handle), null, Modifier.size(24.dp))
+                        Icon(
+                            painter = painterResource(R.drawable.drag_handle),
+                            contentDescription = null,
+                            tint = handleTint,
+                            modifier = Modifier.size(22.dp),
+                        )
                     }
                     Spacer(Modifier.width(handleSpacing))
                 }
-                QueueArtwork(entry.artworkUrl, entry.current && controls.locked, loadArtwork)
+                QueueArtwork(entry.artworkUrl, entry.current && controls.locked, artworkPx, loadArtwork)
             }
         },
         overlineContent = if (entry.current) {
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(if (controls.playing) R.drawable.play else R.drawable.pause), null, Modifier.size(16.dp))
-                    Text(stringResource(if (controls.playing) R.string.playing_desc else R.string.together_playback_paused),
-                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 4.dp))
+                    Text(
+                        stringResource(if (controls.playing) R.string.playing_desc else R.string.together_playback_paused),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
                 }
             }
         } else null,
@@ -383,7 +462,7 @@ private fun QueueSongRow(
                     Checkbox(checked = entry.selected, onCheckedChange = { select() })
                 } else {
                     if (entry.current) {
-                        IconButton(onClick = { onAction(QueueAction.ToggleLike) }) {
+                        IconButton(onClick = { actionState(QueueAction.ToggleLike) }) {
                             Icon(
                                 painterResource(if (controls.liked) R.drawable.favorite else R.drawable.favorite_border),
                                 stringResource(if (controls.liked) R.string.action_remove_like else R.string.action_like),
@@ -395,8 +474,13 @@ private fun QueueSongRow(
             }
         },
     ) {
-        Text(entry.title, style = if (entry.current) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-            fontWeight = if (entry.current) FontWeight.Bold else FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            entry.title,
+            style = if (entry.current) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+            fontWeight = if (entry.current) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -417,21 +501,27 @@ private fun ColorScheme.queueHighlight(): QueueHighlight {
 private const val MidToneLuminance = 0.18f
 
 @Composable
-private fun QueueArtwork(url: String?, current: Boolean, load: Boolean) {
+private fun QueueArtwork(url: String?, current: Boolean, pixels: Int, load: Boolean) {
     val context = LocalContext.current
     val size = if (current) 64.dp else 52.dp
-    val pixels = with(LocalDensity.current) { size.roundToPx() }
     val request = remember(context, url, pixels, load) { ImageRequest.Builder(context).data(url.takeIf { load }).size(pixels).build() }
-    AsyncImage(request, contentDescription = null, contentScale = ContentScale.Crop,
+    AsyncImage(
+        request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
         modifier = Modifier.size(size).clip(if (current) MaterialTheme.shapes.large else MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+    )
 }
 
 @Composable
 private fun QueueSelectionToolbar(model: QueueUiModel, onAction: (QueueAction) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(pluralStringResource(R.plurals.n_selected, model.selectionCount, model.selectionCount),
-            style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
+        Text(
+            pluralStringResource(R.plurals.n_selected, model.selectionCount, model.selectionCount),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         HorizontalFloatingToolbar(
             expanded = true,
             floatingActionButton = {
@@ -442,8 +532,10 @@ private fun QueueSelectionToolbar(model: QueueUiModel, onAction: (QueueAction) -
         ) {
             val allSelected = model.selectionCount == model.entries.values.size
             IconButton(onClick = { onAction(QueueAction.SelectAll) }) {
-                Icon(painterResource(if (allSelected) R.drawable.deselect else R.drawable.select_all),
-                    stringResource(if (allSelected) R.string.queue_deselect_all else R.string.queue_select_all))
+                Icon(
+                    painterResource(if (allSelected) R.drawable.deselect else R.drawable.select_all),
+                    stringResource(if (allSelected) R.string.queue_deselect_all else R.string.queue_select_all),
+                )
             }
             IconButton(onClick = { onAction(QueueAction.AddToPlaylist) }) {
                 Icon(painterResource(R.drawable.playlist_add), stringResource(R.string.add_to_playlist))
@@ -461,8 +553,12 @@ private fun QueueSelectionToolbar(model: QueueUiModel, onAction: (QueueAction) -
 @Composable
 private fun QueueError(message: Int, onAction: (QueueAction) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(message), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall)
+        Text(
+            stringResource(message),
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
         TextButton(onClick = { onAction(QueueAction.Retry) }) { Text(stringResource(R.string.retry)) }
     }
 }

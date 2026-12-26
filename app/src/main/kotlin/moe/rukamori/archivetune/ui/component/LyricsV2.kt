@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -21,6 +22,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -88,7 +90,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -115,7 +119,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.PlayerBackgroundStyle
 import moe.rukamori.archivetune.constants.PlayerBackgroundStyleKey
@@ -214,10 +220,13 @@ fun LyricsV2(
     val playerConnection = LocalPlayerConnection.current ?: return
     val player = playerConnection.player
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val baseLayoutDirection = LocalLayoutDirection.current
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val disableBlur = LocalDisableBlur.current
 
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
@@ -243,13 +252,21 @@ fun LyricsV2(
         } else {
             Color.White
         }
-    val lyricsLineBlur = lyricsLineBlurOverride ?: lyricsLineBlurPreference
+    val lyricsLineBlur = (lyricsLineBlurOverride ?: lyricsLineBlurPreference) && !disableBlur && !animationsDisabled
 
     val inactiveAlpha = 0.35f
 
     // ── Selection mode state ──
     var isSelectionModeActive by rememberSaveable { mutableStateOf(false) }
     val selectedIndices = remember { mutableStateListOf<Int>() }
+    var tappedLineIndex by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(tappedLineIndex) {
+        if (tappedLineIndex != null) {
+            delay(420L)
+            tappedLineIndex = null
+        }
+    }
     var showMaxSelectionToast by remember { mutableStateOf(false) }
     val maxSelectionLimit = 5
     var showShareDialog by remember { mutableStateOf(false) }
@@ -414,17 +431,28 @@ fun LyricsV2(
         val targetOffset = (viewportHeight * 0.35f).toInt() // Center bias at 35% from top
 
         val distance = abs(currentLineIndex - (listState.firstVisibleItemIndex))
-        if (distance > 15) {
-            // Far jump — snap first, then settle
-            listState.scrollToItem(
-                (currentLineIndex - 2).coerceAtLeast(0),
-                0,
+        val visibleItem = visibleInfo.visibleItemsInfo.firstOrNull { it.index == currentLineIndex }
+        if (visibleItem != null && distance <= 15) {
+            val anchorY = visibleInfo.viewportStartOffset + targetOffset
+            val scrollDelta = (visibleItem.offset - anchorY).toFloat()
+            if (abs(scrollDelta) > 4f) {
+                listState.animateScrollBy(
+                    value = scrollDelta,
+                    animationSpec = HelioxLyricsScrollSpring,
+                )
+            }
+        } else {
+            if (distance > 15) {
+                listState.scrollToItem(
+                    (currentLineIndex - 2).coerceAtLeast(0),
+                    0,
+                )
+            }
+            listState.animateScrollToItem(
+                index = currentLineIndex,
+                scrollOffset = -targetOffset,
             )
         }
-        listState.animateScrollToItem(
-            index = currentLineIndex,
-            scrollOffset = -targetOffset,
-        )
     }
 
     BackHandler(enabled = isSelectionModeActive) {
@@ -633,7 +661,7 @@ fun LyricsV2(
                                         },
                                     bottom = (lyricsLineSpacing * 8).dp,
                                 ).then(
-                                    if (lyricsLineBlur) {
+                                    if (lyricsLineBlur && animatedInstrBlur > 0.1f) {
                                         Modifier.blur(
                                             radiusX = animatedInstrBlur.dp,
                                             radiusY = animatedInstrBlur.dp,
@@ -648,7 +676,10 @@ fun LyricsV2(
                                     alpha = animatedInstrAlpha
                                 }.then(
                                     if (lyricsClick && item.time > 0) {
-                                        Modifier.clickable { player.seekTo(item.time) }
+                                        Modifier.clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            player.seekTo(item.time)
+                                        }
                                     } else {
                                         Modifier
                                     },
@@ -682,62 +713,37 @@ fun LyricsV2(
                 val isActive = isSynced && index == currentLineIndex
                 val isPast = isSynced && index < currentLineIndex
                 val isSelected = selectedIndices.contains(index)
+                val isRecentlyTapped = tappedLineIndex == index
 
-                // Distance-based alpha for non-active lines
+                // Distance-based alpha for non-active lines (aligned with Lyrics & LyricsEnhanced)
                 val distanceFromActive = if (isSynced) abs(index - currentLineIndex) else 0
                 val lineAlpha =
                     when {
-                        !isSynced -> {
-                            0.92f
-                        }
-
-                        isActive -> {
-                            1f
-                        }
-
-                        isManualScrolling -> {
-                            when {
-                                distanceFromActive == 1 -> 0.72f
-                                distanceFromActive == 2 -> 0.56f
-                                distanceFromActive == 3 -> 0.40f
-                                else -> 0.28f
-                            }
-                        }
-
-                        distanceFromActive == 1 -> {
-                            0.52f
-                        }
-
-                        distanceFromActive == 2 -> {
-                            0.30f
-                        }
-
-                        distanceFromActive == 3 -> {
-                            0.18f
-                        }
-
-                        else -> {
-                            0.10f
-                        }
+                        !isSynced -> 0.92f
+                        isActive || isRecentlyTapped -> 1f
+                        else -> helioxLyricsLineAlpha(distance = distanceFromActive, manualScrolling = isManualScrolling)
                     }
                 val targetBlur =
-                    when {
-                        !isSynced || isActive || (isSelectionModeActive && isSelected) || isManualScrolling -> 0f
-                        distanceFromActive == 1 -> 2f
-                        distanceFromActive == 2 -> 5f
-                        else -> 12f
+                    if (!isSynced || isActive || isRecentlyTapped || (isSelectionModeActive && isSelected)) {
+                        0f
+                    } else {
+                        helioxLyricsLineBlurDp(
+                            distance = distanceFromActive,
+                            manualScrolling = isManualScrolling,
+                            blurEnabled = lyricsLineBlur,
+                        )
                     }
                 val animatedBlur by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = targetBlur,
                     animationSpec =
                         androidx.compose.animation.core.tween(
-                            durationMillis = 300,
+                            durationMillis = if (animationsDisabled) 0 else 300,
                             easing = androidx.compose.animation.core.FastOutSlowInEasing,
                         ),
                     label = "v2LyricBlur",
                 )
                 val animatedLineScale by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (isActive) 1f else V2InactiveLineScale,
+                    targetValue = if (isActive || isRecentlyTapped) 1f else V2InactiveLineScale,
                     animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                     label = "v2LineScale",
                 )
@@ -745,10 +751,20 @@ fun LyricsV2(
                     targetValue = lineAlpha,
                     animationSpec =
                         androidx.compose.animation.core.tween(
-                            durationMillis = if (isActive) 330 else 500,
+                            durationMillis = if (animationsDisabled) 0 else if (isActive || isRecentlyTapped) 220 else 420,
                             easing = androidx.compose.animation.core.FastOutSlowInEasing,
                         ),
                     label = "v2LineAlpha",
+                )
+                val lineHighlightColor by animateColorAsState(
+                    targetValue =
+                        when {
+                            isSelected && isSelectionModeActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                            isRecentlyTapped -> textColor.copy(alpha = 0.14f)
+                            else -> Color.Transparent
+                        },
+                    animationSpec = androidx.compose.animation.core.tween(durationMillis = if (animationsDisabled) 0 else 180),
+                    label = "v2TapHighlight",
                 )
                 val isAllBackground = item.words?.all { it.isBackground || it.text.isBlank() } == true
                 val lineIsRtl = remember(item) { item.isRtlLine() }
@@ -769,20 +785,15 @@ fun LyricsV2(
                             Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    color =
-                                        if (isSelected && isSelectionModeActive) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                    shape = RoundedCornerShape(8.dp),
+                                    color = lineHighlightColor,
+                                    shape = RoundedCornerShape(12.dp),
                                 ).padding(
                                     start = V2LineHorizontalPadding,
                                     end = V2LineHorizontalPadding,
                                     top = (if (index <= firstLyricIndex) 0.dp else lineBaseTopPadding) + singerLaneHeight,
                                     bottom = lineBaseTopPadding,
                                 ).then(
-                                    if (lyricsLineBlur) {
+                                    if (lyricsLineBlur && animatedBlur > 0.1f) {
                                         Modifier.blur(
                                             radiusX = animatedBlur.dp,
                                             radiusY = animatedBlur.dp,
@@ -800,6 +811,7 @@ fun LyricsV2(
                                     enabled = true,
                                     onClick = {
                                         if (isSelectionModeActive) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                             if (isSelected) {
                                                 selectedIndices.remove(index)
                                                 if (selectedIndices.isEmpty()) {
@@ -813,10 +825,13 @@ fun LyricsV2(
                                                 }
                                             }
                                         } else if (lyricsClick && isSynced && item.time > 0) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            tappedLineIndex = index
                                             player.seekTo(item.time)
                                         }
                                     },
                                     onLongClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                         if (!isSelectionModeActive) {
                                             isSelectionModeActive = true
                                             selectedIndices.add(index)

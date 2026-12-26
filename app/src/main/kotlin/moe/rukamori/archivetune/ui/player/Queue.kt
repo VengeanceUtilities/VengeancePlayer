@@ -100,7 +100,7 @@ fun Queue(
     val (enableHapticFeedback) = rememberPreference(EnableHapticFeedbackKey, true)
     val onAction: (QueueAction) -> Unit = remember(viewModel, haptic, enableHapticFeedback) {
         { action ->
-            if (enableHapticFeedback && action is QueueAction.Select) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (enableHapticFeedback && action is QueueAction.Select) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
             viewModel.onAction(action)
         }
     }

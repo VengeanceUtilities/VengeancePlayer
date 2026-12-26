@@ -17,8 +17,13 @@ import android.app.Activity
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -51,6 +56,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -75,9 +81,12 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -112,7 +121,9 @@ import com.mocharealm.accompanist.lyrics.ui.composable.lyrics.LyricsAnchor
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.PlayerBackgroundStyle
@@ -127,6 +138,12 @@ import moe.rukamori.archivetune.lyrics.PreparedLyricsLine
 import moe.rukamori.archivetune.lyrics.WordTimestamp
 import moe.rukamori.archivetune.lyrics.toLyricsEntries
 import moe.rukamori.archivetune.ui.theme.rememberArchiveTuneLyricsFontFamily
+import moe.rukamori.archivetune.ui.utils.smoothFadingEdge
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
+import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
+import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.viewmodels.LyricsRenderScreenState
 import moe.rukamori.archivetune.viewmodels.LyricsRenderViewModel
@@ -144,11 +161,7 @@ private val EnhancedLyricsItemSpacing = 16.dp
 private val EnhancedSingerLaneHeight = 22.dp
 private val EnhancedSingerBubbleGap = 2.dp
 private val EnhancedSingerBubbleInset = 16.dp
-private val LyricsScrollAnimationSpec =
-    tween<Float>(
-        durationMillis = 700,
-        easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
-    )
+private val LyricsScrollAnimationSpec = HelioxLyricsScrollSpring
 
 @Composable
 fun LyricsEnhanced(
@@ -165,8 +178,11 @@ fun LyricsEnhanced(
     val playerConnection = LocalPlayerConnection.current ?: return
     val player = playerConnection.player
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val density = LocalDensity.current
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val disableBlur = LocalDisableBlur.current
 
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
@@ -186,7 +202,15 @@ fun LyricsEnhanced(
         } else {
             Color.White
         }
-    val lyricsLineBlur = lyricsLineBlurOverride ?: lyricsLineBlurPreference
+    val lyricsLineBlur = (lyricsLineBlurOverride ?: lyricsLineBlurPreference) && !disableBlur && !animationsDisabled
+    var tapSeekFeedbackMs by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(tapSeekFeedbackMs) {
+        if (tapSeekFeedbackMs != null) {
+            delay(900L)
+            tapSeekFeedbackMs = null
+        }
+    }
 
     var isSelectionModeActive by rememberSaveable { mutableStateOf(false) }
     val selectedLineKeys = remember { mutableStateListOf<String>() }
@@ -578,18 +602,22 @@ fun LyricsEnhanced(
                                 currentPosition = playbackSyncPosition,
                                 onLineClicked = { line ->
                                     if (isSelectionModeActive) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                         toggleSelectedLine(line.selectionKey())
                                     } else if (lyricsClick && line.start > 0) {
-                                        player.seekTo(
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        val seekTargetMs =
                                             (
                                                 line.start.toLong() -
                                                     latestLyricsSyncOffset.value -
                                                     latestLeadMs.value
-                                            ).coerceAtLeast(0L),
-                                        )
+                                            ).coerceAtLeast(0L)
+                                        player.seekTo(seekTargetMs)
+                                        tapSeekFeedbackMs = seekTargetMs
                                     }
                                 },
                                 onLinePressed = { line ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                     val lineKey = line.selectionKey()
                                     if (!isSelectionModeActive) {
                                         isSelectionModeActive = true
@@ -608,6 +636,7 @@ fun LyricsEnhanced(
                                 breathingDotsDefaults = breathingDotsDefaults,
                                 blendMode = lyricsBlendMode,
                                 useBlurEffect = lyricsLineBlur,
+                                blurDelta = HelioxLyricsBlurDelta,
                                 showTranslation = showTranslations,
                                 showPhonetic = showPhonetics,
                                 anchor = lyricsViewportAnchor,
@@ -640,6 +669,54 @@ fun LyricsEnhanced(
                                         .matchParentSize()
                                         .padding(horizontal = EnhancedSingerBubbleInset),
                             )
+                        }
+                        AnimatedVisibility(
+                            visible = tapSeekFeedbackMs != null,
+                            enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.9f, animationSpec = tween(140)),
+                            exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.92f, animationSpec = tween(180)),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 12.dp)
+                                    .zIndex(12f),
+                        ) {
+                            val badgeShape = RoundedCornerShape(HelioxDesignTokens.Radii.Pill)
+                            val containerColor = HelioxDesignTokens.Colors.DepthElevated.copy(alpha = 0.90f)
+                            Surface(
+                                shape = badgeShape,
+                                color = Color.Transparent,
+                                border =
+                                    BorderStroke(
+                                        width = 1.dp,
+                                        color = textColor.copy(alpha = 0.24f),
+                                    ),
+                                modifier =
+                                    Modifier.helioxSurface(
+                                        shape = badgeShape,
+                                        role = UiSurfaceRole.PILL,
+                                        baseColor = containerColor,
+                                        accentColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.play),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = makeTimeString(tapSeekFeedbackMs ?: 0L),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -802,7 +879,7 @@ private fun PlainLyricsView(
 
     LazyColumn(
         state = listState,
-        modifier = modifier,
+        modifier = modifier.smoothFadingEdge(vertical = 64.dp),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

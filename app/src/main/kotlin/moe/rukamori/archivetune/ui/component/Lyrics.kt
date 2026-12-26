@@ -17,10 +17,12 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -104,7 +106,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -126,7 +130,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.DarkModeKey
 import moe.rukamori.archivetune.constants.LyricsAnimationStyle
@@ -402,6 +408,59 @@ private fun KaraokeWord(
     }
 }
 
+internal const val HelioxLyricsBlurDelta = 2.6f
+
+internal val HelioxLyricsScrollSpring: SpringSpec<Float> =
+    spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = 185f,
+    )
+
+internal val HelioxLyricsSeekScrollSpring: SpringSpec<Float> =
+    spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = 260f,
+    )
+
+internal fun helioxLyricsLineAlpha(
+    distance: Int,
+    manualScrolling: Boolean,
+): Float =
+    when {
+        distance <= 0 -> 1f
+        manualScrolling ->
+            when (distance) {
+                1 -> 0.76f
+                2 -> 0.58f
+                3 -> 0.42f
+                else -> 0.30f
+            }
+
+        else ->
+            when (distance) {
+                1 -> 0.50f
+                2 -> 0.30f
+                3 -> 0.18f
+                else -> 0.11f
+            }
+    }
+
+internal fun helioxLyricsLineBlurDp(
+    distance: Int,
+    manualScrolling: Boolean,
+    blurEnabled: Boolean,
+): Float =
+    if (!blurEnabled || distance <= 0 || manualScrolling) {
+        0f
+    } else {
+        when (distance) {
+            1 -> HelioxLyricsBlurDelta
+            2 -> HelioxLyricsBlurDelta * 2f
+            3 -> HelioxLyricsBlurDelta * 3f
+            else -> HelioxLyricsBlurDelta * 4f
+        }
+    }
+
 @RequiresApi(Build.VERSION_CODES.M)
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @SuppressLint("UnusedBoxWithConstraintsScope", "StringFormatInvalid")
@@ -415,6 +474,7 @@ fun Lyrics(
     val menuState = LocalMenuState.current
     val density = LocalDensity.current
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val configuration = LocalConfiguration.current
 
     DisposableEffect(Unit) {
@@ -434,6 +494,8 @@ fun Lyrics(
     val lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, 1.3f)
     val lyricsLineBlur by rememberPreference(LyricsLineBlurKey, true)
     val animationsDisabled = LocalAnimationsDisabled.current
+    val disableBlur = LocalDisableBlur.current
+    val effectiveLineBlur = lyricsLineBlur && !disableBlur && !animationsDisabled
     val lyricsFontFamily = rememberArchiveTuneLyricsFontFamily()
 
     val verticalLineSpacing =
@@ -585,6 +647,14 @@ fun Lyrics(
     var isSelectionModeActive by rememberSaveable { mutableStateOf(false) }
     val selectedIndices = remember { mutableStateListOf<Int>() }
     var showMaxSelectionToast by remember { mutableStateOf(false) }
+    var tappedLineIndex by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(tappedLineIndex) {
+        if (tappedLineIndex != null) {
+            delay(420L)
+            tappedLineIndex = null
+        }
+    }
 
     val lazyListState = rememberLazyListState()
 
@@ -716,17 +786,9 @@ fun Lyrics(
                             value = offset.toFloat(),
                             animationSpec =
                                 if (isSeek) {
-                                    // Faster response for seeking
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioLowBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    )
+                                    HelioxLyricsSeekScrollSpring
                                 } else {
-                                    // Smooth auto-scroll
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessLow,
-                                    )
+                                    HelioxLyricsScrollSpring
                                 },
                         )
                     }
@@ -874,88 +936,64 @@ fun Lyrics(
                         contentType = { _, _ -> "lyric_line" }, // Enables better item recycling
                     ) { index, item ->
                         val isSelected = selectedIndices.contains(index)
+                        val isRecentlyTapped = tappedLineIndex == index
 
                         val distance = abs(index - displayedCurrentLineIndex)
 
                         val targetAlpha =
                             when {
-                                !isSynced || (isSelectionModeActive && isSelected) -> {
-                                    1f
-                                }
-
-                                isManualScrolling -> {
-                                    when {
-                                        index == displayedCurrentLineIndex -> 1f
-                                        distance == 1 -> 0.72f
-                                        distance == 2 -> 0.56f
-                                        distance == 3 -> 0.40f
-                                        else -> 0.28f
-                                    }
-                                }
-
-                                index == displayedCurrentLineIndex -> {
-                                    1f
-                                }
-
-                                distance == 1 -> {
-                                    0.52f
-                                }
-
-                                distance == 2 -> {
-                                    0.30f
-                                }
-
-                                distance == 3 -> {
-                                    0.18f
-                                }
-
-                                else -> {
-                                    0.10f
-                                }
+                                !isSynced || isRecentlyTapped || (isSelectionModeActive && isSelected) -> 1f
+                                else -> helioxLyricsLineAlpha(distance = distance, manualScrolling = isManualScrolling)
                             }
 
                         val animatedAlpha by animateFloatAsState(
                             targetValue = targetAlpha,
                             animationSpec =
                                 tween(
-                                    durationMillis = 400,
+                                    durationMillis = if (animationsDisabled) 0 else if (isRecentlyTapped) 140 else 360,
                                     easing = SmoothDecelerateEasing,
                                 ),
                             label = "lyricAlpha",
                         )
 
-                        val targetScale = 1f
+                        val targetScale = if (isRecentlyTapped) 1.02f else 1f
 
                         val animatedScale by animateFloatAsState(
                             targetValue = targetScale,
-                            animationSpec =
-                                spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessLow,
-                                ),
+                            animationSpec = HelioxLyricsSeekScrollSpring,
                             label = "lyricScale",
                         )
 
                         val targetBlur =
-                            when {
-                                !isSynced || index == displayedCurrentLineIndex || (isSelectionModeActive && isSelected) ||
-                                    isManualScrolling -> 0f
-
-                                distance == 1 -> 2f
-
-                                distance == 2 -> 5f
-
-                                else -> 12f
+                            if (isRecentlyTapped || (isSelectionModeActive && isSelected) || !isSynced) {
+                                0f
+                            } else {
+                                helioxLyricsLineBlurDp(
+                                    distance = distance,
+                                    manualScrolling = isManualScrolling,
+                                    blurEnabled = effectiveLineBlur,
+                                )
                             }
 
                         val animatedBlur by animateFloatAsState(
                             targetValue = targetBlur,
                             animationSpec =
                                 tween(
-                                    durationMillis = 300,
+                                    durationMillis = if (animationsDisabled) 0 else 300,
                                     easing = FastOutSlowInEasing,
                                 ),
                             label = "lyricBlur",
+                        )
+
+                        val lineHighlightColor by animateColorAsState(
+                            targetValue =
+                                when {
+                                    isSelected && isSelectionModeActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                                    isRecentlyTapped -> lyricsBaseColor.copy(alpha = 0.14f)
+                                    else -> Color.Transparent
+                                },
+                            animationSpec = tween(durationMillis = if (animationsDisabled) 0 else 180),
+                            label = "lyricTapHighlight",
                         )
 
                         val itemModifier =
@@ -966,6 +1004,7 @@ fun Lyrics(
                                     enabled = true,
                                     onClick = {
                                         if (isSelectionModeActive) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                             if (isSelected) {
                                                 selectedIndices.remove(index)
                                                 if (selectedIndices.isEmpty()) {
@@ -979,6 +1018,8 @@ fun Lyrics(
                                                 }
                                             }
                                         } else if (isSynced && changeLyrics) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            tappedLineIndex = index
                                             playerConnection.player.seekTo(item.time)
                                             scope.launch {
                                                 val itemInfo = lazyListState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
@@ -993,11 +1034,7 @@ fun Lyrics(
                                                     if (abs(offset) > 10) {
                                                         lazyListState.animateScrollBy(
                                                             value = offset.toFloat(),
-                                                            animationSpec =
-                                                                spring(
-                                                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                                                    stiffness = Spring.StiffnessVeryLow,
-                                                                ),
+                                                            animationSpec = HelioxLyricsSeekScrollSpring,
                                                         )
                                                     }
                                                 } else {
@@ -1008,6 +1045,7 @@ fun Lyrics(
                                         }
                                     },
                                     onLongClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                         if (!isSelectionModeActive) {
                                             isSelectionModeActive = true
                                             selectedIndices.add(index)
@@ -1018,18 +1056,13 @@ fun Lyrics(
                                         }
                                     },
                                 ).background(
-                                    color =
-                                        if (isSelected && isSelectionModeActive) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                    shape = RoundedCornerShape(8.dp),
+                                    color = lineHighlightColor,
+                                    shape = RoundedCornerShape(12.dp),
                                 ).padding(
                                     horizontal = 24.dp,
                                     vertical = 8.dp,
                                 ).then(
-                                    if (lyricsLineBlur) {
+                                    if (effectiveLineBlur && animatedBlur > 0.1f) {
                                         Modifier.blur(
                                             radiusX = animatedBlur.dp,
                                             radiusY = animatedBlur.dp,
@@ -1038,8 +1071,8 @@ fun Lyrics(
                                     } else {
                                         Modifier
                                     },
-                                ).alpha(animatedAlpha)
-                                .graphicsLayer {
+                                ).graphicsLayer {
+                                    alpha = animatedAlpha
                                     scaleX = animatedScale
                                     scaleY = animatedScale
                                 }
@@ -2431,6 +2464,7 @@ fun Lyrics(
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 shape = RoundedCornerShape(24.dp),
                             ).clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 isManualScrolling = false
                                 lastPreviewTime = 0L
 
