@@ -155,7 +155,11 @@ fun NewReleaseScreen(
                         contentPadding = paddingValues,
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        items(12) {
+                        items(
+                            count = 12,
+                            key = { index -> "new_release_placeholder_$index" },
+                            contentType = { "grid_placeholder" },
+                        ) {
                             ShimmerHost {
                                 GridItemPlaceHolder(fillMaxWidth = true)
                             }

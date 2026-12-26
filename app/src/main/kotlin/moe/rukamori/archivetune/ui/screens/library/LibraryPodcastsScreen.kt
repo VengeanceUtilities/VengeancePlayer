@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -57,6 +56,7 @@ import moe.rukamori.archivetune.podcast.PodcastLibraryScreenState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewMenuItem
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxSkeletonRowCard
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.viewmodels.PodcastLibraryViewModel
 
@@ -193,16 +193,12 @@ private fun LibraryPodcastsContent(
     ) {
         when (state) {
             PodcastLibraryScreenState.Loading -> {
-                item(key = "podcasts_loading", contentType = "library_loading") {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .fillParentMaxHeight(0.7f),
-                    ) {
-                        LoadingIndicator(modifier = Modifier.size(64.dp))
-                    }
+                items(
+                    count = 6,
+                    key = { index -> "podcasts_loading_$index" },
+                    contentType = { "library_loading" },
+                ) {
+                    HelioxSkeletonRowCard()
                 }
             }
 

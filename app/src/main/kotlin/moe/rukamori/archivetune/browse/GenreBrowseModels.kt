@@ -98,12 +98,20 @@ data class GenreBrowseUiState(
     }
 }
 
+@Immutable
 sealed interface GenreBrowseScreenState {
     val data: GenreBrowseUiState
 
+    @Immutable
     data class Loading(override val data: GenreBrowseUiState) : GenreBrowseScreenState
+
+    @Immutable
     data class Success(override val data: GenreBrowseUiState) : GenreBrowseScreenState
+
+    @Immutable
     data class Empty(override val data: GenreBrowseUiState) : GenreBrowseScreenState
+
+    @Immutable
     data class Error(override val data: GenreBrowseUiState) : GenreBrowseScreenState
 }
 

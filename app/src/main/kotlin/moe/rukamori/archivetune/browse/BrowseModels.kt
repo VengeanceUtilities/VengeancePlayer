@@ -13,6 +13,7 @@ import com.google.common.collect.ImmutableList
 import moe.rukamori.archivetune.innertube.models.EpisodeItem
 import moe.rukamori.archivetune.innertube.models.YTItem
 
+@Immutable
 sealed interface BrowseScreenState {
     data object Loading : BrowseScreenState
 

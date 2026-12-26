@@ -12,6 +12,8 @@ package moe.rukamori.archivetune.ui.component
 import android.os.SystemClock
 import android.view.ViewConfiguration
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,16 +38,19 @@ import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dev.chrisbanes.haze.HazeState
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.FloatingBarJunctionCornerRadius
 import moe.rukamori.archivetune.constants.FloatingBarOuterCornerRadius
 import moe.rukamori.archivetune.constants.FloatingBarStandaloneCornerRadius
@@ -54,11 +59,12 @@ import moe.rukamori.archivetune.constants.NavigationBarHeight
 import moe.rukamori.archivetune.constants.NavigationBarMaxWidth
 import moe.rukamori.archivetune.constants.NavigationBarMode
 import moe.rukamori.archivetune.ui.screens.Screens
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
 private val NavigationItemsMaxWidth = 360.dp
-private val NavigationItemVerticalPadding = 8.dp
+private val NavigationItemVerticalPadding = HelioxDesignTokens.Spacing.Sm
 
 @Composable
 fun FloatingNavigationToolbar(
@@ -98,6 +104,7 @@ fun FloatingNavigationToolbar(
         }
     val navigationContainerColor = Color.Transparent
     val motionScheme = MaterialTheme.motionScheme
+    val animationsDisabled = LocalAnimationsDisabled.current
     Box(
         modifier =
             modifier
@@ -166,6 +173,11 @@ fun FloatingNavigationToolbar(
                     ) {
                         items.forEach { screen ->
                             val selected = isSelected(screen)
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (selected) 1.06f else 1f,
+                                animationSpec = if (animationsDisabled) snap() else motionScheme.fastSpatialSpec(),
+                                label = "navigationItemScale",
+                            )
                             val onClick = rememberNavigationItemClick(
                                 screen, selected, onItemClick, onSearchItemDoubleClick,
                             )
@@ -177,7 +189,7 @@ fun FloatingNavigationToolbar(
                                 icon = {
                                     Crossfade(
                                         targetState = selected,
-                                        animationSpec = motionScheme.fastEffectsSpec(),
+                                        animationSpec = if (animationsDisabled) snap() else motionScheme.fastEffectsSpec(),
                                         label = "navigationItemIcon",
                                     ) { isSelected ->
                                         Icon(
@@ -186,6 +198,11 @@ fun FloatingNavigationToolbar(
                                                     if (isSelected) screen.iconIdActive else screen.iconIdInactive,
                                                 ),
                                             contentDescription = null,
+                                            modifier =
+                                                Modifier.graphicsLayer {
+                                                    scaleX = iconScale
+                                                    scaleY = iconScale
+                                                },
                                         )
                                     }
                                 },

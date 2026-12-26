@@ -136,7 +136,11 @@ fun ChartsScreen(
                                         .fillMaxWidth()
                                         .height(ListItemHeight * 4),
                             ) {
-                                items(4) {
+                                items(
+                                    count = 4,
+                                    key = { index -> "charts_placeholder_$index" },
+                                    contentType = { "charts_placeholder" },
+                                ) {
                                     Row(
                                         modifier =
                                             Modifier

@@ -7,6 +7,9 @@
 
 package moe.rukamori.archivetune.network
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 sealed interface NetworkBannerUiState {
     data object Hidden : NetworkBannerUiState
 

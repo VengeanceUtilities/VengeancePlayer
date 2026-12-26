@@ -68,7 +68,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -154,6 +153,7 @@ import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.ItemThumbnail
 import moe.rukamori.archivetune.ui.component.LocalMenuState
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxFeedSkeleton
 import moe.rukamori.archivetune.ui.menu.AlbumMenu
 import moe.rukamori.archivetune.ui.menu.ArtistMenu
 import moe.rukamori.archivetune.ui.menu.SongMenu
@@ -781,17 +781,20 @@ private fun StatsStatusScreen(
             )
         },
     ) { contentPadding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding)
-                    .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (loading) {
-                ContainedLoadingIndicator(modifier = Modifier.size(64.dp))
-            } else {
+        if (loading) {
+            HelioxFeedSkeleton(
+                contentPadding = contentPadding,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding)
+                        .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 val isError = errorMessage != null
                 Column(
                     modifier = Modifier.widthIn(max = 420.dp),

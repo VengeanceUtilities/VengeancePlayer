@@ -133,7 +133,11 @@ fun ExploreScreen(
                                     .fillMaxWidth()
                                     .height(ListItemHeight * 4),
                         ) {
-                            items(4) {
+                            items(
+                                count = 4,
+                                key = { index -> "explore_placeholder_$index" },
+                                contentType = { "explore_placeholder" },
+                            ) {
                                 Row(
                                     modifier =
                                         Modifier

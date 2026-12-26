@@ -19,6 +19,7 @@ import moe.rukamori.archivetune.innertube.pages.HomePage
 import moe.rukamori.archivetune.models.SimilarRecommendation
 import moe.rukamori.archivetune.podcast.PodcastPlaybackRequest
 
+@Immutable
 sealed interface HomeScreenState {
     data object Loading : HomeScreenState
 

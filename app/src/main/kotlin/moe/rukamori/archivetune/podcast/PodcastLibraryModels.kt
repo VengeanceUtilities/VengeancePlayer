@@ -11,6 +11,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.google.common.collect.ImmutableList
 
+@Immutable
 sealed interface PodcastLibraryScreenState {
     data object Loading : PodcastLibraryScreenState
 

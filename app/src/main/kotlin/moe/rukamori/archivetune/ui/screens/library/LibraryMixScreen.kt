@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxMixRowSkeleton
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -1028,7 +1029,9 @@ private fun TopMixesSection(
 
         when (state) {
             LibraryTopMixesUiState.Loading -> {
-                TopMixesMessage(message = stringResource(R.string.library_top_mixes_loading))
+                HelioxMixRowSkeleton(
+                    contentPadding = PaddingValues(horizontal = LibraryContentHorizontalPadding),
+                )
             }
 
             is LibraryTopMixesUiState.Error -> {

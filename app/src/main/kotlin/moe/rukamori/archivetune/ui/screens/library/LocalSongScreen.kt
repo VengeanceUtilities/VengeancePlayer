@@ -71,7 +71,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -170,6 +169,8 @@ import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.PlayingIndicatorBox
 import moe.rukamori.archivetune.ui.component.PlaylistThumbnail
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxCompactLoadingCard
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxListSkeleton
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.player.EditorialMorphShape
 import moe.rukamori.archivetune.ui.screens.settings.LocalSongSettingsRoute
@@ -388,9 +389,10 @@ fun LocalSongScreen(
         ) {
             when (val current = state) {
                 LocalLibraryUiState.Loading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator()
-                    }
+                    HelioxListSkeleton(
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
 
                 is LocalLibraryUiState.Error -> {
@@ -1797,14 +1799,17 @@ private fun LocalLibraryEmptyLibrary(
         ScanStatus.Scanning -> {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = modifier.padding(32.dp),
+                modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
             ) {
-                ContainedLoadingIndicator(modifier = Modifier.size(72.dp))
-                Spacer(modifier = Modifier.size(20.dp))
-                Text(
-                    text = stringResource(R.string.local_library_scanning),
-                    style = MaterialTheme.typography.titleLarge,
+                HelioxCompactLoadingCard(
+                    label = stringResource(R.string.local_library_scanning),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                Spacer(modifier = Modifier.size(10.dp))
+                HelioxListSkeleton(
+                    contentPadding = PaddingValues(bottom = 16.dp),
+                    rowCount = 4,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }

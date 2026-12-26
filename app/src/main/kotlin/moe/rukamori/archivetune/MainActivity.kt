@@ -2242,6 +2242,11 @@ class MainActivity : ComponentActivity() {
                                                     Modifier
                                                         .align(Alignment.BottomCenter)
                                                         .height(navSlideDistance)
+                                                        .graphicsLayer {
+                                                            alpha =
+                                                                (1f - playerBottomSheetState.progress.coerceIn(0f, 1f) * 1.35f)
+                                                                    .coerceIn(0f, 1f)
+                                                        }
                                                         .offset {
                                                             if (bottomNavigationBarHeight == 0.dp) {
                                                                 IntOffset(

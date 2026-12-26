@@ -110,7 +110,7 @@ import kotlin.math.sin
 
 private val VengeancePillTitleColor = Color(0xFFF6F6FC)
 private val VengeancePillSubtitleColor = Color(0xFF9E9FA8)
-private val VengeancePillCornerRadius = 24.dp
+private val VengeancePillCornerRadius = HelioxDesignTokens.Radii.Large
 
 private val VengeanceHeartFilled: ImageVector by lazy {
     ImageVector.Builder(
@@ -460,6 +460,7 @@ fun VengeanceMiniPlayerPill(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val haptic = LocalHapticFeedback.current
+    val disableAnimations = LocalAnimationsDisabled.current
     val scope = rememberCoroutineScope()
     val bassLevelState = VengeanceAudioBassAnalyzer.bassLevel.collectAsStateWithLifecycle()
 
@@ -557,10 +558,17 @@ fun VengeanceMiniPlayerPill(
             }
 
     val effectiveSurfaceStyle = rememberEffectiveUiSurfaceStyle()
+    val dragScale by animateFloatAsState(
+        targetValue = if (isDragging) 0.986f else 1f,
+        animationSpec = if (disableAnimations) snap() else spring(dampingRatio = 0.78f, stiffness = 420f),
+        label = "VengeancePillDragScale",
+    )
     val surfaceModifier =
         baseBoxModifier
             .graphicsLayer {
                 translationX = if (isDragging) activeDragX else reboundOffsetX.value
+                scaleX = dragScale
+                scaleY = dragScale
             }.let { mod ->
                 val pillHazeState = LocalHazeState.current ?: LocalBackdropHazeState.current
                 when (effectiveSurfaceStyle) {
@@ -570,7 +578,7 @@ fun VengeanceMiniPlayerPill(
                             .helioxSurface(
                                 shape = shape,
                                 role = UiSurfaceRole.PILL,
-                                baseColor = if (pureBlack) Color.Black else Color(0xFF12131A),
+                                baseColor = if (pureBlack) HelioxDesignTokens.Colors.PureBlackSurface else HelioxDesignTokens.Colors.DepthCard,
                                 accentColor = palette.vibrantAccent,
                                 pureBlack = pureBlack,
                                 useBackdropRefraction = false,
@@ -583,7 +591,7 @@ fun VengeanceMiniPlayerPill(
                             .helioxSurface(
                                 shape = shape,
                                 role = UiSurfaceRole.PILL,
-                                baseColor = if (pureBlack) Color(0xFF0A0C12) else palette.ambientDark,
+                                baseColor = if (pureBlack) HelioxDesignTokens.Colors.PureBlackLow else palette.ambientDark,
                                 accentColor = palette.vibrantAccent,
                                 pureBlack = pureBlack,
                                 useBackdropRefraction = false,
@@ -618,7 +626,7 @@ fun VengeanceMiniPlayerPill(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = HelioxDesignTokens.Spacing.Md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
@@ -626,7 +634,7 @@ fun VengeanceMiniPlayerPill(
                 modifier =
                     Modifier
                         .size(46.dp)
-                        .clip(RoundedCornerShape(14.dp)),
+                        .clip(RoundedCornerShape(HelioxDesignTokens.Radii.Small)),
                 contentAlignment = Alignment.Center,
             ) {
                 artworkContent()

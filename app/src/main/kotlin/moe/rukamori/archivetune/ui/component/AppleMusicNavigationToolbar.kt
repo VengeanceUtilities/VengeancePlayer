@@ -58,6 +58,7 @@ import moe.rukamori.archivetune.constants.NavigationBarHeight
 import moe.rukamori.archivetune.constants.NavigationBarMaxWidth
 import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.ui.screens.Screens
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.ui.vengeance.rememberEffectiveUiSurfaceStyle
@@ -103,7 +104,7 @@ internal fun AppleMusicNavigationToolbar(
                 .fillMaxWidth()
                 .height(NavigationBarHeight)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(HelioxDesignTokens.Spacing.Sm, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (groupedItems.isNotEmpty()) {

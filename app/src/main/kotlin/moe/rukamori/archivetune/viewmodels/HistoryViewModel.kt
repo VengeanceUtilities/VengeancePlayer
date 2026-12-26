@@ -7,6 +7,7 @@
 
 package moe.rukamori.archivetune.viewmodels
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -190,9 +191,11 @@ class HistoryViewModel
 
 private const val HISTORY_PAGE_SIZE = 100
 
+@Immutable
 sealed interface RemoteHistoryUiState {
     data object Loading : RemoteHistoryUiState
 
+    @Immutable
     data class Success(
         val page: HistoryPage,
     ) : RemoteHistoryUiState

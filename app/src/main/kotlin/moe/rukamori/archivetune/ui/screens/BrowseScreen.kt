@@ -10,6 +10,7 @@ package moe.rukamori.archivetune.ui.screens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
@@ -62,8 +62,8 @@ import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MediaDetailStatePanel
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.shimmer.GridItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxCompactLoadingCard
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxSkeletonCard
 import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
@@ -316,12 +316,9 @@ private fun BrowseSuccessContent(
                 contentType = "browse_loading_more",
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(24.dp),
-                ) {
-                    CircularProgressIndicator()
-                }
+                HelioxCompactLoadingCard(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
             }
         }
     }
@@ -340,9 +337,7 @@ private fun BrowseLoadingContent() {
             key = { index -> "browse_placeholder_$index" },
             contentType = { "browse_placeholder" },
         ) {
-            ShimmerHost {
-                GridItemPlaceHolder(fillMaxWidth = true)
-            }
+            HelioxSkeletonCard(fillMaxWidth = true)
         }
     }
 }

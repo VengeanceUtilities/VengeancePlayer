@@ -29,15 +29,15 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxCompactLoadingCard
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxFeedSkeleton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -186,10 +186,9 @@ fun HomeScreen(
     ) {
         when (val state = screenState) {
             HomeScreenState.Loading -> {
-                HomeStatePane(
-                    iconResId = null,
-                    messageResId = null,
-                    showLoadingIndicator = true,
+                HelioxFeedSkeleton(
+                    contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
 
@@ -237,7 +236,6 @@ private fun HomeStatePane(
     @StringRes messageResId: Int?,
     modifier: Modifier = Modifier,
     @StringRes actionResId: Int? = null,
-    showLoadingIndicator: Boolean = false,
     onAction: (() -> Unit)? = null,
 ) {
     Box(
@@ -251,45 +249,41 @@ private fun HomeStatePane(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(32.dp),
         ) {
-            if (showLoadingIndicator) {
-                ContainedLoadingIndicator()
-            } else {
-                iconResId?.let {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .size(112.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                                ),
-                    ) {
-                        Icon(
-                            painter = painterResource(it),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(48.dp),
-                        )
-                    }
-                }
-                messageResId?.let {
-                    Spacer(Modifier.height(24.dp))
-                    Text(
-                        text = stringResource(it),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
+            iconResId?.let {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                        Modifier
+                            .size(112.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = MaterialShapes.Cookie9Sided.toShape(),
+                            ),
+                ) {
+                    Icon(
+                        painter = painterResource(it),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(48.dp),
                     )
                 }
-                if (actionResId != null && onAction != null) {
-                    Spacer(Modifier.height(24.dp))
-                    Button(
-                        onClick = onAction,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(actionResId))
-                    }
+            }
+            messageResId?.let {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = stringResource(it),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (actionResId != null && onAction != null) {
+                Spacer(Modifier.height(24.dp))
+                Button(
+                    onClick = onAction,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(actionResId))
                 }
             }
         }
@@ -669,16 +663,12 @@ private fun HomeContent(
                             key = "home_loading_more",
                             contentType = "loading",
                         ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
+                            HelioxCompactLoadingCard(
                                 modifier =
                                     Modifier
-                                        .fillMaxWidth()
-                                        .padding(32.dp)
+                                        .padding(horizontal = 16.dp, vertical = 12.dp)
                                         .animateItem(),
-                            ) {
-                                LoadingIndicator()
-                            }
+                            )
                         }
                     }
                 }

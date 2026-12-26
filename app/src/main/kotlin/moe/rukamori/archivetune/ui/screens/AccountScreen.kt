@@ -116,7 +116,11 @@ fun AccountScreen(
                 }
 
                 if (playlists == null) {
-                    items(8) {
+                    items(
+                        count = 8,
+                        key = { index -> "account_playlist_placeholder_$index" },
+                        contentType = { "grid_placeholder" },
+                    ) {
                         ShimmerHost {
                             GridItemPlaceHolder(fillMaxWidth = true)
                         }
@@ -153,7 +157,11 @@ fun AccountScreen(
                 }
 
                 if (albums == null) {
-                    items(8) {
+                    items(
+                        count = 8,
+                        key = { index -> "account_album_placeholder_$index" },
+                        contentType = { "grid_placeholder" },
+                    ) {
                         ShimmerHost {
                             GridItemPlaceHolder(fillMaxWidth = true)
                         }
@@ -189,7 +197,11 @@ fun AccountScreen(
                 }
 
                 if (artists == null) {
-                    items(8) {
+                    items(
+                        count = 8,
+                        key = { index -> "account_artist_placeholder_$index" },
+                        contentType = { "grid_placeholder" },
+                    ) {
                         ShimmerHost {
                             GridItemPlaceHolder(fillMaxWidth = true)
                         }

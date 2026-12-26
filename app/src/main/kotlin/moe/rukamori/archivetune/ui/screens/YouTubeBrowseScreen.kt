@@ -42,7 +42,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -108,6 +107,7 @@ import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
 import moe.rukamori.archivetune.ui.component.YouTubeListItem
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxCompactLoadingCard
 import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
@@ -481,10 +481,9 @@ private fun GenreLoadStatus(loading: Boolean, failed: Boolean, canLoadMore: Bool
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (loading) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LoadingIndicator(modifier = Modifier.size(40.dp))
-                    Text(stringResource(R.string.genre_loading_source, label), style = MaterialTheme.typography.bodyMedium)
-                }
+                HelioxCompactLoadingCard(
+                    label = stringResource(R.string.genre_loading_source, label),
+                )
             } else {
                 if (failed) Text(stringResource(R.string.genre_source_error, label), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = onLoad) {

@@ -51,7 +51,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -67,6 +66,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.toShape
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxCompactLoadingCard
+import moe.rukamori.archivetune.ui.component.shimmer.HelioxSkeletonRowCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -755,6 +756,19 @@ internal fun HistoryStatePanel(
         }
     }
 
+    if (loading) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        ) {
+            HelioxCompactLoadingCard(label = title)
+            repeat(4) {
+                HelioxSkeletonRowCard()
+            }
+        }
+        return
+    }
+
     Box(
         modifier =
             modifier
@@ -767,9 +781,7 @@ internal fun HistoryStatePanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 40.dp),
         ) {
-            if (loading) {
-                ContainedLoadingIndicator(modifier = Modifier.size(72.dp))
-            } else if (icon != null) {
+            if (icon != null) {
                 Box(
                     modifier =
                         Modifier

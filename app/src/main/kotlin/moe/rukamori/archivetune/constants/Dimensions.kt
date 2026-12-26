@@ -11,6 +11,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
 
 const val CONTENT_TYPE_HEADER = 0
 const val CONTENT_TYPE_LIST = 1
@@ -19,15 +20,15 @@ const val CONTENT_TYPE_ARTIST = 3
 const val CONTENT_TYPE_ALBUM = 4
 const val CONTENT_TYPE_PLAYLIST = 5
 
-val NavigationBarHorizontalPadding = 12.dp
+val NavigationBarHorizontalPadding = HelioxDesignTokens.Spacing.Md
 val NavigationBarBottomPadding = 10.dp
 val NavigationBarMaxWidth = 420.dp
 val NavigationBarHeight = 78.dp
 val MiniPlayerHeight = 70.dp
-val MiniPlayerBottomSpacing = 4.dp
-val FloatingBarStandaloneCornerRadius = 32.dp
-val FloatingBarOuterCornerRadius = 28.dp
-val FloatingBarJunctionCornerRadius = 12.dp
+val MiniPlayerBottomSpacing = HelioxDesignTokens.Spacing.Xs
+val FloatingBarStandaloneCornerRadius = HelioxDesignTokens.Radii.ExtraLarge
+val FloatingBarOuterCornerRadius = HelioxDesignTokens.Radii.Large
+val FloatingBarJunctionCornerRadius = HelioxDesignTokens.Radii.Small
 val QueuePeekHeight = 64.dp
 val AppBarHeight = 64.dp
 
@@ -39,8 +40,8 @@ val SmallGridThumbnailHeight = 104.dp
 val GridThumbnailHeight = 128.dp
 val AlbumThumbnailSize = 144.dp
 
-val ThumbnailCornerRadius = 10.dp
-val GridThumbnailCornerRadius = 16.dp
+val ThumbnailCornerRadius = HelioxDesignTokens.Radii.Small
+val GridThumbnailCornerRadius = HelioxDesignTokens.Radii.Medium
 
 val PlayerHorizontalPadding = 32.dp
 
