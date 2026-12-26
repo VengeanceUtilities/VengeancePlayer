@@ -159,6 +159,7 @@ fun V9AnimatedPlaybackControls(
                     .clickable {
                         lastClicked = V9PlaybackButtonType.PREVIOUS
                         clickTrigger++
+                        HelioxPlayerHaptics.performSkip(hapticFeedback)
                         coroutineScope.launch {
                             delay(180)
                             onPrevious()
@@ -196,7 +197,7 @@ fun V9AnimatedPlaybackControls(
                     .clickable {
                         lastClicked = V9PlaybackButtonType.PLAY_PAUSE
                         clickTrigger++
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        HelioxPlayerHaptics.performPlayPause(hapticFeedback)
                         onPlayPause()
                     },
                 contentAlignment = Alignment.Center
@@ -223,6 +224,7 @@ fun V9AnimatedPlaybackControls(
                     .clickable {
                         lastClicked = V9PlaybackButtonType.NEXT
                         clickTrigger++
+                        HelioxPlayerHaptics.performSkip(hapticFeedback)
                         coroutineScope.launch {
                             delay(180)
                             onNext()

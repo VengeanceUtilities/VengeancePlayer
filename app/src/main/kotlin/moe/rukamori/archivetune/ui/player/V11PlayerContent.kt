@@ -252,7 +252,9 @@ fun V11PlayerContent(
     val swipeState = remember { V11SwipeState() }
     val isBuffering = playbackState == STATE_BUFFERING
     val isEnded = playbackState == STATE_ENDED
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val onPlayPause = {
+        HelioxPlayerHaptics.performPlayPause(haptic)
         if (isEnded) {
             playerConnection.player.seekTo(0, 0)
             playerConnection.player.playWhenReady = true
@@ -260,8 +262,14 @@ fun V11PlayerContent(
             playerConnection.player.togglePlayPause()
         }
     }
-    val onNext = playerConnection::seekToNext
-    val onPrevious = playerConnection::seekToPrevious
+    val onNext = {
+        HelioxPlayerHaptics.performSkip(haptic)
+        playerConnection.seekToNext()
+    }
+    val onPrevious = {
+        HelioxPlayerHaptics.performSkip(haptic)
+        playerConnection.seekToPrevious()
+    }
 
     val artwork: @Composable (Dp) -> Unit = { size ->
         V11ArtworkStage(
@@ -332,7 +340,10 @@ fun V11PlayerContent(
             showSleepCountdown = !narrow,
             onQueueClick = onQueueClick,
             onLyricsClick = onLyricsClick,
-            onLikeClick = playerConnection::toggleLike,
+            onLikeClick = {
+                HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                playerConnection.toggleLike()
+            },
             onAddToPlaylistClick = onAddToPlaylistClick,
             onSleepTimerClick = onSleepTimerClick,
         )
@@ -618,7 +629,7 @@ private fun V11ArtworkStage(
                                         val startId = latestKey.id
                                         val goesNext = offset * nextSign > 0f
                                         swipeState.offset.animateTo(sign(offset) * width * 1.3f, motion.fastSpatialSpec())
-                                        if (latestHapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        if (latestHapticsEnabled) HelioxPlayerHaptics.performSkip(haptic)
                                         swipeState.direction = if (goesNext) 1 else -1
                                         if (goesNext) latestOnNext() else latestOnPrevious()
                                         val changed =
@@ -767,20 +778,33 @@ private fun V11SeekSection(
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "v11TimeScale",
     )
-    Column(modifier = Modifier.fillMaxWidth()) {
-        WavySliderExpressive(
-            value = { smoothFraction.value },
-            onValueChange = { fraction -> onSliderValueChange((fraction * duration.coerceAtLeast(0L)).toLong()) },
-            onValueCommit = { onSliderValueChangeFinished() },
-            enabled = knownDuration,
-            activeTrackColor = palette.accent,
-            inactiveTrackColor = palette.onField.copy(alpha = 0.18f),
-            thumbColor = palette.accent,
-            isPlaying = isPlaying,
-            strokeWidth = 6.dp,
-            thumbRadius = 9.dp,
-            modifier = Modifier.fillMaxWidth().height(40.dp),
+    val scrubState =
+        rememberSeekScrubState(
+            durationMs = duration.coerceAtLeast(0L),
+            onValueChange = onSliderValueChange,
+            onValueChangeFinished = onSliderValueChangeFinished,
         )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HelioxSeekScrubPreviewOverlay(
+            visible = scrubState.isScrubbing && knownDuration,
+            scrubPositionMs = scrubState.scrubPositionMs,
+            durationMs = duration.coerceAtLeast(0L),
+            accentColor = palette.accent,
+        ) {
+            WavySliderExpressive(
+                value = { smoothFraction.value },
+                onValueChange = { fraction -> scrubState.onScrubChanged((fraction * duration.coerceAtLeast(0L)).toLong()) },
+                onValueCommit = { scrubState.onScrubFinished() },
+                enabled = knownDuration,
+                activeTrackColor = palette.accent,
+                inactiveTrackColor = palette.onField.copy(alpha = 0.18f),
+                thumbColor = palette.accent,
+                isPlaying = isPlaying,
+                strokeWidth = 6.dp,
+                thumbRadius = 9.dp,
+                modifier = Modifier.fillMaxWidth().height(40.dp),
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

@@ -147,6 +147,7 @@ import moe.rukamori.archivetune.constants.AutoDownloadOnLikeKey
 import moe.rukamori.archivetune.constants.AutoLoadMoreKey
 import moe.rukamori.archivetune.constants.AutoSkipNextOnErrorKey
 import moe.rukamori.archivetune.constants.AutoStartOnBluetoothKey
+import moe.rukamori.archivetune.constants.BeatGlowEnabledKey
 import moe.rukamori.archivetune.constants.CrossfadeDurationKey
 import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
 import moe.rukamori.archivetune.constants.DEFAULT_USB_DAC_VOLUME_PERCENT
@@ -1685,6 +1686,13 @@ class MusicService :
             .collectLatest(scope) { settings ->
                 desiredEqSettings.value = settings
                 applyEqSettingsToEffects(settings)
+            }
+
+        dataStore.data
+            .map { it[BeatGlowEnabledKey] ?: true }
+            .distinctUntilChanged()
+            .collectLatest(scope) { enabled ->
+                VengeanceAudioBassAnalyzer.setEnabled(enabled)
             }
 
         combine(

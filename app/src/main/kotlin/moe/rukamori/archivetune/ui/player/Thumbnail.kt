@@ -55,14 +55,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -107,6 +117,7 @@ import moe.rukamori.archivetune.constants.ThumbnailCornerRadiusKey
 import moe.rukamori.archivetune.extensions.metadata
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.ui.utils.highRes
+import moe.rukamori.archivetune.ui.vengeance.LocalCoverStageMotion
 import moe.rukamori.archivetune.utils.ImageBlurUtils
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberLowDataModeActive
@@ -139,6 +150,9 @@ fun Thumbnail(
     val swipeThumbnail by rememberPreference(SwipeThumbnailKey, true)
 
     val view = LocalView.current
+    val haptic = LocalHapticFeedback.current
+    val stageMotion = LocalCoverStageMotion.current
+    val density = LocalDensity.current.density
     val (enableHapticFeedback) = rememberPreference(EnableHapticFeedbackKey, true)
 
     val hidePlayerThumbnail by rememberPreference(HidePlayerThumbnailKey, false)
@@ -283,8 +297,10 @@ fun Thumbnail(
         }
 
         if (currentItem > currentMediaIndex && canSkipNext) {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
             playerConnection.player.seekToNext()
         } else if (currentItem < currentMediaIndex && canSkipPrevious) {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
             playerConnection.player.seekToPreviousMediaItem()
         }
     }
@@ -374,6 +390,13 @@ fun Thumbnail(
                         val shouldUseCanvas = item.mediaId.isNotBlank() && item.mediaId == currentMediaItem?.mediaId
                         val canvasArtwork = canvas.takeIf { shouldUseCanvas }
 
+                        val applyStageEffects =
+                            stageMotion != null &&
+                                shouldUseCanvas &&
+                                !hidePlayerThumbnail &&
+                                stageMotion.activeStrength > 0.01f
+                        val coverShape = RoundedCornerShape(thumbnailCornerRadius.dp)
+
                         Box(
                             modifier =
                                 Modifier
@@ -429,7 +452,81 @@ fun Thumbnail(
                                 modifier =
                                     Modifier
                                         .size(artworkSize)
-                                        .clip(RoundedCornerShape(thumbnailCornerRadius.dp)),
+                                        .then(
+                                            if (applyStageEffects) {
+                                                val activeMotion = stageMotion!!
+                                                val beatScale =
+                                                    1f + (activeMotion.bassLevel * 0.02f * activeMotion.activeStrength)
+                                                Modifier
+                                                    .graphicsLayer {
+                                                        cameraDistance = 14f * density
+                                                        rotationX = activeMotion.gyroX * activeMotion.activeStrength
+                                                        rotationY = activeMotion.gyroY * activeMotion.activeStrength
+                                                        scaleX = beatScale
+                                                        scaleY = beatScale
+                                                    }.drawBehind {
+                                                        val haloCenter =
+                                                            Offset(
+                                                                x = size.width * 0.5f + activeMotion.gyroY * 7f,
+                                                                y = size.height * 0.5f + activeMotion.gyroX * 7f,
+                                                            )
+                                                        val haloRadius =
+                                                            (size.maxDimension * (0.64f + activeMotion.bassLevel * 0.14f))
+                                                                .coerceAtLeast(1f)
+                                                        drawCircle(
+                                                            brush =
+                                                                Brush.radialGradient(
+                                                                    colors =
+                                                                        listOf(
+                                                                            activeMotion.accentColor.copy(
+                                                                                alpha =
+                                                                                    (0.24f + activeMotion.bassLevel * 0.24f) *
+                                                                                        activeMotion.activeStrength,
+                                                                            ),
+                                                                            Color.Transparent,
+                                                                        ),
+                                                                    center = haloCenter,
+                                                                    radius = haloRadius,
+                                                                ),
+                                                            radius = haloRadius,
+                                                            center = haloCenter,
+                                                        )
+                                                    }.drawWithContent {
+                                                        drawContent()
+                                                        val cornerPx =
+                                                            minOf(
+                                                                thumbnailCornerRadius.dp.toPx(),
+                                                                size.minDimension / 2f,
+                                                            )
+                                                        val lightShiftX =
+                                                            ((activeMotion.gyroY / 6f) * 0.4f + 0.2f).coerceIn(0f, 1f)
+                                                        val lightShiftY =
+                                                            ((activeMotion.gyroX / 6f) * 0.4f + 0.15f).coerceIn(0f, 1f)
+                                                        val startPt = Offset(size.width * lightShiftX, size.height * lightShiftY)
+                                                        val endPt = Offset(size.width - startPt.x, size.height - startPt.y)
+                                                        val rimAlpha =
+                                                            (0.22f + activeMotion.bassLevel * 0.26f) *
+                                                                activeMotion.activeStrength
+                                                        drawRoundRect(
+                                                            brush =
+                                                                Brush.linearGradient(
+                                                                    colors =
+                                                                        listOf(
+                                                                            Color.White.copy(alpha = rimAlpha),
+                                                                            activeMotion.accentColor.copy(alpha = rimAlpha * 0.55f),
+                                                                            Color.Transparent,
+                                                                        ),
+                                                                    start = startPt,
+                                                                    end = endPt,
+                                                                ),
+                                                            cornerRadius = CornerRadius(cornerPx, cornerPx),
+                                                            style = Stroke(width = 1.25.dp.toPx()),
+                                                        )
+                                                    }
+                                            } else {
+                                                Modifier
+                                            },
+                                        ).clip(coverShape),
                             ) {
                                 if (hidePlayerThumbnail) {
                                     // Show app logo when thumbnail is hidden

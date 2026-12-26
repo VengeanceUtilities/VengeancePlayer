@@ -207,6 +207,10 @@ import android.widget.Toast
 import com.materialkolor.ktx.toHct
 import com.materialkolor.ktx.toColor
 import moe.rukamori.archivetune.ui.utils.highRes
+import moe.rukamori.archivetune.ui.vengeance.CoverStageWithBassAura
+import moe.rukamori.archivetune.ui.vengeance.LocalBeatGlowEnabled
+import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
+import moe.rukamori.archivetune.ui.vengeance.VengeanceVoidBlack
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfo
 import moe.rukamori.archivetune.ui.utils.YtimgResizePolicy
 import moe.rukamori.archivetune.ui.utils.getNextFallbackUrl
@@ -1982,8 +1986,42 @@ fun BottomSheetPlayer(
                                     ),
                                 ).padding(bottom = queueCollapsedHeight),
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
+                        val coverGlassPalette = LocalCoverGlassPalette.current
+                        val beatGlowEnabled = LocalBeatGlowEnabled.current
+                        val fallbackPrimary = MaterialTheme.colorScheme.primary
+                        val fallbackSecondary = MaterialTheme.colorScheme.tertiary
+                        val stageAccentColor =
+                            remember(coverGlassPalette, dynamicAccentColor, fallbackPrimary) {
+                                when {
+                                    coverGlassPalette.vibrantAccent != Color.White &&
+                                        coverGlassPalette.vibrantAccent != VengeanceVoidBlack ->
+                                        coverGlassPalette.vibrantAccent
+                                    dynamicAccentColor != Color.Transparent -> dynamicAccentColor
+                                    else -> fallbackPrimary
+                                }
+                            }
+                        val stageSecondaryColor =
+                            remember(coverGlassPalette, gradientColors, fallbackSecondary) {
+                                when {
+                                    coverGlassPalette.ambientSecondary != VengeanceVoidBlack ->
+                                        coverGlassPalette.ambientSecondary
+                                    gradientColors.size > 1 -> gradientColors[1]
+                                    else -> fallbackSecondary
+                                }
+                            }
+
+                        CoverStageWithBassAura(
+                            accentColor = stageAccentColor,
+                            secondaryColor = stageSecondaryColor,
+                            isPlaying = isPlaying,
+                            beatGlowEnabled = beatGlowEnabled,
+                            isStageActive =
+                                state.isExpandedOrExpanding &&
+                                    !isLyricsScreenVisible &&
+                                    !queueVisible &&
+                                    !aodModeEnabled,
+                            enableGyroTilt = true,
+                            enableInternalGestures = false,
                             modifier = Modifier.weight(1f),
                         ) {
                             Thumbnail(

@@ -53,6 +53,7 @@ val HelioxDepthCard = HelioxDesignTokens.Colors.DepthCard
 val HelioxDepthElevated = HelioxDesignTokens.Colors.DepthElevated
 
 val LocalUiSurfaceStyle = staticCompositionLocalOf { UiSurfaceStyle.LIQUID_GLASS }
+val LocalBeatGlowEnabled = staticCompositionLocalOf { true }
 val LocalPureBlack = staticCompositionLocalOf { false }
 val LocalDarkTheme = staticCompositionLocalOf { true }
 val LocalDisableBlur = staticCompositionLocalOf { false }

@@ -142,6 +142,7 @@ val MiniPlayerBackgroundStyleKey = stringKey("miniPlayerBackgroundStyle")
 val NavigationBarBackgroundStyleKey = stringKey("navigationBarBackgroundStyle")
 val NavigationBarModeKey = stringKey("navigationBarMode")
 val UiSurfaceStyleKey = stringKey("uiSurfaceStyle")
+val BeatGlowEnabledKey = booleanKey("beatGlowEnabled")
 
 enum class AodThumbnailShape {
     ROUNDED,

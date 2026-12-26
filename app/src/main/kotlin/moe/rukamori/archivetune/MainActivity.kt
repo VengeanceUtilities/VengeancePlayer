@@ -214,6 +214,7 @@ import moe.rukamori.archivetune.aod.ACTION_AOD_MODE
 import moe.rukamori.archivetune.constants.AodAutoStartScreenOffKey
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.constants.AppFontPreference
+import moe.rukamori.archivetune.constants.BeatGlowEnabledKey
 import moe.rukamori.archivetune.constants.CustomFontUriKey
 import moe.rukamori.archivetune.constants.CustomThemeColorKey
 import moe.rukamori.archivetune.constants.WallpaperExtractionFailedKey
@@ -334,6 +335,7 @@ import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.constants.UiSurfaceStyleKey
 import moe.rukamori.archivetune.ui.vengeance.HelioxRootDepthBackground
 import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
+import moe.rukamori.archivetune.ui.vengeance.LocalBeatGlowEnabled
 import moe.rukamori.archivetune.ui.vengeance.LocalBlurRadius
 import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresets
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
@@ -824,6 +826,7 @@ class MainActivity : ComponentActivity() {
                 UiSurfaceStyleKey,
                 defaultValue = UiSurfaceStyle.LIQUID_GLASS,
             )
+            val beatGlowEnabled by rememberPreference(BeatGlowEnabledKey, defaultValue = true)
             val activeHelioxPreset =
                 remember(enableDynamicTheme, pureBlack, customThemeColorValue, useDarkTheme) {
                     HelioxThemePresets.resolveActive(
@@ -956,6 +959,7 @@ class MainActivity : ComponentActivity() {
                         LocalBlurRadius provides blurRadius,
                         LocalDarkTheme provides useDarkTheme,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalBeatGlowEnabled provides beatGlowEnabled,
                         LocalPureBlack provides pureBlack,
                     ) {
                         if (showOnboardingLogin) {
@@ -994,6 +998,7 @@ class MainActivity : ComponentActivity() {
                         LocalBlurRadius provides blurRadius,
                         LocalDarkTheme provides useDarkTheme,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalBeatGlowEnabled provides beatGlowEnabled,
                         LocalPureBlack provides pureBlack,
                     ) {
                         AppUpdateScreen(
@@ -1831,6 +1836,7 @@ class MainActivity : ComponentActivity() {
                         LocalIsTvDevice provides isTvDevice,
                         LocalCoverGlassPalette provides coverGlassPalette,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
+                        LocalBeatGlowEnabled provides beatGlowEnabled,
                         LocalPureBlack provides pureBlack,
                         LocalHazeState provides floatingBarsHazeState,
                         LocalBackdropHazeState provides backdropHazeState,

@@ -1001,4 +1001,6 @@
     <string name="heliox_preset_amoled_pure_desc">Echtes #000000 OLED</string>
     <string name="heliox_preset_dynamic_album_accent">Dynamic Album</string>
     <string name="heliox_preset_dynamic_album_accent_desc">Passt sich dem Cover an</string>
+    <string name="player_beat_glow">Beat-Glow &amp; Cover-Aura</string>
+    <string name="player_beat_glow_desc">Audioreaktives Ambient-Licht und 3D-Neigung rund ums Cover (unabhängig vom DSP-Bass-Boost)</string>
 </resources>

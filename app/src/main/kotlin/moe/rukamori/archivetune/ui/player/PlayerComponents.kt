@@ -12,7 +12,9 @@ package moe.rukamori.archivetune.ui.player
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -24,7 +26,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +50,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,6 +89,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.LocalContentColor
@@ -96,6 +107,13 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.geometry.Offset
@@ -166,6 +184,7 @@ import moe.rukamori.archivetune.ui.utils.ShowMediaInfo
 import moe.rukamori.archivetune.ui.utils.highRes
 import moe.rukamori.archivetune.ui.utils.tvFocusIndicationOrNull
 import moe.rukamori.archivetune.ui.vengeance.AmbientMeshBackground
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
@@ -368,6 +387,7 @@ fun PlayerTopActions(
                             .clip(favShape)
                             .background(textButtonColor)
                             .clickable {
+                                HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
                                 playerConnection.toggleLike()
                             },
                 ) {
@@ -427,7 +447,10 @@ fun PlayerTopActions(
                         Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { playerConnection.toggleLike() },
+                            .clickable {
+                                HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                                playerConnection.toggleLike()
+                            },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -494,7 +517,10 @@ fun PlayerTopActions(
                 }
 
                 Surface(
-                    onClick = { playerConnection.toggleLike() },
+                    onClick = {
+                        HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                        playerConnection.toggleLike()
+                    },
                     shape = RoundedCornerShape(14.dp),
                     color = Color.Transparent,
                     modifier =
@@ -692,7 +718,10 @@ fun PlayerTopActions(
                 }
 
                 Surface(
-                    onClick = { playerConnection.toggleLike() },
+                    onClick = {
+                        HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                        playerConnection.toggleLike()
+                    },
                     shape = RoundedCornerShape(50),
                     color =
                         if (currentSongLiked) {
@@ -776,6 +805,214 @@ fun PlayerTopActions(
     }
 }
 
+internal object HelioxPlayerHaptics {
+    fun performPlayPause(haptic: HapticFeedback) {
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
+
+    fun performSkip(haptic: HapticFeedback) {
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
+
+    fun performLike(
+        haptic: HapticFeedback,
+        currentlyLiked: Boolean,
+    ) {
+        haptic.performHapticFeedback(
+            if (!currentlyLiked) {
+                HapticFeedbackType.Confirm
+            } else {
+                HapticFeedbackType.ContextClick
+            },
+        )
+    }
+
+    fun performScrubStart(haptic: HapticFeedback) {
+        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    }
+
+    fun performScrubDetent(
+        haptic: HapticFeedback,
+        isMilestone: Boolean,
+    ) {
+        haptic.performHapticFeedback(
+            if (isMilestone) {
+                HapticFeedbackType.SegmentTick
+            } else {
+                HapticFeedbackType.SegmentFrequentTick
+            },
+        )
+    }
+
+    fun performScrubCommit(haptic: HapticFeedback) {
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+    }
+}
+
+@Stable
+internal class SeekScrubState(
+    private val haptic: HapticFeedback,
+    private val durationMs: Long,
+    private val onValueChangeState: State<(Long) -> Unit>,
+    private val onValueChangeFinishedState: State<() -> Unit>,
+) {
+    var isScrubbing by mutableStateOf(false)
+        private set
+    var scrubPositionMs by mutableLongStateOf(0L)
+        private set
+
+    private var lastDetentBucket: Int = -1
+    private var lastHapticUptimeMs: Long = 0L
+
+    fun onScrubChanged(targetMs: Long) {
+        val safeDuration = durationMs.coerceAtLeast(1L)
+        val clamped = targetMs.coerceIn(0L, safeDuration)
+        scrubPositionMs = clamped
+        val bucket = ((clamped.toFloat() / safeDuration.toFloat()) * 40f).toInt().coerceIn(0, 40)
+        val now = SystemClock.uptimeMillis()
+        if (!isScrubbing) {
+            isScrubbing = true
+            lastDetentBucket = bucket
+            lastHapticUptimeMs = now
+            HelioxPlayerHaptics.performScrubStart(haptic)
+        } else if (bucket != lastDetentBucket && now - lastHapticUptimeMs >= 26L) {
+            lastDetentBucket = bucket
+            lastHapticUptimeMs = now
+            val milestone = bucket == 0 || bucket == 10 || bucket == 20 || bucket == 30 || bucket == 40
+            HelioxPlayerHaptics.performScrubDetent(haptic, isMilestone = milestone)
+        }
+        onValueChangeState.value(clamped)
+    }
+
+    fun onScrubFinished() {
+        if (isScrubbing) {
+            HelioxPlayerHaptics.performScrubCommit(haptic)
+        }
+        isScrubbing = false
+        lastDetentBucket = -1
+        onValueChangeFinishedState.value()
+    }
+}
+
+@Composable
+internal fun rememberSeekScrubState(
+    durationMs: Long,
+    onValueChange: (Long) -> Unit,
+    onValueChangeFinished: () -> Unit,
+): SeekScrubState {
+    val haptic = LocalHapticFeedback.current
+    val onValueChangeState = rememberUpdatedState(onValueChange)
+    val onValueChangeFinishedState = rememberUpdatedState(onValueChangeFinished)
+    return remember(haptic, durationMs) {
+        SeekScrubState(
+            haptic = haptic,
+            durationMs = durationMs,
+            onValueChangeState = onValueChangeState,
+            onValueChangeFinishedState = onValueChangeFinishedState,
+        )
+    }
+}
+
+@Composable
+internal fun HelioxSeekScrubPreviewOverlay(
+    visible: Boolean,
+    scrubPositionMs: Long,
+    durationMs: Long,
+    accentColor: Color,
+    trackHorizontalPadding: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    sliderContent: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    val initialBadgeSize =
+        remember(density) {
+            with(density) { IntSize(108.dp.roundToPx(), 32.dp.roundToPx()) }
+        }
+    var badgeSize by remember { mutableStateOf(initialBadgeSize) }
+
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        sliderContent()
+
+        val safeDuration = durationMs.coerceAtLeast(1L)
+        val fraction = (scrubPositionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
+        val maxWidthPx = with(density) { maxWidth.toPx() }
+        val padPx = with(density) { trackHorizontalPadding.toPx() }
+        val usableWidthPx = (maxWidthPx - padPx * 2f).coerceAtLeast(1f)
+        val gapPx = with(density) { 10.dp.roundToPx() }
+        val thumbCenterX = padPx + usableWidthPx * fraction
+        val minX = padPx.roundToInt()
+        val maxX = (maxWidthPx - padPx - badgeSize.width).roundToInt().coerceAtLeast(minX)
+        val clampedX = (thumbCenterX - badgeSize.width / 2f).roundToInt().coerceIn(minX, maxX)
+        val badgeShape = RoundedCornerShape(HelioxDesignTokens.Radii.Small)
+        val resolvedAccent = if (accentColor.alpha > 0.05f) accentColor else MaterialTheme.colorScheme.primary
+        val containerColor = HelioxDesignTokens.Colors.DepthElevated.copy(alpha = 0.94f)
+
+        Box(
+            modifier =
+                Modifier
+                    .offset {
+                        IntOffset(
+                            x = clampedX,
+                            y = -(badgeSize.height + gapPx),
+                        )
+                    }.zIndex(24f),
+        ) {
+            AnimatedVisibility(
+                visible = visible,
+                enter = fadeIn(tween(110)) + scaleIn(initialScale = 0.88f, animationSpec = tween(140)),
+                exit = fadeOut(tween(140)) + scaleOut(targetScale = 0.90f, animationSpec = tween(140)),
+            ) {
+                Surface(
+                    shape = badgeShape,
+                    color = Color.Transparent,
+                    border =
+                        BorderStroke(
+                            width = 1.dp,
+                            brush =
+                                Brush.verticalGradient(
+                                    listOf(
+                                        Color.White.copy(alpha = 0.28f),
+                                        resolvedAccent.copy(alpha = 0.36f),
+                                    ),
+                                ),
+                        ),
+                    modifier =
+                        Modifier
+                            .onSizeChanged { if (it.width > 0 && it.height > 0) badgeSize = it }
+                            .shadow(elevation = 10.dp, shape = badgeShape, clip = false)
+                            .helioxSurface(
+                                shape = badgeShape,
+                                role = UiSurfaceRole.PILL,
+                                baseColor = containerColor,
+                                accentColor = resolvedAccent,
+                            ),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = makeTimeString(scrubPositionMs),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "/ ${makeTimeString(durationMs)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White.copy(alpha = 0.64f),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerSlider(
@@ -790,17 +1027,31 @@ fun PlayerSlider(
 ) {
     val safeDuration = if (duration <= 0L) 0f else duration.toFloat()
     val safeValue = (sliderPosition ?: position).toFloat().coerceIn(0f, maxOf(0f, safeDuration))
+    val scrubState =
+        rememberSeekScrubState(
+            durationMs = duration.coerceAtLeast(0L),
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+        )
 
-    StyledPlaybackSlider(
-        sliderStyle = sliderStyle,
-        value = safeValue,
-        valueRange = 0f..maxOf(1f, safeDuration),
-        onValueChange = { onValueChange(it.toLong()) },
-        onValueChangeFinished = onValueChangeFinished,
-        activeColor = textButtonColor,
-        isPlaying = isPlaying,
-        modifier = Modifier.padding(horizontal = PlayerHorizontalPadding),
-    )
+    HelioxSeekScrubPreviewOverlay(
+        visible = scrubState.isScrubbing && duration > 0L && duration != C.TIME_UNSET,
+        scrubPositionMs = scrubState.scrubPositionMs,
+        durationMs = duration.coerceAtLeast(0L),
+        accentColor = textButtonColor,
+        trackHorizontalPadding = PlayerHorizontalPadding,
+    ) {
+        StyledPlaybackSlider(
+            sliderStyle = sliderStyle,
+            value = safeValue,
+            valueRange = 0f..maxOf(1f, safeDuration),
+            onValueChange = { scrubState.onScrubChanged(it.toLong()) },
+            onValueChangeFinished = scrubState::onScrubFinished,
+            activeColor = textButtonColor,
+            isPlaying = isPlaying,
+            modifier = Modifier.padding(horizontal = PlayerHorizontalPadding),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1029,7 +1280,7 @@ fun PlayerPlaybackControls(
                 ) {
                     FilledTonalIconButton(
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performSkip(haptic)
                             playerConnection.seekToPrevious()
                         },
                         enabled = canSkipPrevious,
@@ -1054,7 +1305,7 @@ fun PlayerPlaybackControls(
 
                     FilledIconButton(
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performPlayPause(haptic)
                             if (playbackState == STATE_ENDED) {
                                 playerConnection.player.seekTo(0, 0)
                                 playerConnection.player.playWhenReady = true
@@ -1097,7 +1348,7 @@ fun PlayerPlaybackControls(
 
                     FilledTonalIconButton(
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performSkip(haptic)
                             playerConnection.seekToNext()
                         },
                         enabled = canSkipNext,
@@ -1140,7 +1391,7 @@ fun PlayerPlaybackControls(
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                     playerConnection.player.shuffleModeEnabled = !shuffleModeEnabled
                                 },
                         contentAlignment = Alignment.Center,
@@ -1163,7 +1414,7 @@ fun PlayerPlaybackControls(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(textBackgroundColor.copy(alpha = 0.08f))
                                 .clickable(enabled = canSkipPrevious) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    HelioxPlayerHaptics.performSkip(haptic)
                                     playerConnection.seekToPrevious()
                                 },
                         contentAlignment = Alignment.Center,
@@ -1183,7 +1434,7 @@ fun PlayerPlaybackControls(
                                 .clip(RoundedCornerShape(50))
                                 .background(textBackgroundColor)
                                 .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    HelioxPlayerHaptics.performPlayPause(haptic)
                                     if (playbackState == STATE_ENDED) {
                                         playerConnection.player.seekTo(0, 0)
                                         playerConnection.player.playWhenReady = true
@@ -1222,7 +1473,7 @@ fun PlayerPlaybackControls(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(textBackgroundColor.copy(alpha = 0.08f))
                                 .clickable(enabled = canSkipNext) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    HelioxPlayerHaptics.performSkip(haptic)
                                     playerConnection.seekToNext()
                                 },
                         contentAlignment = Alignment.Center,
@@ -1345,7 +1596,7 @@ fun PlayerPlaybackControls(
 
                         Surface(
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performSkip(haptic)
                                 playerConnection.seekToPrevious()
                             },
                             enabled = canSkipPrevious,
@@ -1380,7 +1631,7 @@ fun PlayerPlaybackControls(
 
                     Surface(
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performPlayPause(haptic)
                             if (playbackState == STATE_ENDED) {
                                 playerConnection.player.seekTo(0, 0)
                                 playerConnection.player.playWhenReady = true
@@ -1428,7 +1679,7 @@ fun PlayerPlaybackControls(
                     ) {
                         Surface(
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performSkip(haptic)
                                 playerConnection.seekToNext()
                             },
                             enabled = canSkipNext,
@@ -1550,7 +1801,7 @@ fun PlayerPlaybackControls(
                                 .size(32.dp)
                                 .align(Alignment.Center),
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performSkip(haptic)
                             playerConnection.seekToPrevious()
                         },
                     )
@@ -1565,7 +1816,7 @@ fun PlayerPlaybackControls(
                             .clip(RoundedCornerShape(playPauseRoundness))
                             .background(textButtonColor)
                             .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performPlayPause(haptic)
                                 if (playbackState == STATE_ENDED) {
                                     playerConnection.player.seekTo(0, 0)
                                     playerConnection.player.playWhenReady = true
@@ -1618,7 +1869,7 @@ fun PlayerPlaybackControls(
                                 .size(32.dp)
                                 .align(Alignment.Center),
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            HelioxPlayerHaptics.performSkip(haptic)
                             playerConnection.seekToNext()
                         },
                     )
@@ -1633,7 +1884,10 @@ fun PlayerPlaybackControls(
                                 .size(32.dp)
                                 .padding(4.dp)
                                 .align(Alignment.Center),
-                        onClick = playerConnection::toggleLike,
+                        onClick = {
+                            HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                            playerConnection.toggleLike()
+                        },
                     )
                 }
             }
@@ -1662,7 +1916,7 @@ fun PlayerPlaybackControls(
                     ) {
                         Surface(
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performSkip(haptic)
                                 playerConnection.seekToPrevious()
                             },
                             enabled = canSkipPrevious,
@@ -1699,7 +1953,7 @@ fun PlayerPlaybackControls(
 
                         Surface(
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performPlayPause(haptic)
                                 if (playbackState == STATE_ENDED) {
                                     playerConnection.player.seekTo(0, 0)
                                     playerConnection.player.playWhenReady = true
@@ -1744,7 +1998,7 @@ fun PlayerPlaybackControls(
 
                         Surface(
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                HelioxPlayerHaptics.performSkip(haptic)
                                 playerConnection.seekToNext()
                             },
                             enabled = canSkipNext,
@@ -2109,6 +2363,7 @@ fun V8PlayerControlsContent(
     val titleActions = rememberPlayerTitleActions(mediaMetadata, navController, state)
     val onTitleClick = titleActions.onTitleClick
     val onArtistClick = titleActions.onArtistClick
+    val haptic = LocalHapticFeedback.current
     val onPlayPauseClick =
         remember(playbackState, playerConnection) {
             {
@@ -2121,8 +2376,11 @@ fun V8PlayerControlsContent(
             }
         }
     val onToggleLike =
-        remember(playerConnection) {
-            { playerConnection.toggleLike() }
+        remember(playerConnection, haptic, currentSongLiked) {
+            {
+                HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                playerConnection.toggleLike()
+            }
         }
     val onPreviousClick =
         remember(playerConnection) {
@@ -2284,6 +2542,14 @@ fun V8PlayerContent(
     val titleActions = rememberPlayerTitleActions(mediaMetadata, navController, state)
     val onTitleClick = titleActions.onTitleClick
     val onArtistClick = titleActions.onArtistClick
+    val haptic = LocalHapticFeedback.current
+    val onToggleLike =
+        remember(playerConnection, haptic, currentSongLiked) {
+            {
+                HelioxPlayerHaptics.performLike(haptic, currentSongLiked)
+                playerConnection.toggleLike()
+            }
+        }
 
     if (landscape) {
         V8LandscapeContent(
@@ -2309,7 +2575,7 @@ fun V8PlayerContent(
             foreground = foreground,
             secondaryForeground = secondaryForeground,
             onMenuClick = onMenuClick,
-            onToggleLike = playerConnection::toggleLike,
+            onToggleLike = onToggleLike,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
             onPreviousClick = playerConnection::seekToPrevious,
@@ -2351,7 +2617,7 @@ fun V8PlayerContent(
             foreground = foreground,
             secondaryForeground = secondaryForeground,
             onMenuClick = onMenuClick,
-            onToggleLike = playerConnection::toggleLike,
+            onToggleLike = onToggleLike,
             onTitleClick = onTitleClick,
             onArtistClick = onArtistClick,
             onPreviousClick = playerConnection::seekToPrevious,
@@ -2847,19 +3113,32 @@ private fun V8PlaybackProgress(
 ) {
     val safeDuration = if (duration <= 0L || duration == C.TIME_UNSET) 0f else duration.toFloat()
     val safeValue = (sliderPosition ?: position).toFloat().coerceIn(0f, safeDuration.coerceAtLeast(0f))
+    val scrubState =
+        rememberSeekScrubState(
+            durationMs = safeDuration.toLong().coerceAtLeast(0L),
+            onValueChange = onSliderValueChange,
+            onValueChangeFinished = onSliderValueChangeFinished,
+        )
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        V8FlatSlider(
-            value = safeValue,
-            valueRange = 0f..safeDuration.coerceAtLeast(0f),
-            activeColor = foreground.copy(alpha = 0.88f),
-            inactiveColor = foreground.copy(alpha = 0.32f),
-            trackHeight = 9.dp,
-            onValueChange = { onSliderValueChange(it.toLong()) },
-            onValueChangeFinished = onSliderValueChangeFinished,
-            enabled = safeDuration > 0f,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        HelioxSeekScrubPreviewOverlay(
+            visible = scrubState.isScrubbing && safeDuration > 0f,
+            scrubPositionMs = scrubState.scrubPositionMs,
+            durationMs = safeDuration.toLong().coerceAtLeast(0L),
+            accentColor = foreground,
+        ) {
+            V8FlatSlider(
+                value = safeValue,
+                valueRange = 0f..safeDuration.coerceAtLeast(0f),
+                activeColor = foreground.copy(alpha = 0.88f),
+                inactiveColor = foreground.copy(alpha = 0.32f),
+                trackHeight = 9.dp,
+                onValueChange = { scrubState.onScrubChanged(it.toLong()) },
+                onValueChangeFinished = scrubState::onScrubFinished,
+                enabled = safeDuration > 0f,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Box(
             modifier =
@@ -2965,14 +3244,14 @@ internal fun V8TransportControls(
             touchSize = 64.dp,
             iconSize = 44.dp,
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                HelioxPlayerHaptics.performSkip(haptic)
                 onPreviousClick()
             },
         )
 
         Surface(
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                HelioxPlayerHaptics.performPlayPause(haptic)
                 onPlayPauseClick()
             },
             shape = CircleShape,
@@ -3019,7 +3298,7 @@ internal fun V8TransportControls(
             touchSize = 64.dp,
             iconSize = 44.dp,
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                HelioxPlayerHaptics.performSkip(haptic)
                 onNextClick()
             },
         )
@@ -3199,7 +3478,11 @@ fun V9PlayerContent(
     val repeatMode by playerConnection.repeatMode.collectAsState()
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val liked = currentSong?.song?.liked == true
-    val onToggleLike = playerConnection::toggleLike
+    val haptic = LocalHapticFeedback.current
+    val onToggleLike: () -> Unit = {
+        HelioxPlayerHaptics.performLike(haptic, liked)
+        playerConnection.toggleLike()
+    }
     val menuState = LocalMenuState.current
 
     val onShuffleClick = {
@@ -3451,26 +3734,38 @@ private fun V9PortraitContent(
                 totalDuration = duration.coerceAtLeast(0L),
                 isVisible = true
             )
+            val v9PortraitScrubState = rememberSeekScrubState(
+                durationMs = duration.coerceAtLeast(0L),
+                onValueChange = onSliderValueChange,
+                onValueChangeFinished = onSliderValueChangeFinished,
+            )
 
             Column(modifier = Modifier.fillMaxWidth()) {
-                WavySliderExpressive(
-                    value = { smoothProgressFraction.value },
-                    onValueChange = { fraction ->
-                        onSliderValueChange((fraction * duration.coerceAtLeast(0L)).toLong())
-                    },
-                    onValueCommit = { fraction ->
-                        onSliderValueChangeFinished()
-                    },
-                    enabled = duration > 0L,
-                    activeTrackColor = textBackgroundColor,
-                    inactiveTrackColor = textBackgroundColor.copy(alpha = 0.24f),
-                    thumbColor = textBackgroundColor,
-                    isPlaying = isPlaying,
-                    isVisible = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(36.dp),
-                )
+                HelioxSeekScrubPreviewOverlay(
+                    visible = v9PortraitScrubState.isScrubbing && duration > 0L && duration != C.TIME_UNSET,
+                    scrubPositionMs = v9PortraitScrubState.scrubPositionMs,
+                    durationMs = duration.coerceAtLeast(0L),
+                    accentColor = textBackgroundColor,
+                ) {
+                    WavySliderExpressive(
+                        value = { smoothProgressFraction.value },
+                        onValueChange = { fraction ->
+                            v9PortraitScrubState.onScrubChanged((fraction * duration.coerceAtLeast(0L)).toLong())
+                        },
+                        onValueCommit = {
+                            v9PortraitScrubState.onScrubFinished()
+                        },
+                        enabled = duration > 0L,
+                        activeTrackColor = textBackgroundColor,
+                        inactiveTrackColor = textBackgroundColor.copy(alpha = 0.24f),
+                        thumbColor = textBackgroundColor,
+                        isPlaying = isPlaying,
+                        isVisible = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp),
+                    )
+                }
 
                 Box(
                     modifier = Modifier
@@ -3854,26 +4149,38 @@ private fun V9PlaybackProgress(
         totalDuration = duration.coerceAtLeast(0L),
         isVisible = true
     )
+    val scrubState = rememberSeekScrubState(
+        durationMs = duration.coerceAtLeast(0L),
+        onValueChange = onSliderValueChange,
+        onValueChangeFinished = onSliderValueChangeFinished,
+    )
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        WavySliderExpressive(
-            value = { smoothProgressFraction.value },
-            onValueChange = { fraction ->
-                onSliderValueChange((fraction * duration.coerceAtLeast(0L)).toLong())
-            },
-            onValueCommit = { fraction ->
-                onSliderValueChangeFinished()
-            },
-            enabled = duration > 0L,
-            activeTrackColor = activeColor,
-            inactiveTrackColor = inactiveColor,
-            thumbColor = activeColor,
-            isPlaying = isPlaying,
-            isVisible = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(36.dp),
-        )
+        HelioxSeekScrubPreviewOverlay(
+            visible = scrubState.isScrubbing && duration > 0L && duration != C.TIME_UNSET,
+            scrubPositionMs = scrubState.scrubPositionMs,
+            durationMs = duration.coerceAtLeast(0L),
+            accentColor = activeColor,
+        ) {
+            WavySliderExpressive(
+                value = { smoothProgressFraction.value },
+                onValueChange = { fraction ->
+                    scrubState.onScrubChanged((fraction * duration.coerceAtLeast(0L)).toLong())
+                },
+                onValueCommit = {
+                    scrubState.onScrubFinished()
+                },
+                enabled = duration > 0L,
+                activeTrackColor = activeColor,
+                inactiveTrackColor = inactiveColor,
+                thumbColor = activeColor,
+                isPlaying = isPlaying,
+                isVisible = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp),
+            )
+        }
 
         Row(
             modifier =
@@ -4437,7 +4744,11 @@ fun V10PlayerContent(
 
     val currentSong by playerConnection.currentSong.collectAsStateWithLifecycle(initialValue = null)
     val liked = currentSong?.song?.liked == true
-    val onToggleLike = playerConnection::toggleLike
+    val haptic = LocalHapticFeedback.current
+    val onToggleLike: () -> Unit = {
+        HelioxPlayerHaptics.performLike(haptic, liked)
+        playerConnection.toggleLike()
+    }
 
     // The two-tone contract: field + accent, nothing else.
     // textBackgroundColor = accent (text/icon color), textButtonColor = field (fill color)
@@ -4786,7 +5097,7 @@ fun V10PlayerContent(
                 }
                 EditorialCircleButton(
                     onClick = {
-                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        HelioxPlayerHaptics.performSkip(haptic)
                         playerConnection.seekToNext()
                     },
                     accent = accent,
@@ -4807,7 +5118,7 @@ fun V10PlayerContent(
             ) {
                 EditorialCircleButton(
                     onClick = {
-                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        HelioxPlayerHaptics.performSkip(haptic)
                         playerConnection.seekToPrevious()
                     },
                     accent = accent,
@@ -4819,6 +5130,11 @@ fun V10PlayerContent(
 
                 Column(modifier = Modifier.weight(1f)) {
                     var scrubPosition by remember { mutableStateOf<Float?>(null) }
+                    val editorialScrubState = rememberSeekScrubState(
+                        durationMs = duration.coerceAtLeast(0L),
+                        onValueChange = onSliderValueChange,
+                        onValueChangeFinished = onSliderValueChangeFinished,
+                    )
                     val displayedProgress = scrubPosition?.toLong() ?: (sliderPosition ?: position)
                     val progressFraction =
                         if (duration > 0) displayedProgress.toFloat() / duration.toFloat() else 0f
@@ -4835,34 +5151,43 @@ fun V10PlayerContent(
                         cap = StrokeCap.Round
                     )
 
-                    Box(contentAlignment = Alignment.Center) {
-                        LinearWavyProgressIndicator(
-                            progress = { animatedProgress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(14.dp),
-                            color = accent,
-                            trackColor = accent.copy(alpha = 0.35f),
-                            stroke = lineStroke,
-                            trackStroke = lineStroke,
-                            amplitude = { if (isPlaying) 1f else 0f }
-                        )
-                        Slider(
-                            value = scrubPosition ?: (sliderPosition ?: position).toFloat(),
-                            onValueChange = { scrubPosition = it },
-                            onValueChangeFinished = {
-                                scrubPosition?.let { onSliderValueChange(it.toLong()) }
-                                onSliderValueChangeFinished()
-                                scrubPosition = null
-                            },
-                            valueRange = 0f..(duration.toFloat().coerceAtLeast(1f)),
-                            colors = SliderDefaults.colors(
-                                thumbColor = Color.Transparent,
-                                activeTrackColor = Color.Transparent,
-                                inactiveTrackColor = Color.Transparent
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    HelioxSeekScrubPreviewOverlay(
+                        visible = editorialScrubState.isScrubbing && duration > 0L && duration != C.TIME_UNSET,
+                        scrubPositionMs = editorialScrubState.scrubPositionMs,
+                        durationMs = duration.coerceAtLeast(0L),
+                        accentColor = accent,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            LinearWavyProgressIndicator(
+                                progress = { animatedProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(14.dp),
+                                color = accent,
+                                trackColor = accent.copy(alpha = 0.35f),
+                                stroke = lineStroke,
+                                trackStroke = lineStroke,
+                                amplitude = { if (isPlaying) 1f else 0f }
+                            )
+                            Slider(
+                                value = scrubPosition ?: (sliderPosition ?: position).toFloat(),
+                                onValueChange = {
+                                    scrubPosition = it
+                                    editorialScrubState.onScrubChanged(it.toLong())
+                                },
+                                onValueChangeFinished = {
+                                    editorialScrubState.onScrubFinished()
+                                    scrubPosition = null
+                                },
+                                valueRange = 0f..(duration.toFloat().coerceAtLeast(1f)),
+                                colors = SliderDefaults.colors(
+                                    thumbColor = Color.Transparent,
+                                    activeTrackColor = Color.Transparent,
+                                    inactiveTrackColor = Color.Transparent
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
 
                     Row(

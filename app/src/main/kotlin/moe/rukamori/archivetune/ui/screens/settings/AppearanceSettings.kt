@@ -102,6 +102,7 @@ import moe.rukamori.archivetune.constants.LyricsBackgroundStyle
 import moe.rukamori.archivetune.constants.LyricsBackgroundStyleKey
 import moe.rukamori.archivetune.constants.MiniPlayerBackgroundStyle
 import moe.rukamori.archivetune.constants.MiniPlayerBackgroundStyleKey
+import moe.rukamori.archivetune.constants.BeatGlowEnabledKey
 import moe.rukamori.archivetune.constants.NavigationBarBackgroundStyle
 import moe.rukamori.archivetune.constants.NavigationBarBackgroundStyleKey
 import moe.rukamori.archivetune.constants.NavigationBarMode
@@ -199,6 +200,11 @@ fun AppearanceSettings(navController: NavController) {
     val (showPlayerVolumeBar, onShowPlayerVolumeBarChange) =
         rememberPreference(
             ShowPlayerVolumeBarKey,
+            defaultValue = true,
+        )
+    val (beatGlowEnabled, onBeatGlowEnabledChange) =
+        rememberPreference(
+            BeatGlowEnabledKey,
             defaultValue = true,
         )
     val (hidePlayerThumbnail, onHidePlayerThumbnailChange) =
@@ -1069,6 +1075,16 @@ fun AppearanceSettings(navController: NavController) {
                                 NavigationBarMode.APPLE_MUSIC -> stringResource(R.string.navigation_bar_mode_apple_music)
                             }
                         },
+                    )
+                }
+
+                item {
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.player_beat_glow)) },
+                        description = stringResource(R.string.player_beat_glow_desc),
+                        icon = { Icon(painterResource(R.drawable.auto_awesome), null) },
+                        checked = beatGlowEnabled,
+                        onCheckedChange = onBeatGlowEnabledChange,
                     )
                 }
 

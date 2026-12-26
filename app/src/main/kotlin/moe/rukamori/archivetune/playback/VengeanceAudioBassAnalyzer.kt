@@ -22,18 +22,56 @@ object VengeanceAudioBassAnalyzer {
     private var attachedSessionId: Int? = null
 
     @Volatile
+    private var requestedSessionId: Int? = null
+
+    @Volatile
+    private var isEnabled: Boolean = true
+
+    @Volatile
     private var smoothedBass: Float = 0f
 
-    fun attach(audioSessionId: Int) {
-        if (audioSessionId <= 0) {
-            release()
-            return
+    fun setEnabled(enabled: Boolean) {
+        synchronized(this) {
+            if (isEnabled == enabled) return
+            isEnabled = enabled
+            if (!enabled) {
+                releaseVisualizerLocked(clearRequestedSession = false)
+            } else {
+                val sessionId = requestedSessionId
+                if (sessionId != null && sessionId > 0) {
+                    attachLocked(sessionId)
+                }
+            }
         }
+    }
+
+    fun attach(audioSessionId: Int) {
+        synchronized(this) {
+            if (audioSessionId <= 0) {
+                releaseVisualizerLocked(clearRequestedSession = true)
+                return
+            }
+            requestedSessionId = audioSessionId
+            if (!isEnabled) {
+                releaseVisualizerLocked(clearRequestedSession = false)
+                return
+            }
+            attachLocked(audioSessionId)
+        }
+    }
+
+    fun release() {
+        synchronized(this) {
+            releaseVisualizerLocked(clearRequestedSession = true)
+        }
+    }
+
+    private fun attachLocked(audioSessionId: Int) {
         if (attachedSessionId == audioSessionId && visualizer != null) {
             return
         }
 
-        release()
+        releaseVisualizerLocked(clearRequestedSession = false)
         try {
             attachedSessionId = audioSessionId
             val instance = Visualizer(audioSessionId)
@@ -52,7 +90,7 @@ object VengeanceAudioBassAnalyzer {
                         fft: ByteArray?,
                         samplingRate: Int,
                     ) {
-                        if (fft == null || fft.size < 16) return
+                        if (!isEnabled || fft == null || fft.size < 16) return
                         var energy = 0f
                         for (bin in 1..4) {
                             val idx = bin * 2
@@ -77,11 +115,11 @@ object VengeanceAudioBassAnalyzer {
             visualizer = instance
         } catch (t: Throwable) {
             Timber.tag("VengeanceBass").d(t, "Visualizer unavailable for audio session %d", audioSessionId)
-            release()
+            releaseVisualizerLocked(clearRequestedSession = false)
         }
     }
 
-    fun release() {
+    private fun releaseVisualizerLocked(clearRequestedSession: Boolean) {
         try {
             visualizer?.enabled = false
         } catch (_: Throwable) {
@@ -92,6 +130,9 @@ object VengeanceAudioBassAnalyzer {
         }
         visualizer = null
         attachedSessionId = null
+        if (clearRequestedSession) {
+            requestedSessionId = null
+        }
         smoothedBass = 0f
         _bassLevel.value = 0f
     }
