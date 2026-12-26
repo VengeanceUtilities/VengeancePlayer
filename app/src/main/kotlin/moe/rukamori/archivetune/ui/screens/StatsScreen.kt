@@ -377,8 +377,14 @@ fun StatsScreen(
             Modifier
                 .fillMaxSize()
                 .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+        containerColor = Color.Transparent,
         topBar = {
             LargeFlexibleTopAppBar(
+                colors =
+                    TopAppBarDefaults.largeTopAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
                 title = {
                     Text(
                         text = stringResource(R.string.stats),
@@ -745,9 +751,15 @@ private fun StatsStatusScreen(
     onRetry: (() -> Unit)? = null,
 ) {
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.stats)) },
+                colors =
+                    TopAppBarDefaults.largeTopAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
                 subtitle = {
                     Text(
                         text = stringResource(R.string.settings_stats_subtitle),

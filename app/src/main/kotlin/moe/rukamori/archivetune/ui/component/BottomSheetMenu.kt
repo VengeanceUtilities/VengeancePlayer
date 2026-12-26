@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.ui.utils.LocalIsTvDevice
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
 
 val LocalMenuState = compositionLocalOf { MenuState() }
 
@@ -70,7 +72,7 @@ class MenuState(
 fun BottomSheetMenu(
     modifier: Modifier = Modifier,
     state: MenuState,
-    background: Color = MaterialTheme.colorScheme.surface,
+    background: Color = helioxSurfaceContainerColor(role = UiSurfaceRole.SHEET),
 ) {
     val focusManager = LocalFocusManager.current
     val isTvDevice = LocalIsTvDevice.current

@@ -82,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -104,10 +105,13 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.HISTORY_DURATION_DEFAULT
 import moe.rukamori.archivetune.constants.HISTORY_DURATION_RANGE
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.ui.player.EditorialMorphShape
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
 import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
-import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceOverlay
+import moe.rukamori.archivetune.ui.vengeance.rememberEffectiveUiSurfaceStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -167,11 +171,16 @@ private fun preferenceItemShapes(
 @Composable
 private fun preferenceItemColors(): ListItemColors {
     val colorScheme = MaterialTheme.colorScheme
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
     val containerColor =
-        helioxSurfaceContainerColor(
-            role = UiSurfaceRole.SETTINGS_TILE,
-            baseColor = colorScheme.surfaceContainerLow,
-        )
+        if (effectiveStyle == UiSurfaceStyle.MATTE) {
+            helioxSurfaceContainerColor(
+                role = UiSurfaceRole.SETTINGS_TILE,
+                baseColor = colorScheme.surfaceContainerLow,
+            )
+        } else {
+            Color.Transparent
+        }
     return ListItemDefaults.segmentedColors(
         containerColor = containerColor,
         contentColor = colorScheme.onSurface,
@@ -188,7 +197,11 @@ private fun preferenceItemColors(): ListItemColors {
 @Composable
 private fun preferenceSheetOptionColors(): ListItemColors =
     ListItemDefaults.segmentedColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor =
+            helioxSurfaceContainerColor(
+                role = UiSurfaceRole.SETTINGS_TILE,
+                baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ),
     )
 
 @Composable
@@ -197,6 +210,7 @@ fun PreferenceEntry(
     title: @Composable () -> Unit,
     description: String? = null,
     content: (@Composable () -> Unit)? = null,
+    fullWidthContent: (@Composable () -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -208,6 +222,7 @@ fun PreferenceEntry(
         title = title,
         description = description,
         content = content,
+        fullWidthContent = fullWidthContent,
         icon = icon,
         trailingContent = trailingContent,
         onClick = onClick,
@@ -224,6 +239,7 @@ private fun PreferenceListItem(
     title: @Composable () -> Unit,
     description: String?,
     content: (@Composable () -> Unit)?,
+    fullWidthContent: (@Composable () -> Unit)? = null,
     icon: (@Composable () -> Unit)?,
     trailingContent: (@Composable () -> Unit)?,
     onClick: (() -> Unit)?,
@@ -241,17 +257,20 @@ private fun PreferenceListItem(
     val isChecked = checked == true
 
     val restingShape = shape ?: preferenceItemShapeForPosition(groupPosition)
-    val itemModifier =
+    val surfaceContainerModifier =
         modifier
             .fillMaxWidth()
             .padding(
                 horizontal = if (inGroup) 0.dp else 16.dp,
                 vertical = if (inGroup) 0.dp else 3.dp,
             )
-            .helioxSurfaceOverlay(
+            .clip(restingShape)
+            .helioxLiquidGlass(
                 shape = restingShape,
                 role = UiSurfaceRole.SETTINGS_TILE,
+                hazeState = LocalBackdropHazeState.current,
             )
+    val itemModifier = if (fullWidthContent == null) surfaceContainerModifier else Modifier.fillMaxWidth()
 
     val leadingContent: (@Composable () -> Unit)? =
         icon?.let { iconContent ->
@@ -286,6 +305,41 @@ private fun PreferenceListItem(
         ProvideTextStyle(MaterialTheme.typography.titleMedium) {
             title()
         }
+    }
+
+    val transparentSheetColors =
+        ListItemDefaults.segmentedColors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            trailingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledContainerColor = Color.Transparent,
+            selectedContainerColor = Color.Transparent,
+        )
+
+    if (fullWidthContent != null) {
+        Column(modifier = surfaceContainerModifier) {
+            SegmentedListItem(
+                shapes = shapes,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = isEnabled,
+                leadingContent = leadingContent,
+                trailingContent = trailingContent,
+                supportingContent = supportingContent,
+                colors = transparentSheetColors,
+                contentPadding = PreferenceItemContentPadding,
+                content = headline,
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+            ) {
+                fullWidthContent()
+            }
+        }
+        return
     }
 
     when {

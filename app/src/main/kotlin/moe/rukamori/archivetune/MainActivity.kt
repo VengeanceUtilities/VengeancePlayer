@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
@@ -216,9 +217,11 @@ import moe.rukamori.archivetune.constants.AppFontPreference
 import moe.rukamori.archivetune.constants.CustomFontUriKey
 import moe.rukamori.archivetune.constants.CustomThemeColorKey
 import moe.rukamori.archivetune.constants.WallpaperExtractionFailedKey
+import moe.rukamori.archivetune.constants.BlurRadiusKey
 import moe.rukamori.archivetune.constants.DarkModeKey
 import moe.rukamori.archivetune.constants.DefaultOpenTabKey
 import moe.rukamori.archivetune.constants.DisableAnimationsKey
+import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.DisableScreenshotKey
 import moe.rukamori.archivetune.constants.DynamicThemeKey
 import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
@@ -329,10 +332,17 @@ import moe.rukamori.archivetune.ui.theme.extractWallpaperThemeColor
 import moe.rukamori.archivetune.ui.utils.LocalIsTvDevice
 import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.constants.UiSurfaceStyleKey
+import moe.rukamori.archivetune.ui.vengeance.HelioxRootDepthBackground
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
+import moe.rukamori.archivetune.ui.vengeance.LocalBlurRadius
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
+import moe.rukamori.archivetune.ui.vengeance.LocalDarkTheme
+import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
+import moe.rukamori.archivetune.ui.vengeance.LocalHazeState
 import moe.rukamori.archivetune.ui.vengeance.LocalPureBlack
 import moe.rukamori.archivetune.ui.vengeance.LocalUiSurfaceStyle
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
 import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
 import moe.rukamori.archivetune.ui.vengeance.rememberCoverGlassPalette
 import moe.rukamori.archivetune.ui.utils.TvRippleThemeConfiguration
@@ -807,6 +817,8 @@ class MainActivity : ComponentActivity() {
                 }
             val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
             val pureBlack = pureBlackEnabled && useDarkTheme
+            val disableBlur by rememberPreference(DisableBlurKey, defaultValue = false)
+            val blurRadius by rememberPreference(BlurRadiusKey, defaultValue = 48f)
             val uiSurfaceStyle by rememberEnumPreference(
                 UiSurfaceStyleKey,
                 defaultValue = UiSurfaceStyle.LIQUID_GLASS,
@@ -926,6 +938,9 @@ class MainActivity : ComponentActivity() {
                 if (shouldShowOnboarding) {
                     CompositionLocalProvider(
                         LocalAnimationsDisabled provides disableAnimations,
+                        LocalDisableBlur provides disableBlur,
+                        LocalBlurRadius provides blurRadius,
+                        LocalDarkTheme provides useDarkTheme,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
                         LocalPureBlack provides pureBlack,
                     ) {
@@ -961,6 +976,9 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(
                         LocalPlayerAwareWindowInsets provides WindowInsets.systemBars,
                         LocalAnimationsDisabled provides disableAnimations,
+                        LocalDisableBlur provides disableBlur,
+                        LocalBlurRadius provides blurRadius,
+                        LocalDarkTheme provides useDarkTheme,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
                         LocalPureBlack provides pureBlack,
                     ) {
@@ -974,12 +992,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 BoxWithConstraints(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
-                            ),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     val focusManager = LocalFocusManager.current
                     val density = LocalDensity.current
@@ -1009,6 +1022,7 @@ class MainActivity : ComponentActivity() {
                     val menuAccountImageUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
                     val menuHazeState = rememberHazeState()
                     val floatingBarsHazeState = rememberHazeState()
+                    val backdropHazeState = rememberHazeState()
                     val navigationBarBackgroundStyle by rememberEnumPreference(
                         key = NavigationBarBackgroundStyleKey,
                         defaultValue = NavigationBarBackgroundStyle.THEME,
@@ -1047,7 +1061,17 @@ class MainActivity : ComponentActivity() {
                         }
                     val floatingBarsHazeSourceModifier =
                         remember(floatingBarsHazeState, hasVisibleLoginWebView) {
-                            if (hasVisibleLoginWebView) Modifier else Modifier.hazeSource(floatingBarsHazeState)
+                            if (hasVisibleLoginWebView) Modifier else Modifier.hazeSource(floatingBarsHazeState, zIndex = 1f)
+                        }
+                    val rootBackdropHazeSourceModifier =
+                        remember(backdropHazeState, floatingBarsHazeState, hasVisibleLoginWebView) {
+                            if (hasVisibleLoginWebView) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .hazeSource(backdropHazeState, zIndex = 0f)
+                                    .hazeSource(floatingBarsHazeState, zIndex = 0f)
+                            }
                         }
                     val isAppUpdateScreen = currentRoute?.substringBefore('?') == AppUpdateRoute
                     val currentNavigationLifecycle = navBackStackEntry?.lifecycle?.currentStateFlow
@@ -1769,9 +1793,20 @@ class MainActivity : ComponentActivity() {
 
                     val coverGlassPalette = rememberCoverGlassPalette(playerConnection)
 
+                    HelioxRootDepthBackground(
+                        pureBlack = pureBlack,
+                        useDarkTheme = useDarkTheme,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        secondaryAccentColor = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.fillMaxSize().then(rootBackdropHazeSourceModifier),
+                    )
+
                     CompositionLocalProvider(
                         LocalHapticFeedback provides customHaptic,
                         LocalAnimationsDisabled provides disableAnimations,
+                        LocalDisableBlur provides disableBlur,
+                        LocalBlurRadius provides blurRadius,
+                        LocalDarkTheme provides useDarkTheme,
                         LocalDatabase provides database,
                         LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
                         LocalPlayerConnection provides playerConnection,
@@ -1783,6 +1818,8 @@ class MainActivity : ComponentActivity() {
                         LocalCoverGlassPalette provides coverGlassPalette,
                         LocalUiSurfaceStyle provides uiSurfaceStyle,
                         LocalPureBlack provides pureBlack,
+                        LocalHazeState provides floatingBarsHazeState,
+                        LocalBackdropHazeState provides backdropHazeState,
                         LocalRippleThemeConfiguration provides
                             if (isTvDevice) TvRippleThemeConfiguration else LocalRippleThemeConfiguration.current,
                         moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState provides bottomSheetPageState,
@@ -1882,6 +1919,7 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 Scaffold(
+                                    containerColor = Color.Transparent,
                                     topBar = {
                                         if (shouldShowTopBar && !active) {
                                             val shouldUseFloatingTopBar =
@@ -1956,6 +1994,7 @@ class MainActivity : ComponentActivity() {
                                                 // is hidden.
                                                 if (shouldShowBlurBackground) {
                                                     val appBarHeightPx = with(LocalDensity.current) { AppBarHeight.toPx() }
+                                                    val topBarShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                                                     Box(
                                                         modifier =
                                                             Modifier
@@ -1969,16 +2008,29 @@ class MainActivity : ComponentActivity() {
                                                                         with(LocalDensity.current) {
                                                                             WindowInsets.systemBars.getTop(LocalDensity.current).toDp()
                                                                         },
-                                                                ).background(
-                                                                    Brush.verticalGradient(
-                                                                        colors =
-                                                                            listOf(
-                                                                                surfaceColor.copy(alpha = 0.95f),
-                                                                                surfaceColor.copy(alpha = 0.85f),
-                                                                                surfaceColor.copy(alpha = 0.6f),
-                                                                                Color.Transparent,
+                                                                )
+                                                                .then(
+                                                                    if (uiSurfaceStyle == UiSurfaceStyle.MATTE) {
+                                                                        Modifier.background(
+                                                                            Brush.verticalGradient(
+                                                                                colors =
+                                                                                    listOf(
+                                                                                        surfaceColor.copy(alpha = 0.96f),
+                                                                                        surfaceColor.copy(alpha = 0.86f),
+                                                                                        surfaceColor.copy(alpha = 0.6f),
+                                                                                        Color.Transparent,
+                                                                                    ),
                                                                             ),
-                                                                    ),
+                                                                        )
+                                                                    } else {
+                                                                        Modifier.helioxLiquidGlass(
+                                                                            shape = topBarShape,
+                                                                            role = UiSurfaceRole.BOTTOM_BAR,
+                                                                            hazeState = floatingBarsHazeState,
+                                                                            pureBlack = pureBlack,
+                                                                            baseColor = surfaceColor,
+                                                                        )
+                                                                    },
                                                                 ),
                                                     )
                                                 }
@@ -2087,10 +2139,21 @@ class MainActivity : ComponentActivity() {
                                                         } else {
                                                             topAppBarScrollBehavior
                                                         },
+                                                    modifier =
+                                                        if (shouldUseFloatingTopBar || uiSurfaceStyle == UiSurfaceStyle.MATTE) {
+                                                            Modifier
+                                                        } else {
+                                                            Modifier.helioxLiquidGlass(
+                                                                shape = androidx.compose.ui.graphics.RectangleShape,
+                                                                role = UiSurfaceRole.BOTTOM_BAR,
+                                                                hazeState = backdropHazeState,
+                                                                pureBlack = pureBlack,
+                                                            )
+                                                        },
                                                     colors =
                                                         TopAppBarDefaults.topAppBarColors(
                                                             containerColor =
-                                                                if (shouldUseFloatingTopBar) {
+                                                                if (shouldUseFloatingTopBar || uiSurfaceStyle != UiSurfaceStyle.MATTE) {
                                                                     Color.Transparent
                                                                 } else if (pureBlack) {
                                                                     Color.Black
@@ -2098,7 +2161,7 @@ class MainActivity : ComponentActivity() {
                                                                     MaterialTheme.colorScheme.surface
                                                                 },
                                                             scrolledContainerColor =
-                                                                if (shouldUseFloatingTopBar) {
+                                                                if (shouldUseFloatingTopBar || uiSurfaceStyle != UiSurfaceStyle.MATTE) {
                                                                     Color.Transparent
                                                                 } else if (pureBlack) {
                                                                     Color.Black
@@ -3428,12 +3491,19 @@ private fun TranslucentTopAppBarIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        colors =
-            IconButtonDefaults.iconButtonColors(
-                containerColor =
+        modifier =
+            Modifier.helioxLiquidGlass(
+                shape = CircleShape,
+                role = UiSurfaceRole.PLAYER_OVERLAY,
+                hazeState = LocalHazeState.current ?: LocalBackdropHazeState.current,
+                baseColor =
                     MaterialTheme.colorScheme.surfaceContainerHighest.copy(
                         alpha = TopAppBarIconButtonContainerAlpha,
                     ),
+            ),
+        colors =
+            IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         content = content,

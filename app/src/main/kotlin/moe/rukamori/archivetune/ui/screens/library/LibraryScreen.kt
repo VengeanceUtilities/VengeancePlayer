@@ -39,6 +39,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -59,6 +60,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
@@ -92,7 +94,13 @@ import moe.rukamori.archivetune.constants.toLibraryFilterOrder
 import moe.rukamori.archivetune.constants.toPlaylistTagOrder
 import moe.rukamori.archivetune.db.entities.TagEntity
 import moe.rukamori.archivetune.ui.component.TagsManagementDialog
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import moe.rukamori.archivetune.ui.utils.resetHeightOffset
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
+import moe.rukamori.archivetune.ui.vengeance.rememberEffectiveUiSurfaceStyle
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -167,8 +175,7 @@ fun LibraryScreen(
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .background(MaterialTheme.colorScheme.background),
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) {
         if (!disableBlur) {
             Box(
@@ -232,6 +239,7 @@ fun LibraryScreen(
                 tabListState.centerItem(pagerState.currentPage.coerceIn(0, libraryFilters.lastIndex))
             }
 
+            val pagerHazeState = rememberHazeState()
             Box(
                 modifier =
                     Modifier
@@ -241,7 +249,10 @@ fun LibraryScreen(
                 HorizontalPager(
                     state = pagerState,
                     key = { page -> libraryFilters.getOrElse(page) { LibraryFilter.LIBRARY }.name },
-                    modifier = Modifier.fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .hazeSource(pagerHazeState),
                 ) { page ->
                     when (libraryFilters.getOrElse(page) { LibraryFilter.LIBRARY }) {
                         LibraryFilter.LIBRARY -> {
@@ -287,6 +298,7 @@ fun LibraryScreen(
                     filters = libraryFilters,
                     selectedFilter = currentFilter,
                     state = tabListState,
+                    hazeState = pagerHazeState,
                     onSelect = { filter -> selectFilter(filter) },
                 )
             }
@@ -310,15 +322,30 @@ private fun LibrarySectionTabs(
     filters: List<LibraryFilter>,
     selectedFilter: LibraryFilter,
     state: LazyListState,
+    hazeState: dev.chrisbanes.haze.HazeState,
     onSelect: (LibraryFilter) -> Unit,
 ) {
     val sectionsDescription = stringResource(R.string.library_tab_sections)
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
+    val stripShape = RoundedCornerShape(0.dp)
     LazyRow(
         state = state,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .height(LibraryHeaderContentPadding)
+                .then(
+                    if (effectiveStyle == moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE) {
+                        Modifier
+                    } else {
+                        Modifier.helioxLiquidGlass(
+                            shape = stripShape,
+                            role = UiSurfaceRole.BOTTOM_BAR,
+                            hazeState = hazeState,
+                            showBorder = false,
+                        )
+                    },
+                )
                 .selectableGroup()
                 .semantics { contentDescription = sectionsDescription },
         contentPadding = PaddingValues(horizontal = LibraryContentHorizontalPadding),
@@ -348,13 +375,33 @@ private fun LibrarySectionTab(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
+    val useGlassPill = effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE
+    val chipModifier =
+        if (!selected && useGlassPill) {
+            Modifier
+                .heightIn(min = 40.dp)
+                .helioxLiquidGlass(
+                    shape = CircleShape,
+                    role = UiSurfaceRole.PILL,
+                    hazeState = LocalBackdropHazeState.current,
+                )
+        } else {
+            Modifier.heightIn(min = 40.dp)
+        }
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
-        modifier =
-            Modifier
-                .heightIn(min = 40.dp)
-                .semantics { role = Role.Tab },
+        colors =
+            if (!selected && useGlassPill) {
+                androidx.compose.material3.ToggleButtonDefaults.colors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                )
+            } else {
+                androidx.compose.material3.ToggleButtonDefaults.colors()
+            },
+        modifier = chipModifier.semantics { role = Role.Tab },
     ) {
         Icon(
             painter = painterResource(iconRes),
@@ -445,10 +492,34 @@ private fun PlaylistTagFilterRow(
         }
 
         item(key = "manage_playlist_tags", contentType = "playlist_tag_action") {
+            val effectiveStyle = rememberEffectiveUiSurfaceStyle()
+            val useGlassChip = effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE
             FilledTonalButton(
                 onClick = onManageTagsClick,
                 shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.heightIn(min = 40.dp),
+                colors =
+                    if (useGlassChip) {
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        )
+                    } else {
+                        ButtonDefaults.filledTonalButtonColors()
+                    },
+                modifier =
+                    Modifier
+                        .heightIn(min = 40.dp)
+                        .then(
+                            if (useGlassChip) {
+                                Modifier.helioxLiquidGlass(
+                                    shape = CircleShape,
+                                    role = UiSurfaceRole.PILL,
+                                    hazeState = LocalBackdropHazeState.current,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.add),
@@ -471,10 +542,35 @@ private fun PlaylistTagToggle(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
+    val effectiveStyle = rememberEffectiveUiSurfaceStyle()
+    val useGlassChip = !checked && effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = Modifier.heightIn(min = 40.dp),
+        colors =
+            if (useGlassChip) {
+                androidx.compose.material3.ToggleButtonDefaults.colors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                )
+            } else {
+                androidx.compose.material3.ToggleButtonDefaults.colors()
+            },
+        modifier =
+            Modifier
+                .heightIn(min = 40.dp)
+                .then(
+                    if (useGlassChip) {
+                        Modifier.helioxLiquidGlass(
+                            shape = CircleShape,
+                            role = UiSurfaceRole.PILL,
+                            hazeState = LocalBackdropHazeState.current,
+                            accentColor = accentColor,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
     ) {
         if (accentColor != null) {
             Box(

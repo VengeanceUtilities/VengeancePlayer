@@ -562,6 +562,7 @@ fun VengeanceMiniPlayerPill(
             .graphicsLayer {
                 translationX = if (isDragging) activeDragX else reboundOffsetX.value
             }.let { mod ->
+                val pillHazeState = LocalHazeState.current ?: LocalBackdropHazeState.current
                 when (effectiveSurfaceStyle) {
                     moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE -> {
                         mod
@@ -569,9 +570,10 @@ fun VengeanceMiniPlayerPill(
                             .helioxSurface(
                                 shape = shape,
                                 role = UiSurfaceRole.PILL,
-                                baseColor = if (pureBlack) Color.Black else Color(0xFF121318),
+                                baseColor = if (pureBlack) Color.Black else Color(0xFF12131A),
                                 accentColor = palette.vibrantAccent,
                                 pureBlack = pureBlack,
+                                useBackdropRefraction = false,
                             )
                     }
 
@@ -584,21 +586,19 @@ fun VengeanceMiniPlayerPill(
                                 baseColor = if (pureBlack) Color(0xFF0A0C12) else palette.ambientDark,
                                 accentColor = palette.vibrantAccent,
                                 pureBlack = pureBlack,
+                                useBackdropRefraction = false,
                             )
                     }
 
                     moe.rukamori.archivetune.constants.UiSurfaceStyle.LIQUID_GLASS -> {
-                        mod
-                            .clip(shape)
-                            .background(
-                                if (pureBlack) Color.Black.copy(alpha = 0.78f) else palette.ambientDark.copy(alpha = 0.78f),
-                            )
-                            .vengeanceLiquidGlass(
-                                shape = shape,
-                                surfaceLevel = VengeanceGlassSurfaceLevel.FloatingPill,
-                                palette = palette,
-                                showSpecularBorder = true,
-                            )
+                        mod.helioxLiquidGlass(
+                            shape = shape,
+                            role = UiSurfaceRole.PILL,
+                            hazeState = pillHazeState,
+                            baseColor = if (pureBlack) Color.Black else palette.ambientDark,
+                            accentColor = palette.vibrantAccent,
+                            pureBlack = pureBlack,
+                        )
                     }
                 }
             }.let { mod ->

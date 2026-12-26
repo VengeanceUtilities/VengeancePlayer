@@ -321,8 +321,8 @@ private fun MiniPlayerBackground(
                     modifier.helioxSurface(
                         shape = shape,
                         role = UiSurfaceRole.PILL,
-                        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         pureBlack = pureBlack,
+                        hazeState = hazeState,
                     ),
             )
         }
@@ -334,6 +334,7 @@ private fun MiniPlayerBackground(
                 isAcrylic = style == MiniPlayerBackgroundStyle.ACRYLIC,
                 pureBlack = pureBlack,
                 modifier = modifier,
+                shape = shape,
             )
         }
 

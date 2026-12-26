@@ -71,6 +71,7 @@ fun StarDialog(
                         shape = AlertDialogDefaults.shape,
                         role = UiSurfaceRole.DIALOG,
                         baseColor = AlertDialogDefaults.containerColor,
+                        useBackdropRefraction = false,
                     ),
             shape = AlertDialogDefaults.shape,
             color = androidx.compose.ui.graphics.Color.Transparent,

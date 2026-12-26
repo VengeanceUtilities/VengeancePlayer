@@ -124,6 +124,7 @@ internal fun AppleMusicNavigationToolbar(
                                         shape = shape,
                                         role = UiSurfaceRole.BOTTOM_BAR,
                                         pureBlack = pureBlack,
+                                        hazeState = hazeState,
                                     ),
                         )
                     }
@@ -183,6 +184,7 @@ internal fun AppleMusicNavigationToolbar(
                                         shape = shape,
                                         role = UiSurfaceRole.BOTTOM_BAR,
                                         pureBlack = pureBlack,
+                                        hazeState = hazeState,
                                     ),
                         )
                     }

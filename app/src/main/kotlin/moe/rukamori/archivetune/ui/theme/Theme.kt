@@ -48,6 +48,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import moe.rukamori.archivetune.constants.AppFontPreference
+import moe.rukamori.archivetune.ui.vengeance.HelioxDepthBackground
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -151,7 +152,20 @@ fun ArchiveTuneTheme(
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) baseColorScheme.pureBlack(true) else baseColorScheme
+            when {
+                darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
+                darkTheme ->
+                    baseColorScheme.copy(
+                        surface = HelioxDepthBackground,
+                        background = HelioxDepthBackground,
+                        surfaceContainerLowest = Color(0xFF0A0B12),
+                        surfaceContainerLow = Color(0xFF10111A),
+                        surfaceContainer = Color(0xFF141622),
+                        surfaceContainerHigh = Color(0xFF1A1C2A),
+                        surfaceContainerHighest = Color(0xFF222536),
+                    )
+                else -> baseColorScheme
+            }
         }
 
     val animatedColorScheme =
@@ -498,6 +512,11 @@ fun ColorScheme.pureBlack(apply: Boolean) =
         copy(
             surface = Color.Black,
             background = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF070709),
+            surfaceContainer = Color(0xFF0C0D10),
+            surfaceContainerHigh = Color(0xFF131419),
+            surfaceContainerHighest = Color(0xFF1A1B22),
         )
     } else {
         this

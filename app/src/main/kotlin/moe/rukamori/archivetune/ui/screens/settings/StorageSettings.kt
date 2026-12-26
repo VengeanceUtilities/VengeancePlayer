@@ -280,6 +280,7 @@ fun StorageSettings(
             Modifier
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = Color.Transparent,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
@@ -299,6 +300,11 @@ fun StorageSettings(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                colors =
+                    TopAppBarDefaults.largeTopAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
                 navigationIcon = {
                     IconButton(
                         onClick = navController::navigateUp,

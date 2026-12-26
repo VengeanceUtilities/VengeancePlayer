@@ -24,6 +24,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -49,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,10 +63,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -143,6 +147,7 @@ import moe.rukamori.archivetune.ui.component.ThumbnailCornerRadiusSelectorButton
 import moe.rukamori.archivetune.ui.player.StyledPlaybackSlider
 import moe.rukamori.archivetune.ui.theme.CustomFontLoader
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.ui.vengeance.isUiSurfaceLiquidGlassBlurDisabled
 import moe.rukamori.archivetune.ui.vengeance.isUiSurfaceLiquidGlassFallbackActive
 import moe.rukamori.archivetune.utils.isLowRamDevice
 import moe.rukamori.archivetune.utils.rememberEnumPreference
@@ -592,9 +597,15 @@ fun AppearanceSettings(navController: NavController) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.appearance)) },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
                 navigationIcon = {
                     IconButton(
                         onClick = navController::navigateUp,
@@ -703,21 +714,26 @@ fun AppearanceSettings(navController: NavController) {
                             requestedStyle = uiSurfaceStyle,
                             disableAnimations = disableAnimations,
                         )
+                    val isBlurDisabledNotice =
+                        isUiSurfaceLiquidGlassBlurDisabled(
+                            requestedStyle = uiSurfaceStyle,
+                            disableBlur = disableBlur,
+                            disableAnimations = disableAnimations,
+                        )
                     val styleDescription =
-                        if (isFallbackActive) {
-                            stringResource(R.string.ui_surface_style_fallback_notice)
-                        } else {
-                            stringResource(R.string.ui_surface_style_desc)
+                        when {
+                            isFallbackActive -> stringResource(R.string.ui_surface_style_fallback_notice)
+                            isBlurDisabledNotice -> stringResource(R.string.ui_surface_style_blur_disabled_notice)
+                            else -> stringResource(R.string.ui_surface_style_desc)
                         }
                     PreferenceEntry(
                         title = { Text(stringResource(R.string.ui_surface_style)) },
                         description = styleDescription,
                         icon = { Icon(painterResource(R.drawable.palette), null) },
-                        content = {
-                            Spacer(modifier = Modifier.height(10.dp))
+                        fullWidthContent = {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                             ) {
                                 UiSurfaceStyle.entries.forEachIndexed { index, style ->
                                     val labelRes =
@@ -737,12 +753,15 @@ fun AppearanceSettings(navController: NavController) {
                                                 UiSurfaceStyle.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                                             },
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
                                             text = stringResource(labelRes),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2,
+                                            softWrap = true,
                                         )
                                     }
                                 }

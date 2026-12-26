@@ -304,10 +304,7 @@ fun OnlineSearchResult(
         }
 
     Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
     ) {
         SearchFilterBar(
             selectedFilter = searchFilter,

@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.ui.utils.LocalIsTvDevice
 import moe.rukamori.archivetune.ui.utils.top
+import moe.rukamori.archivetune.ui.vengeance.LocalHazeState
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
@@ -145,6 +146,7 @@ fun BottomSheetPage(
                         shape = sheetShape,
                         role = UiSurfaceRole.SHEET,
                         baseColor = background,
+                        hazeState = LocalHazeState.current,
                     )
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(

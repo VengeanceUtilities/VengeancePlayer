@@ -195,7 +195,7 @@ private fun LocalSongSettingsContent(state: LocalSongSettingsState, onAction: (L
     val onBack = remember(onAction) { { onAction(LocalSongSettingsAction.Back) } }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeFlexibleTopAppBar(
@@ -207,8 +207,8 @@ private fun LocalSongSettingsContent(state: LocalSongSettingsState, onAction: (L
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
                 ),
                 scrollBehavior = scrollBehavior,
             )

@@ -110,6 +110,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -145,6 +146,9 @@ import moe.rukamori.archivetune.ui.component.BackAwareModalBottomSheet
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.player.EditorialMorphShape
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.viewmodels.AppIconSortOrder
 import moe.rukamori.archivetune.viewmodels.AppIconUiModel
 import moe.rukamori.archivetune.viewmodels.IconScreenEffect
@@ -248,7 +252,7 @@ private fun IconScreenContent(
             Modifier
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             MediumFlexibleTopAppBar(
@@ -273,8 +277,8 @@ private fun IconScreenContent(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -493,9 +497,17 @@ private fun IconStage(
     val motion = MaterialTheme.motionScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .helioxSurface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = MaterialTheme.colorScheme.surfaceContainer,
+                    hazeState = LocalBackdropHazeState.current,
+                ),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color.Transparent,
     ) {
         Box {
             StageOrnaments(modifier = Modifier.matchParentSize())
@@ -1319,8 +1331,12 @@ private fun CommunityFooter(modifier: Modifier = Modifier) {
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(colors.surfaceContainerLow)
+                .helioxSurface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    role = UiSurfaceRole.CARD,
+                    baseColor = colors.surfaceContainerLow,
+                    hazeState = LocalBackdropHazeState.current,
+                )
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

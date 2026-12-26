@@ -150,7 +150,7 @@ private fun ModuleSettingsContent(state: ModuleSettingsState, onAction: (ModuleS
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeFlexibleTopAppBar(title = { Text(model?.module?.row?.name?.takeIf { model.page == ModuleSettingsPage.MODULE }
@@ -163,8 +163,8 @@ private fun ModuleSettingsContent(state: ModuleSettingsState, onAction: (ModuleS
                         else -> stringResource(R.string.modules_subtitle)
                     }, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {

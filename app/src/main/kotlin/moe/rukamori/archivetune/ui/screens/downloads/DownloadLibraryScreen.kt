@@ -356,9 +356,9 @@ private fun DownloadLibraryScreenContent(
 
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         topBar = {
-            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+            Column {
                 AnimatedContent(
                     targetState = topBarMode,
                     transitionSpec = {
@@ -563,8 +563,8 @@ private fun DownloadDefaultTopBar(
         },
         colors =
             TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
             ),
         scrollBehavior = scrollBehavior,
     )
@@ -603,7 +603,7 @@ private fun DownloadSelectionTopBar(
         },
         colors =
             TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = Color.Transparent,
             ),
     )
 }

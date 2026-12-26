@@ -9,8 +9,6 @@
 
 package moe.rukamori.archivetune.ui.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.heightIn
@@ -22,20 +20,18 @@ import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.vengeance.HelioxDepthElevated
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
 
 @Composable
 fun BlurredOverflowMenu(
@@ -46,34 +42,30 @@ fun BlurredOverflowMenu(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val surfaceColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
-    val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurface
+    val surfaceColor = if (pureBlack) Color.Black else HelioxDepthElevated
     val shape = MaterialTheme.shapes.large
-    val hazeInput = remember(hazeState) { HazeInput.Sources(hazeState) }
-    val blurStyle = remember(surfaceColor) {
-        HazeBlurStyle {
-            backgroundColor(surfaceColor)
-            blurRadius(24.dp)
-            noiseFactor(0.12f)
-        }
-    }
     val menuTitle = stringResource(R.string.more_options)
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
     ) {
         Column(
-            modifier = modifier
-                .width(264.dp)
-                .shadow(6.dp, shape)
-                .clip(shape)
-                .hazeBlur(input = hazeInput, style = blurStyle)
-                .background(surfaceColor.copy(alpha = 0.72f))
-                .border(1.dp, contentColor.copy(alpha = 0.08f), shape)
-                .semantics { paneTitle = menuTitle }
-                .heightIn(max = 560.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
+            modifier =
+                modifier
+                    .width(264.dp)
+                    .shadow(6.dp, shape)
+                    .helioxLiquidGlass(
+                        shape = shape,
+                        role = UiSurfaceRole.SHEET,
+                        hazeState = hazeState,
+                        baseColor = surfaceColor,
+                        pureBlack = pureBlack,
+                        useBackdropRefraction = false,
+                    )
+                    .semantics { paneTitle = menuTitle }
+                    .heightIn(max = 560.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
             content = content,
         )
     }

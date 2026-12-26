@@ -142,8 +142,8 @@ fun FloatingNavigationToolbar(
                                     .helioxSurface(
                                         shape = navigationShape,
                                         role = UiSurfaceRole.BOTTOM_BAR,
-                                        baseColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
                                         pureBlack = pureBlack,
+                                        hazeState = hazeState,
                                     ),
                         )
                     } else {
@@ -152,6 +152,7 @@ fun FloatingNavigationToolbar(
                             isAcrylic = backgroundStyle == NavigationBarBackgroundStyle.ACRYLIC,
                             pureBlack = pureBlack,
                             modifier = Modifier.fillMaxSize(),
+                            shape = navigationShape,
                         )
                     }
                     Row(

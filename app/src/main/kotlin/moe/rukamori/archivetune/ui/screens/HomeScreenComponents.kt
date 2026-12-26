@@ -146,7 +146,12 @@ import moe.rukamori.archivetune.ui.player.EditorialMorphShape
 import moe.rukamori.archivetune.ui.utils.YtimgResizePolicy
 import moe.rukamori.archivetune.ui.utils.navigateToAlbum
 import moe.rukamori.archivetune.ui.utils.navigateToArtist
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.ui.utils.resize
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
+import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
+import moe.rukamori.archivetune.ui.vengeance.rememberEffectiveUiSurfaceStyle
 import moe.rukamori.archivetune.utils.joinByBullet
 import moe.rukamori.archivetune.utils.makeTimeString
 import kotlin.math.roundToInt
@@ -169,18 +174,31 @@ fun HomeCategoryChips(
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
+        val effectiveStyle = rememberEffectiveUiSurfaceStyle()
+        val useGlassChips = effectiveStyle != UiSurfaceStyle.MATTE
         chips.forEach { chip ->
+            val selected = chip == selectedChip
             ToggleButton(
-                checked = chip == selectedChip,
+                checked = selected,
                 onCheckedChange = { onChipSelected(chip) },
                 colors =
                     ToggleButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = if (useGlassChips) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         checkedContainerColor = MaterialTheme.colorScheme.primary,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 elevation = null,
+                modifier =
+                    if (!selected && useGlassChips) {
+                        Modifier.helioxLiquidGlass(
+                            shape = CircleShape,
+                            role = UiSurfaceRole.PILL,
+                            hazeState = LocalBackdropHazeState.current,
+                        )
+                    } else {
+                        Modifier
+                    },
             ) {
                 Text(
                     text = chip.title,

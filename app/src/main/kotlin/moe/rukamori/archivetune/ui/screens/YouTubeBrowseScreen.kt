@@ -221,8 +221,9 @@ private fun YouTubeBrowseContent(
 
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = Color.Transparent,
         topBar = {
-            Column(Modifier.fillMaxWidth().background(containerColor)) {
+            Column(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().clipToBounds()) {
                     if (isGenreOverview && data.feed.thumbnail != null) {
                         Box(

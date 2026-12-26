@@ -12,6 +12,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
@@ -23,17 +25,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import java.util.Random
 import kotlin.math.cos
@@ -93,10 +89,59 @@ private const val AMBIENT_MESH_AGSL = """
 """
 
 @Composable
+fun HelioxRootDepthBackground(
+    pureBlack: Boolean,
+    useDarkTheme: Boolean,
+    accentColor: Color,
+    secondaryAccentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    if (pureBlack) {
+        androidx.compose.foundation.layout.Box(
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+        )
+        return
+    }
+
+    val palette = LocalCoverGlassPalette.current
+    val baseColor = if (useDarkTheme) HelioxDepthBackground else MaterialTheme.colorScheme.background
+    val effectivePrimary =
+        if (palette != CoverGlassPalette.Default) {
+            lerp(palette.ambientDark, accentColor, 0.22f)
+        } else {
+            lerp(baseColor, accentColor, if (useDarkTheme) 0.16f else 0.08f)
+        }
+    val effectiveSecondary =
+        if (palette != CoverGlassPalette.Default) {
+            lerp(palette.ambientSecondary, secondaryAccentColor, 0.20f)
+        } else {
+            lerp(baseColor, secondaryAccentColor, if (useDarkTheme) 0.12f else 0.06f)
+        }
+    val resolvedPalette =
+        remember(effectivePrimary, effectiveSecondary, palette) {
+            CoverGlassPalette(
+                ambientDark = effectivePrimary,
+                ambientSecondary = effectiveSecondary,
+                vibrantAccent = if (palette != CoverGlassPalette.Default) palette.vibrantAccent else accentColor,
+                specularTint = palette.specularTint,
+            )
+        }
+
+    AmbientMeshBackground(
+        modifier = modifier,
+        palette = resolvedPalette,
+        baseColor = baseColor,
+    )
+}
+
+@Composable
 fun AmbientMeshBackground(
     modifier: Modifier = Modifier,
     palette: CoverGlassPalette = LocalCoverGlassPalette.current,
-    baseColor: Color = VengeanceVoidBlack,
+    baseColor: Color = HelioxDepthBackground,
 ) {
     val disableAnimations = LocalAnimationsDisabled.current
     val effectiveStyle = rememberEffectiveUiSurfaceStyle()
@@ -201,70 +246,31 @@ fun Modifier.vengeanceLiquidGlass(
 ): Modifier =
     composed {
         val activePalette = palette ?: LocalCoverGlassPalette.current
-        val disableAnimations = LocalAnimationsDisabled.current
-        val requestedStyle = LocalUiSurfaceStyle.current
-        val effectiveStyle = resolveEffectiveUiSurfaceStyle(requestedStyle, disableAnimations)
-        val isFallbackGradient = isUiSurfaceLiquidGlassFallbackActive(requestedStyle, disableAnimations)
-
-        if (effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.LIQUID_GLASS) {
-            return@composed Modifier.helioxSurface(
-                shape = shape,
-                role =
-                    when (surfaceLevel) {
-                        VengeanceGlassSurfaceLevel.FloatingPill -> UiSurfaceRole.PILL
-                        VengeanceGlassSurfaceLevel.CardSurface -> UiSurfaceRole.CARD
-                        VengeanceGlassSurfaceLevel.BaseCanvas -> UiSurfaceRole.BOTTOM_BAR
-                    },
-                baseColor =
-                    if (isFallbackGradient) {
-                        lerp(VengeanceVoidBlack, activePalette.ambientDark, 0.35f)
-                    } else {
-                        null
-                    },
-                accentColor = activePalette.vibrantAccent,
-                showBorder = showSpecularBorder,
-            )
-        }
-
-        drawWithCache {
-            val outline: Outline = shape.createOutline(size, layoutDirection, this)
-            val clipPath = Path().apply { addOutline(outline) }
-
-            val baseWhite = Color.White.copy(alpha = surfaceLevel.baseWhiteAlpha)
-            val glassTint =
-                if (surfaceLevel == VengeanceGlassSurfaceLevel.BaseCanvas) {
-                    baseWhite
-                } else {
-                    lerp(baseWhite, activePalette.ambientDark, 0.2f).copy(alpha = surfaceLevel.baseWhiteAlpha)
-                }
-
-            val specularRimBrush =
-                Brush.verticalGradient(
-                    colors =
-                        listOf(
-                            Color.White.copy(alpha = 0.32f),
-                            activePalette.specularTint.copy(alpha = 0.16f),
-                            Color.White.copy(alpha = 0.06f),
-                        ),
-                    startY = 0f,
-                    endY = size.height.coerceAtLeast(1f),
-                )
-            val strokeWidthPx = 1.dp.toPx()
-            val noiseBrush = VengeanceNoiseCache.noiseBrush
-
-            onDrawBehind {
-                clipPath(clipPath) {
-                    drawRect(color = Color.White.copy(alpha = 0.06f))
-                    drawRect(color = glassTint)
-                    drawRect(brush = noiseBrush)
-                }
-                if (showSpecularBorder) {
-                    drawPath(
-                        path = clipPath,
-                        brush = specularRimBrush,
-                        style = Stroke(width = strokeWidthPx),
-                    )
-                }
+        val isFallbackGradient = isUiSurfaceLiquidGlassFallbackActive(LocalUiSurfaceStyle.current, LocalAnimationsDisabled.current)
+        val role =
+            when (surfaceLevel) {
+                VengeanceGlassSurfaceLevel.FloatingPill -> UiSurfaceRole.PILL
+                VengeanceGlassSurfaceLevel.CardSurface -> UiSurfaceRole.CARD
+                VengeanceGlassSurfaceLevel.BaseCanvas -> UiSurfaceRole.BOTTOM_BAR
             }
-        }
+        val activeHazeState =
+            if (surfaceLevel == VengeanceGlassSurfaceLevel.FloatingPill || surfaceLevel == VengeanceGlassSurfaceLevel.BaseCanvas) {
+                LocalHazeState.current ?: LocalBackdropHazeState.current
+            } else {
+                LocalBackdropHazeState.current
+            }
+
+        helioxLiquidGlass(
+            shape = shape,
+            role = role,
+            hazeState = activeHazeState,
+            baseColor =
+                if (isFallbackGradient) {
+                    lerp(HelioxDepthBackground, activePalette.ambientDark, 0.35f)
+                } else {
+                    null
+                },
+            accentColor = activePalette.vibrantAccent,
+            showBorder = showSpecularBorder,
+        )
     }

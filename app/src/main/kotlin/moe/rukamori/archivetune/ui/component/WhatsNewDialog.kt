@@ -113,6 +113,7 @@ fun WhatsNewDialog(
                     shape = dialogShape,
                     role = UiSurfaceRole.DIALOG,
                     baseColor = AlertDialogDefaults.containerColor,
+                    useBackdropRefraction = false,
                 ),
             shape = dialogShape,
             color = Color.Transparent,

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 
@@ -60,6 +61,7 @@ fun Material3SettingsGroup(
                         shape = groupShape,
                         role = UiSurfaceRole.CARD,
                         baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                        hazeState = LocalBackdropHazeState.current,
                     ),
             shape = groupShape,
             colors =

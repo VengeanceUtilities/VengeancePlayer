@@ -989,5 +989,6 @@
     <string name="ui_surface_style_matte">Matt</string>
     <string name="ui_surface_style_glossy">Glänzend</string>
     <string name="ui_surface_style_liquid_glass">Liquid Glass</string>
-    <string name="ui_surface_style_fallback_notice">Liquid Glass nutzt unter Android 13 oder ohne Animationen automatisch den Matt-/Gradient-Fallback</string>
+    <string name="ui_surface_style_fallback_notice">Liquid Glass nutzt unter Android 12 oder ohne Animationen automatisch den Matt-/Gradient-Fallback</string>
+    <string name="ui_surface_style_blur_disabled_notice">Live-Refraction und Hintergrund-Unschärfe pausieren, solange „Unschärfeeffekte deaktivieren“ aktiv ist</string>
 </resources>
