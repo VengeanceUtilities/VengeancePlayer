@@ -48,15 +48,15 @@ enum class UiSurfaceRole {
     PLAYER_OVERLAY,
 }
 
-val HelioxDepthBackground = Color(0xFF07070D)
-val HelioxDepthCard = Color(0xFF10111A)
-val HelioxDepthElevated = Color(0xFF161824)
+val HelioxDepthBackground = HelioxDesignTokens.Colors.DepthBackground
+val HelioxDepthCard = HelioxDesignTokens.Colors.DepthCard
+val HelioxDepthElevated = HelioxDesignTokens.Colors.DepthElevated
 
 val LocalUiSurfaceStyle = staticCompositionLocalOf { UiSurfaceStyle.LIQUID_GLASS }
 val LocalPureBlack = staticCompositionLocalOf { false }
 val LocalDarkTheme = staticCompositionLocalOf { true }
 val LocalDisableBlur = staticCompositionLocalOf { false }
-val LocalBlurRadius = staticCompositionLocalOf { 48f }
+val LocalBlurRadius = staticCompositionLocalOf { HelioxDesignTokens.Blur.DefaultRadiusRaw }
 val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 val LocalBackdropHazeState = staticCompositionLocalOf<HazeState?> { null }
 
@@ -112,7 +112,7 @@ private fun Shape.toGlassRoundedShape(): RoundedCornerShape =
     when (this) {
         is RoundedCornerShape -> this
         RectangleShape -> RoundedCornerShape(0.dp)
-        else -> RoundedCornerShape(24.dp)
+        else -> RoundedCornerShape(HelioxDesignTokens.Radii.Large)
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,6 +126,7 @@ fun helioxSurfaceContainerColor(
 ): Color {
     val colorScheme = MaterialTheme.colorScheme
     val palette = LocalCoverGlassPalette.current
+    val tokens = LocalHelioxTokens.current
     val requestedStyle = styleOverride ?: LocalUiSurfaceStyle.current
     val disableAnimations = LocalAnimationsDisabled.current
     val effectiveStyle = resolveEffectiveUiSurfaceStyle(requestedStyle, disableAnimations)
@@ -136,14 +137,20 @@ fun helioxSurfaceContainerColor(
         baseColor ?: when (role) {
             UiSurfaceRole.PILL -> if (pureBlack) Color.Black else HelioxDepthElevated
             UiSurfaceRole.BOTTOM_BAR -> if (pureBlack) Color.Black else HelioxDepthElevated
-            UiSurfaceRole.CARD -> if (pureBlack) Color(0xFF0A0B0F) else HelioxDepthCard
-            UiSurfaceRole.DIALOG -> if (pureBlack) Color(0xFF0D0E14) else if (isDark) HelioxDepthElevated else AlertDialogDefaults.containerColor
-            UiSurfaceRole.SHEET -> if (pureBlack) Color(0xFF0A0B0F) else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
-            UiSurfaceRole.SETTINGS_TILE -> if (pureBlack) Color(0xFF090A0E) else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
+            UiSurfaceRole.CARD -> if (pureBlack) HelioxDesignTokens.Colors.PureBlackLow else HelioxDepthCard
+            UiSurfaceRole.DIALOG -> if (pureBlack) HelioxDesignTokens.Colors.PureBlackHigh else if (isDark) HelioxDepthElevated else AlertDialogDefaults.containerColor
+            UiSurfaceRole.SHEET -> if (pureBlack) HelioxDesignTokens.Colors.PureBlackLow else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
+            UiSurfaceRole.SETTINGS_TILE -> if (pureBlack) HelioxDesignTokens.Colors.PureBlackLow else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
             UiSurfaceRole.PLAYER_OVERLAY -> colorScheme.surfaceContainerHigh
         }
+    val usePresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
     val resolvedAccent =
-        accentColor ?: if (palette != CoverGlassPalette.Default) palette.vibrantAccent else colorScheme.primary
+        accentColor
+            ?: if (!usePresetAccent && palette != CoverGlassPalette.Default) {
+                palette.vibrantAccent
+            } else {
+                colorScheme.primary
+            }
 
     return when (effectiveStyle) {
         UiSurfaceStyle.MATTE -> {
@@ -185,7 +192,7 @@ fun helioxSurfaceContainerColor(
                     UiSurfaceRole.DIALOG, UiSurfaceRole.SHEET -> if (isDark) 0.78f else 0.86f
                     UiSurfaceRole.PLAYER_OVERLAY -> (resolvedBase.alpha.takeIf { it < 0.95f } ?: 0.22f).coerceIn(0.16f, 0.76f)
                 }
-            val tintTarget = if (isDark && palette != CoverGlassPalette.Default) palette.ambientDark else resolvedAccent
+            val tintTarget = if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) palette.ambientDark else resolvedAccent
             lerp(resolvedBase, tintTarget, if (isDark) 0.30f else 0.16f).copy(alpha = glassAlpha)
         }
     }
@@ -194,8 +201,8 @@ fun helioxSurfaceContainerColor(
 /**
  * Reusable global Heliox Liquid Glass refraction modifier extracted from the Floating Pill Nav Bar's
  * Haze shader pipeline. Adapts automatically to Surface style (Matte, Glossy, Liquid Glass),
- * Disable blur, Pure black, Disable animations, and Android API level, and draws a crisp 1dp
- * directional hairline glass bevel (top-left bright -> bottom-right dark).
+ * Disable blur, Pure black, Disable animations, active theme tokens, and Android API level,
+ * drawing a crisp 1dp directional hairline glass bevel.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalHazeApi::class)
 fun Modifier.helioxLiquidGlass(
@@ -213,6 +220,7 @@ fun Modifier.helioxLiquidGlass(
     composed {
         val colorScheme = MaterialTheme.colorScheme
         val palette = LocalCoverGlassPalette.current
+        val tokens = LocalHelioxTokens.current
         val disableAnimations = LocalAnimationsDisabled.current
         val disableBlur = LocalDisableBlur.current
         val configuredBlurRadius = LocalBlurRadius.current
@@ -229,14 +237,20 @@ fun Modifier.helioxLiquidGlass(
             baseColor ?: when (role) {
                 UiSurfaceRole.PILL -> if (effectivePureBlack) Color.Black else HelioxDepthElevated
                 UiSurfaceRole.BOTTOM_BAR -> if (effectivePureBlack) Color.Black else HelioxDepthElevated
-                UiSurfaceRole.CARD -> if (effectivePureBlack) Color(0xFF0A0B0F) else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
-                UiSurfaceRole.DIALOG -> if (effectivePureBlack) Color(0xFF0D0E14) else if (isDark) HelioxDepthElevated else AlertDialogDefaults.containerColor
-                UiSurfaceRole.SHEET -> if (effectivePureBlack) Color(0xFF0A0B0F) else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
-                UiSurfaceRole.SETTINGS_TILE -> if (effectivePureBlack) Color(0xFF090A0E) else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
+                UiSurfaceRole.CARD -> if (effectivePureBlack) HelioxDesignTokens.Colors.PureBlackLow else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
+                UiSurfaceRole.DIALOG -> if (effectivePureBlack) HelioxDesignTokens.Colors.PureBlackHigh else if (isDark) HelioxDepthElevated else AlertDialogDefaults.containerColor
+                UiSurfaceRole.SHEET -> if (effectivePureBlack) HelioxDesignTokens.Colors.PureBlackLow else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
+                UiSurfaceRole.SETTINGS_TILE -> if (effectivePureBlack) HelioxDesignTokens.Colors.PureBlackLow else if (isDark) HelioxDepthCard else colorScheme.surfaceContainerLow
                 UiSurfaceRole.PLAYER_OVERLAY -> colorScheme.surfaceContainerHigh
             }
+        val usePresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
         val resolvedAccent =
-            accentColor ?: if (palette != CoverGlassPalette.Default) palette.vibrantAccent else colorScheme.primary
+            accentColor
+                ?: if (!usePresetAccent && palette != CoverGlassPalette.Default) {
+                    palette.vibrantAccent
+                } else {
+                    colorScheme.primary
+                }
 
         val activeHazeState =
             if (useBackdropRefraction) {
@@ -265,7 +279,7 @@ fun Modifier.helioxLiquidGlass(
                 val tintTarget =
                     if (effectivePureBlack) {
                         Color.Black
-                    } else if (isDark && palette != CoverGlassPalette.Default) {
+                    } else if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) {
                         lerp(resolvedBase, palette.ambientDark, 0.35f)
                     } else {
                         lerp(resolvedBase, resolvedAccent, if (isDark) 0.18f else 0.10f)
@@ -346,11 +360,18 @@ fun Modifier.helioxLiquidGlass(
                             }
                         val borderColor =
                             if (isDark) {
-                                Color.White.copy(alpha = if (role == UiSurfaceRole.PLAYER_OVERLAY) 0.14f else 0.08f)
+                                Color.White.copy(
+                                    alpha =
+                                        if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                                            0.14f
+                                        } else {
+                                            HelioxDesignTokens.Colors.GlassBorderAlphaDark
+                                        },
+                                )
                             } else {
                                 colorScheme.outlineVariant.copy(alpha = 0.45f)
                             }
-                        val strokeWidth = 0.9.dp.toPx()
+                        val strokeWidth = HelioxDesignTokens.Blur.MatteBorderWidth.toPx()
 
                         onDrawBehind {
                             clipPath(clipPath) {
@@ -424,7 +445,7 @@ fun Modifier.helioxLiquidGlass(
                                 start = Offset.Zero,
                                 end = Offset(widthPx, heightPx),
                             )
-                        val strokeWidth = 1.dp.toPx()
+                        val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
 
                         onDrawBehind {
                             clipPath(clipPath) {
@@ -470,19 +491,25 @@ fun Modifier.helioxLiquidGlass(
                         val tintTarget =
                             if (effectivePureBlack) {
                                 Color.Black
-                            } else if (isDark && palette != CoverGlassPalette.Default) {
+                            } else if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) {
                                 palette.ambientDark
                             } else {
                                 resolvedAccent
                             }
                         val frostedTint =
                             lerp(resolvedBase, tintTarget, if (isDark) 0.32f else 0.15f).copy(alpha = baseAlpha)
+                        val specularColor =
+                            if (usePresetAccent) {
+                                lerp(Color.White, resolvedAccent, 0.14f)
+                            } else {
+                                palette.specularTint
+                            }
                         val refractionWash =
                             Brush.linearGradient(
                                 colors =
                                     listOf(
                                         Color.White.copy(alpha = if (isDark) 0.13f else 0.32f),
-                                        palette.specularTint.copy(alpha = if (isDark) 0.04f else 0.10f),
+                                        specularColor.copy(alpha = if (isDark) 0.04f else 0.10f),
                                         Color.Black.copy(alpha = if (isDark) 0.08f else 0.02f),
                                     ),
                                 start = Offset.Zero,
@@ -492,14 +519,21 @@ fun Modifier.helioxLiquidGlass(
                             Brush.linearGradient(
                                 colors =
                                     listOf(
-                                        Color.White.copy(alpha = if (isDark) 0.44f else 0.80f),
-                                        palette.specularTint.copy(alpha = if (isDark) 0.18f else 0.28f),
+                                        Color.White.copy(
+                                            alpha =
+                                                if (isDark) {
+                                                    HelioxDesignTokens.Colors.GlassBorderHighlightDark
+                                                } else {
+                                                    0.80f
+                                                },
+                                        ),
+                                        specularColor.copy(alpha = if (isDark) 0.18f else 0.28f),
                                         Color.Black.copy(alpha = if (isDark) 0.36f else 0.16f),
                                     ),
                                 start = Offset.Zero,
                                 end = Offset(widthPx, heightPx),
                             )
-                        val strokeWidth = 1.dp.toPx()
+                        val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
 
                         onDrawBehind {
                             clipPath(clipPath) {
@@ -560,6 +594,7 @@ fun Modifier.helioxSurfaceOverlay(
     composed {
         val colorScheme = MaterialTheme.colorScheme
         val palette = LocalCoverGlassPalette.current
+        val tokens = LocalHelioxTokens.current
         val disableAnimations = LocalAnimationsDisabled.current
         val effectivePureBlack = pureBlack || LocalPureBlack.current
         val requestedStyle = styleOverride ?: LocalUiSurfaceStyle.current
@@ -568,8 +603,14 @@ fun Modifier.helioxSurfaceOverlay(
             effectivePureBlack ||
                 LocalDarkTheme.current ||
                 colorScheme.surface.luminance() < colorScheme.onSurface.luminance()
+        val usePresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
         val resolvedAccent =
-            accentColor ?: if (palette != CoverGlassPalette.Default) palette.vibrantAccent else colorScheme.primary
+            accentColor
+                ?: if (!usePresetAccent && palette != CoverGlassPalette.Default) {
+                    palette.vibrantAccent
+                } else {
+                    colorScheme.primary
+                }
 
         drawWithCache {
             val outline: Outline = shape.createOutline(size, layoutDirection, this)
@@ -581,8 +622,12 @@ fun Modifier.helioxSurfaceOverlay(
             when (effectiveStyle) {
                 UiSurfaceStyle.MATTE -> {
                     val borderColor =
-                        if (isDark) Color.White.copy(alpha = 0.08f) else colorScheme.outlineVariant.copy(alpha = 0.42f)
-                    val strokeWidth = 0.9.dp.toPx()
+                        if (isDark) {
+                            Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassBorderAlphaDark)
+                        } else {
+                            colorScheme.outlineVariant.copy(alpha = 0.42f)
+                        }
+                    val strokeWidth = HelioxDesignTokens.Blur.MatteBorderWidth.toPx()
                     onDrawWithContent {
                         drawContent()
                         clipPath(clipPath) {
@@ -611,7 +656,7 @@ fun Modifier.helioxSurfaceOverlay(
                             start = Offset.Zero,
                             end = Offset(widthPx, heightPx),
                         )
-                    val strokeWidth = 1.dp.toPx()
+                    val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
                     onDrawWithContent {
                         drawContent()
                         clipPath(clipPath) {
@@ -622,6 +667,12 @@ fun Modifier.helioxSurfaceOverlay(
                 }
 
                 UiSurfaceStyle.LIQUID_GLASS -> {
+                    val specularColor =
+                        if (usePresetAccent) {
+                            lerp(Color.White, resolvedAccent, 0.14f)
+                        } else {
+                            palette.specularTint
+                        }
                     val glassWash =
                         Brush.linearGradient(
                             colors =
@@ -637,13 +688,13 @@ fun Modifier.helioxSurfaceOverlay(
                             colors =
                                 listOf(
                                     Color.White.copy(alpha = if (isDark) 0.40f else 0.72f),
-                                    palette.specularTint.copy(alpha = if (isDark) 0.16f else 0.26f),
+                                    specularColor.copy(alpha = if (isDark) 0.16f else 0.26f),
                                     Color.Black.copy(alpha = if (isDark) 0.32f else 0.14f),
                                 ),
                             start = Offset.Zero,
                             end = Offset(widthPx, heightPx),
                         )
-                    val strokeWidth = 1.dp.toPx()
+                    val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
                     onDrawWithContent {
                         drawContent()
                         clipPath(clipPath) {

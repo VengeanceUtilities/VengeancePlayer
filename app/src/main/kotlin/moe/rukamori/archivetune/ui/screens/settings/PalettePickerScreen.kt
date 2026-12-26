@@ -147,6 +147,10 @@ import moe.rukamori.archivetune.ui.theme.ColorSaver
 import moe.rukamori.archivetune.ui.theme.ThemeSeedPalette
 import moe.rukamori.archivetune.ui.theme.ThemeSeedPaletteCodec
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.ui.vengeance.HelioxTheme
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePreset
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresetGrid
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresets
 import moe.rukamori.archivetune.utils.rememberPreference
 import java.io.IOException
 import kotlin.math.roundToInt
@@ -187,7 +191,7 @@ private enum class PaletteFamily(
     ),
     PURPLE(
         R.string.palette_family_purple,
-        setOf("royal_purple", "lavender_dream", "grape_purple", "violet", "amethyst", "ultra_violet"),
+        setOf("heliox_liquid_dark_purple", "royal_purple", "lavender_dream", "grape_purple", "violet", "amethyst", "ultra_violet"),
     ),
     PINK(
         R.string.palette_family_pink,
@@ -195,11 +199,11 @@ private enum class PaletteFamily(
     ),
     RED(
         R.string.palette_family_red,
-        setOf("crimson_red", "youtube_red", "wine_red", "ruby_red", "scarlet"),
+        setOf("heliox_crimson_night", "crimson_red", "youtube_red", "wine_red", "ruby_red", "scarlet"),
     ),
     NEUTRAL(
         R.string.palette_family_neutral,
-        setOf("charcoal", "silver", "slate", "graphite"),
+        setOf("heliox_amoled_pure", "charcoal", "silver", "slate", "graphite"),
     ),
     EARTH(
         R.string.palette_family_earth,
@@ -324,6 +328,36 @@ object ThemePalettes {
             secondary = Color(0xFFED5564),
             tertiary = Color(0xFFED5564),
             neutral = Color(0xFFED5564),
+        )
+
+    val HelioxLiquidDarkPurple =
+        ThemePalette(
+            id = HelioxThemePreset.LIQUID_DARK_PURPLE.id,
+            nameResId = HelioxThemePreset.LIQUID_DARK_PURPLE.labelRes,
+            primary = HelioxThemePreset.LIQUID_DARK_PURPLE.primary,
+            secondary = HelioxThemePreset.LIQUID_DARK_PURPLE.secondary,
+            tertiary = HelioxThemePreset.LIQUID_DARK_PURPLE.tertiary,
+            neutral = HelioxThemePreset.LIQUID_DARK_PURPLE.neutral,
+        )
+
+    val HelioxCrimsonNight =
+        ThemePalette(
+            id = HelioxThemePreset.CRIMSON_NIGHT.id,
+            nameResId = HelioxThemePreset.CRIMSON_NIGHT.labelRes,
+            primary = HelioxThemePreset.CRIMSON_NIGHT.primary,
+            secondary = HelioxThemePreset.CRIMSON_NIGHT.secondary,
+            tertiary = HelioxThemePreset.CRIMSON_NIGHT.tertiary,
+            neutral = HelioxThemePreset.CRIMSON_NIGHT.neutral,
+        )
+
+    val HelioxAmoledPure =
+        ThemePalette(
+            id = HelioxThemePreset.AMOLED_PURE.id,
+            nameResId = HelioxThemePreset.AMOLED_PURE.labelRes,
+            primary = HelioxThemePreset.AMOLED_PURE.primary,
+            secondary = HelioxThemePreset.AMOLED_PURE.secondary,
+            tertiary = HelioxThemePreset.AMOLED_PURE.tertiary,
+            neutral = HelioxThemePreset.AMOLED_PURE.neutral,
         )
 
     val OceanBlue =
@@ -998,6 +1032,9 @@ object ThemePalettes {
 
     val allPalettes: List<ThemePalette> =
         listOf(
+            HelioxLiquidDarkPurple,
+            HelioxCrimsonNight,
+            HelioxAmoledPure,
             Default,
             OceanBlue,
             ArcticBlue,
@@ -1181,6 +1218,11 @@ fun PalettePickerScreen(navController: NavController) {
 
     fun applyPalette(palette: ThemePalette) {
         if (!isCustomActive && !dynamicThemeEnabled && palette.id == selectedPalette.id) return
+        val matchingPreset = HelioxThemePresets.findById(palette.id)
+        if (matchingPreset != null) {
+            scope.launch { HelioxThemePresets.applyPreset(context, matchingPreset) }
+            return
+        }
         val previousValue = customThemeColor
         setDynamicThemeEnabled(false)
         onCustomThemeColorChange(palette.id)
@@ -1292,6 +1334,19 @@ fun PalettePickerScreen(navController: NavController) {
                     previewDark = previewDark,
                     onPreviewDarkChange = { previewDarkOverride = it },
                 )
+            }
+            item(key = "heliox_presets", span = { GridItemSpan(maxLineSpan) }, contentType = "heliox_presets") {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.heliox_theme_presets),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    HelioxThemePresetGrid(activePreset = HelioxTheme.tokens.activePreset)
+                }
             }
             item(key = "custom", span = { GridItemSpan(maxLineSpan) }, contentType = "custom") {
                 CustomThemeEntry(

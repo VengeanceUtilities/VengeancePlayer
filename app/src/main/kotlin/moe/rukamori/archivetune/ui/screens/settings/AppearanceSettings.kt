@@ -147,6 +147,9 @@ import moe.rukamori.archivetune.ui.component.ThumbnailCornerRadiusSelectorButton
 import moe.rukamori.archivetune.ui.player.StyledPlaybackSlider
 import moe.rukamori.archivetune.ui.theme.CustomFontLoader
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.ui.vengeance.HelioxTheme
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresetGrid
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresets
 import moe.rukamori.archivetune.ui.vengeance.isUiSurfaceLiquidGlassBlurDisabled
 import moe.rukamori.archivetune.ui.vengeance.isUiSurfaceLiquidGlassFallbackActive
 import moe.rukamori.archivetune.utils.isLowRamDevice
@@ -621,6 +624,7 @@ fun AppearanceSettings(navController: NavController) {
         },
     ) { innerPadding ->
         val topPadding = innerPadding.calculateTopPadding()
+        val activeThemePreset = HelioxTheme.tokens.activePreset
 
         Column(
             Modifier
@@ -630,6 +634,17 @@ fun AppearanceSettings(navController: NavController) {
                 .padding(bottom = SettingsDimensions.ScreenBottomPadding),
         ) {
             PreferenceGroup(title = stringResource(R.string.theme)) {
+                item {
+                    PreferenceEntry(
+                        title = { Text(stringResource(R.string.heliox_theme_presets)) },
+                        description = stringResource(R.string.heliox_theme_presets_desc),
+                        icon = { Icon(painterResource(R.drawable.palette), null) },
+                        fullWidthContent = {
+                            HelioxThemePresetGrid(activePreset = activeThemePreset)
+                        },
+                    )
+                }
+
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.enable_dynamic_theme)) },

@@ -48,7 +48,16 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import moe.rukamori.archivetune.constants.AppFontPreference
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.ui.vengeance.HelioxDepthBackground
+import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePreset
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemeTokens
+import moe.rukamori.archivetune.ui.vengeance.LocalBlurRadius
+import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
+import moe.rukamori.archivetune.ui.vengeance.LocalHelioxTokens
+import moe.rukamori.archivetune.ui.vengeance.LocalUiSurfaceStyle
+import moe.rukamori.archivetune.ui.vengeance.resolveEffectiveUiSurfaceStyle
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -82,6 +91,10 @@ fun ArchiveTuneTheme(
     disableAnimations: Boolean = false,
     fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     customFontUri: String = "",
+    uiSurfaceStyle: UiSurfaceStyle = LocalUiSurfaceStyle.current,
+    disableBlur: Boolean = LocalDisableBlur.current,
+    blurRadius: Float = LocalBlurRadius.current,
+    activePreset: HelioxThemePreset? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -156,13 +169,13 @@ fun ArchiveTuneTheme(
                 darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
                 darkTheme ->
                     baseColorScheme.copy(
-                        surface = HelioxDepthBackground,
-                        background = HelioxDepthBackground,
-                        surfaceContainerLowest = Color(0xFF0A0B12),
-                        surfaceContainerLow = Color(0xFF10111A),
-                        surfaceContainer = Color(0xFF141622),
-                        surfaceContainerHigh = Color(0xFF1A1C2A),
-                        surfaceContainerHighest = Color(0xFF222536),
+                        surface = HelioxDesignTokens.Colors.DepthBackground,
+                        background = HelioxDesignTokens.Colors.DepthBackground,
+                        surfaceContainerLowest = HelioxDesignTokens.Colors.DepthSurfaceLowest,
+                        surfaceContainerLow = HelioxDesignTokens.Colors.DepthCard,
+                        surfaceContainer = HelioxDesignTokens.Colors.DepthContainer,
+                        surfaceContainerHigh = HelioxDesignTokens.Colors.DepthElevated,
+                        surfaceContainerHighest = HelioxDesignTokens.Colors.DepthContainerHighest,
                     )
                 else -> baseColorScheme
             }
@@ -183,25 +196,83 @@ fun ArchiveTuneTheme(
             Shapes(
                 extraSmall =
                     androidx.compose.foundation.shape
-                        .RoundedCornerShape(8.dp),
+                        .RoundedCornerShape(HelioxDesignTokens.Radii.ExtraSmall),
                 small =
                     androidx.compose.foundation.shape
-                        .RoundedCornerShape(12.dp),
+                        .RoundedCornerShape(HelioxDesignTokens.Radii.Small),
                 medium =
                     androidx.compose.foundation.shape
-                        .RoundedCornerShape(16.dp),
+                        .RoundedCornerShape(HelioxDesignTokens.Radii.Medium),
                 large =
                     androidx.compose.foundation.shape
-                        .RoundedCornerShape(24.dp),
+                        .RoundedCornerShape(HelioxDesignTokens.Radii.Large),
                 extraLarge =
                     androidx.compose.foundation.shape
-                        .RoundedCornerShape(32.dp),
+                        .RoundedCornerShape(HelioxDesignTokens.Radii.ExtraLarge),
+            )
+        }
+
+    val effectiveSurfaceStyle =
+        remember(uiSurfaceStyle, disableAnimations) {
+            resolveEffectiveUiSurfaceStyle(uiSurfaceStyle, disableAnimations)
+        }
+    val helioxTokens =
+        remember(
+            activePreset,
+            uiSurfaceStyle,
+            effectiveSurfaceStyle,
+            pureBlack,
+            darkTheme,
+            disableBlur,
+            blurRadius,
+            animatedColorScheme,
+        ) {
+            val depthBg =
+                when {
+                    darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackSurface
+                    darkTheme -> HelioxDesignTokens.Colors.DepthBackground
+                    else -> animatedColorScheme.background
+                }
+            val cardBg =
+                when {
+                    darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackLow
+                    darkTheme -> HelioxDesignTokens.Colors.DepthCard
+                    else -> animatedColorScheme.surfaceContainerLow
+                }
+            val elevatedBg =
+                when {
+                    darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackHigh
+                    darkTheme -> HelioxDesignTokens.Colors.DepthElevated
+                    else -> animatedColorScheme.surfaceContainerHigh
+                }
+            val borderCol =
+                if (darkTheme || pureBlack) {
+                    Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassBorderAlphaDark)
+                } else {
+                    animatedColorScheme.outlineVariant.copy(alpha = 0.45f)
+                }
+            HelioxThemeTokens(
+                activePreset = activePreset,
+                surfaceStyle = uiSurfaceStyle,
+                effectiveSurfaceStyle = effectiveSurfaceStyle,
+                pureBlack = pureBlack,
+                darkTheme = darkTheme,
+                disableBlur = disableBlur,
+                blurRadiusDp = (blurRadius * 0.5f).coerceIn(14f, 32f).dp,
+                depthBackground = depthBg,
+                cardSurface = cardBg,
+                elevatedSurface = elevatedBg,
+                glassBorderColor = borderCol,
+                accentPrimary = animatedColorScheme.primary,
+                accentSecondary = animatedColorScheme.secondary,
+                accentTertiary = animatedColorScheme.tertiary,
             )
         }
 
     CompositionLocalProvider(
         LocalArchiveTuneFontPreference provides fontPreference,
         LocalArchiveTuneFontFamily provides resolvedFontFamily,
+        LocalHelioxTokens provides helioxTokens,
     ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
@@ -510,13 +581,13 @@ fun extractWallpaperThemeColor(context: Context): Color? {
 fun ColorScheme.pureBlack(apply: Boolean) =
     if (apply) {
         copy(
-            surface = Color.Black,
-            background = Color.Black,
-            surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = Color(0xFF070709),
-            surfaceContainer = Color(0xFF0C0D10),
-            surfaceContainerHigh = Color(0xFF131419),
-            surfaceContainerHighest = Color(0xFF1A1B22),
+            surface = HelioxDesignTokens.Colors.PureBlackSurface,
+            background = HelioxDesignTokens.Colors.PureBlackSurface,
+            surfaceContainerLowest = HelioxDesignTokens.Colors.PureBlackSurface,
+            surfaceContainerLow = HelioxDesignTokens.Colors.PureBlackLow,
+            surfaceContainer = HelioxDesignTokens.Colors.PureBlackContainer,
+            surfaceContainerHigh = HelioxDesignTokens.Colors.PureBlackHigh,
+            surfaceContainerHighest = HelioxDesignTokens.Colors.PureBlackHighest,
         )
     } else {
         this

@@ -11,8 +11,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import java.util.Random
 import kotlin.math.cos
 import kotlin.math.sin
@@ -97,7 +99,7 @@ fun HelioxRootDepthBackground(
     modifier: Modifier = Modifier,
 ) {
     if (pureBlack) {
-        androidx.compose.foundation.layout.Box(
+        Box(
             modifier =
                 modifier
                     .fillMaxSize()
@@ -107,25 +109,32 @@ fun HelioxRootDepthBackground(
     }
 
     val palette = LocalCoverGlassPalette.current
+    val tokens = LocalHelioxTokens.current
     val baseColor = if (useDarkTheme) HelioxDepthBackground else MaterialTheme.colorScheme.background
+    val preferPresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
     val effectivePrimary =
-        if (palette != CoverGlassPalette.Default) {
-            lerp(palette.ambientDark, accentColor, 0.22f)
-        } else {
-            lerp(baseColor, accentColor, if (useDarkTheme) 0.16f else 0.08f)
+        when {
+            preferPresetAccent -> lerp(baseColor, accentColor, 0.22f)
+            palette != CoverGlassPalette.Default -> lerp(palette.ambientDark, accentColor, 0.24f)
+            else -> lerp(baseColor, accentColor, if (useDarkTheme) 0.18f else 0.08f)
         }
     val effectiveSecondary =
-        if (palette != CoverGlassPalette.Default) {
-            lerp(palette.ambientSecondary, secondaryAccentColor, 0.20f)
-        } else {
-            lerp(baseColor, secondaryAccentColor, if (useDarkTheme) 0.12f else 0.06f)
+        when {
+            preferPresetAccent -> lerp(baseColor, secondaryAccentColor, 0.16f)
+            palette != CoverGlassPalette.Default -> lerp(palette.ambientSecondary, secondaryAccentColor, 0.20f)
+            else -> lerp(baseColor, secondaryAccentColor, if (useDarkTheme) 0.12f else 0.06f)
         }
     val resolvedPalette =
-        remember(effectivePrimary, effectiveSecondary, palette) {
+        remember(effectivePrimary, effectiveSecondary, palette, accentColor) {
             CoverGlassPalette(
                 ambientDark = effectivePrimary,
                 ambientSecondary = effectiveSecondary,
-                vibrantAccent = if (palette != CoverGlassPalette.Default) palette.vibrantAccent else accentColor,
+                vibrantAccent =
+                    if (!preferPresetAccent && palette != CoverGlassPalette.Default) {
+                        palette.vibrantAccent
+                    } else {
+                        accentColor
+                    },
                 specularTint = palette.specularTint,
             )
         }
@@ -146,7 +155,7 @@ fun AmbientMeshBackground(
     val disableAnimations = LocalAnimationsDisabled.current
     val effectiveStyle = rememberEffectiveUiSurfaceStyle()
     val timeState: State<Float> =
-        if (disableAnimations || effectiveStyle == moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE) {
+        if (disableAnimations || effectiveStyle == UiSurfaceStyle.MATTE) {
             remember { mutableFloatStateOf(0f) }
         } else {
             val infiniteTransition = rememberInfiniteTransition(label = "AmbientMeshTransition")
@@ -164,7 +173,7 @@ fun AmbientMeshBackground(
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         !disableAnimations &&
-        effectiveStyle != moe.rukamori.archivetune.constants.UiSurfaceStyle.MATTE
+        effectiveStyle != UiSurfaceStyle.MATTE
     ) {
         val shader = remember { RuntimeShader(AMBIENT_MESH_AGSL) }
         Canvas(

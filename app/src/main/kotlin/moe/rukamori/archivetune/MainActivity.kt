@@ -335,6 +335,7 @@ import moe.rukamori.archivetune.constants.UiSurfaceStyleKey
 import moe.rukamori.archivetune.ui.vengeance.HelioxRootDepthBackground
 import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.LocalBlurRadius
+import moe.rukamori.archivetune.ui.vengeance.HelioxThemePresets
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
 import moe.rukamori.archivetune.ui.vengeance.LocalDarkTheme
 import moe.rukamori.archivetune.ui.vengeance.LocalDisableBlur
@@ -823,6 +824,15 @@ class MainActivity : ComponentActivity() {
                 UiSurfaceStyleKey,
                 defaultValue = UiSurfaceStyle.LIQUID_GLASS,
             )
+            val activeHelioxPreset =
+                remember(enableDynamicTheme, pureBlack, customThemeColorValue, useDarkTheme) {
+                    HelioxThemePresets.resolveActive(
+                        dynamicTheme = enableDynamicTheme,
+                        pureBlack = pureBlack,
+                        customThemeColorValue = customThemeColorValue,
+                        useDarkTheme = useDarkTheme,
+                    )
+                }
 
             val customThemeSeedPalette =
                 remember(customThemeColorValue) {
@@ -921,6 +931,10 @@ class MainActivity : ComponentActivity() {
                 disableAnimations = disableAnimations,
                 fontPreference = fontPreference,
                 customFontUri = customFontUri,
+                uiSurfaceStyle = uiSurfaceStyle,
+                disableBlur = disableBlur,
+                blurRadius = blurRadius,
+                activePreset = activeHelioxPreset,
             ) {
                 val navController = rememberNavController()
                 val onboardingViewModel: OnboardingViewModel = hiltViewModel()
