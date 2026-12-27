@@ -197,7 +197,7 @@
     <string name="aod_customize_entry_desc">Customize the always-on player screen</string>
     <string name="aod_customize_preview">Live preview</string>
     <string name="aod_customize_mode_enabled">Enable AOD mode</string>
-    <string name="aod_customize_mode_enabled_desc">Allow Heliox Player to show the always-on player screen</string>
+    <string name="aod_customize_mode_enabled_desc">Allow Vengeance Player to show the always-on player screen</string>
     <string name="aod_customize_visibility">Visibility</string>
     <string name="aod_customize_show_thumbnail">Show thumbnail</string>
     <string name="aod_customize_show_artist">Show artist</string>
@@ -229,7 +229,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Midnight Archive</string>
-    <string name="aod_customize_sample_artist">Heliox Ensemble</string>
+    <string name="aod_customize_sample_artist">Vengeance Ensemble</string>
     <string name="aod_customize_sample_album">Always On Sessions</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
@@ -308,7 +308,7 @@
     <string name="aod_customize_auto_start_screen_off">Display AOD when screen turns off</string>
     <string name="aod_customize_auto_start_screen_off_desc">Automatically show AOD ambient screen when screen turns off during playback</string>
     <string name="aod_customize_screensaver_info_title">System Screen Saver (Charging AOD)</string>
-    <string name="aod_customize_screensaver_info_desc">To activate AOD automatically while charging or docked, go to Android Settings &gt; Display &gt; Screen saver and select Heliox Player.</string>
+    <string name="aod_customize_screensaver_info_desc">To activate AOD automatically while charging or docked, go to Android Settings &gt; Display &gt; Screen saver and select Vengeance Player.</string>
     <string name="retry_button">Retry</string>
     <string name="top_music_videos">Top music videos</string>
     <string name="trending">Trending</string>
@@ -530,11 +530,11 @@
     <string name="storage_folder_selected_restart">Storage folder saved. App will restart in 3 seconds.</string>
     <string name="storage_folder_invalid">Select a valid folder.</string>
     <string name="storage_folder_unsupported">This folder cannot be used by the file-backed media cache.</string>
-    <string name="storage_folder_not_writable">Heliox Player cannot write cache files in this folder.</string>
+    <string name="storage_folder_not_writable">Vengeance Player cannot write cache files in this folder.</string>
     <string name="storage_cache_cleared">Cache cleared.</string>
     <string name="storage_cache_clear_failed">Cache could not be cleared. Check SD card access.</string>
-    <string name="storage_cache_clear_warning">Keep Heliox Player open while cache files are being removed.</string>
-    <string name="storage_overview_label">Heliox Player is using</string>
+    <string name="storage_cache_clear_warning">Keep Vengeance Player open while cache files are being removed.</string>
+    <string name="storage_overview_label">Vengeance Player is using</string>
     <string name="storage_overview_measuring">Measuring storage…</string>
     <string name="storage_overview_empty">Nothing is stored yet. Downloads and caches appear here as you listen.</string>
     <string name="storage_overview_volume_share">%1$s of %2$s</string>
@@ -542,7 +542,7 @@
     <string name="storage_location_used_percent">%1$s used</string>
     <string name="storage_location_change">Change</string>
     <string name="storage_location_current">Current</string>
-    <string name="storage_location_sheet_supporting">Downloads and caches are moved to the new location, then Heliox Player restarts.</string>
+    <string name="storage_location_sheet_supporting">Downloads and caches are moved to the new location, then Vengeance Player restarts.</string>
     <string name="storage_section_breakdown">What\'s using space</string>
     <string name="storage_legend_detail">%1$s · %2$s</string>
     <string name="storage_section_cleanup">Automatic cleanup</string>
@@ -744,7 +744,7 @@
     <string name="theme_discard_text">Your edits to this theme haven\'t been applied yet.</string>
     <string name="theme_discard_confirm">Discard</string>
     <string name="theme_reset_done">Colors reset to default</string>
-    <string name="theme_import_failed_desc">This file isn\'t a valid Heliox Player theme.</string>
+    <string name="theme_import_failed_desc">This file isn\'t a valid Vengeance Player theme.</string>
     <string name="theme_hex_invalid">Use 6 or 8 hex digits, like #ED5564</string>
     <string name="theme_seed_colors_desc">Pick a role to edit its seed color</string>
     <string name="theme_editor_mode_hsv" translatable="false">HSV</string>
@@ -890,7 +890,7 @@
     <string name="about_contributor_translation">Contributor Translation</string>
     <string name="about_license">LICENSE</string>
     <string name="about_license_unknown">Unknown license</string>
-    <string name="about_position_lead_dev">Heliox developer</string>
+    <string name="about_position_lead_dev">Vengeance Developer | UpperEchelon</string>
     <string name="about_position_developers">Developer | Team</string>
     <string name="about_position_yuki">dummy reze | Admin</string>
     <string name="about_position_mo_agamy">Base Framework | Metrolist</string>

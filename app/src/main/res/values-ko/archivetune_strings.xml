@@ -377,7 +377,7 @@
     <string name="music_recognition_history_no_results_body">다른 곡, 아티스트, 앨범 또는 코드를 입력해 보세요.</string>
     <string name="about_lead_developer">리드 개발자</string>
     <string name="aod_customize_text_alignment">텍스트 정렬</string>
-    <string name="aod_customize_sample_artist">Heliox Ensemble</string>
+    <string name="aod_customize_sample_artist">Vengeance Ensemble</string>
     <string name="aod_customize_control_size">컨트롤 크기</string>
     <string name="lyrics_share_style_frosted_dark">프로스테드 다크</string>
     <string name="local_songs_scan_included_folders_desc">지정한 특정 폴더 경로 아래에 있는 음원 파일들만 스캔합니다.</string>
@@ -398,7 +398,7 @@
     <string name="aod_accent_theme">테마 색상</string>
     <string name="lyrics_share_style_deep_blur">딥 블러</string>
     <string name="aod_shape_pentagon">오각형</string>
-    <string name="about_archive_tune_team">Heliox Player 팀</string>
+    <string name="about_archive_tune_team">Vengeance Player 팀</string>
     <string name="aod_customize_horizontal_padding">가로 여백</string>
     <string name="local_songs_scan_included_folders_empty">모든 폴더가 포함됩니다.</string>
     <string name="aod_position_bottom">하단</string>
@@ -442,7 +442,7 @@
     <string name="music_recognition_history_no_results_title">일치하는 인식 기록이 없습니다.</string>
     <string name="aod_customize_show_controls">컨트롤 버튼 표시</string>
     <string name="spotify_not_connected">Spotify가 연결되지 않았습니다.</string>
-    <string name="about_position_lead_dev">Heliox developer</string>
+    <string name="about_position_lead_dev">Vengeance Developer | UpperEchelon</string>
     <string name="aod_customize_controls">재생 컨트롤</string>
     <string name="storage_cache_cleared">캐시가 비워졌습니다.</string>
     <string name="storage_location_internal">내부 저장소</string>
@@ -494,7 +494,7 @@
     <string name="year_in_music_empty_subtitle">%d년에 음악을 더 많이 감상하시면 연말 요약이 여기에 나타납니다.</string>
     <string name="storage_location_free">%s 여유 공간 있음</string>
     <string name="aod_customize_show_artist">아티스트 표시</string>
-    <string name="storage_folder_not_writable">Heliox Player가 이 폴더에 캐시 파일을 저장할 수 없습니다. 쓰기 권한을 확인해 주세요.</string>
+    <string name="storage_folder_not_writable">Vengeance Player가 이 폴더에 캐시 파일을 저장할 수 없습니다. 쓰기 권한을 확인해 주세요.</string>
     <string name="storage_folder_unsupported">이 폴더는 파일 기반 음악 캐시에 사용할 수 없습니다.</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="mini_player_background_style">미니 플레이어 배경 스타일</string>

@@ -70,7 +70,7 @@ class BitPerfectOutput
                 onChanged = ::onUsbDevicesChanged,
                 onDetached = ::onUsbDeviceDetached,
             )
-        private val volumeExecutor = Executors.newSingleThreadExecutor { Thread(it, "HelioxPlayer-USB-volume") }
+        private val volumeExecutor = Executors.newSingleThreadExecutor { Thread(it, "VengeancePlayer-USB-volume") }
         private val volumeUpdatePending = AtomicBoolean(false)
 
         private val _status = MutableStateFlow(BitPerfectStatus())

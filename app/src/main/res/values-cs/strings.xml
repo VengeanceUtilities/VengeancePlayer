@@ -58,7 +58,7 @@
     <string name="library_top_mixes_refresh">Obnovit mixy</string>
     <string name="library_top_mixes_configure_ai">Nakonfigurovat AI</string>
     <string name="library_top_mixes_ai_not_configured_title">Nakonfigurujte AI abyste mohli vytvářet mixy</string>
-    <string name="library_top_mixes_ai_not_configured_desc">AI integrace je vyžadována aby vám Heliox Player mohl vytvořit osobní mixy.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">AI integrace je vyžadována aby vám Vengeance Player mohl vytvořit osobní mixy.</string>
     <string name="library_top_mixes_no_recent_history_title">Žádné nedávné mixy poslechů</string>
     <string name="library_top_mixes_no_recent_history">Poslechněte více skladeb, následně obnovte stránku abyste si vytvořili AI mixy z vaší nedávné historie.</string>
     <string name="library_top_mixes_no_valid_mixes">AI nevrátila jakékoliv hratelné mixy z vaší nedávné historie.</string>

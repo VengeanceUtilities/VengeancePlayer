@@ -110,7 +110,7 @@ fun HelioxRootDepthBackground(
 
     val palette = LocalCoverGlassPalette.current
     val tokens = LocalHelioxTokens.current
-    val baseColor = if (useDarkTheme) HelioxDepthBackground else MaterialTheme.colorScheme.background
+    val baseColor = if (useDarkTheme) tokens.depthBackground else MaterialTheme.colorScheme.background
     val preferPresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
     val effectivePrimary =
         when {

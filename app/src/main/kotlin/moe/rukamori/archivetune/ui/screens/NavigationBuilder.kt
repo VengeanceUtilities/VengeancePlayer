@@ -86,6 +86,7 @@ import moe.rukamori.archivetune.ui.screens.settings.SettingsScreen
 import moe.rukamori.archivetune.ui.screens.settings.StorageSettings
 import moe.rukamori.archivetune.ui.screens.settings.ThemeCreatorScreen
 import moe.rukamori.archivetune.ui.screens.settings.UpdateScreen
+import moe.rukamori.archivetune.ui.screens.settings.VengeanceLinkScreen
 import moe.rukamori.archivetune.viewmodels.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -487,6 +488,9 @@ fun NavGraphBuilder.navigationBuilder(
     }
     composable("settings/music_together") {
         MusicTogetherScreen(navController)
+    }
+    composable("settings/vengeance_link") {
+        VengeanceLinkScreen(navController)
     }
     composable("settings/lastfm") {
         LastFMSettings(navController)

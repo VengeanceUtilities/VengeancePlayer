@@ -77,7 +77,7 @@
     <string name="library_top_mixes_refresh">リフレッシュミックス</string>
     <string name="library_top_mixes_configure_ai">AIを構成する</string>
     <string name="library_top_mixes_ai_not_configured_title">AI を構成してミックスを構築する</string>
-    <string name="library_top_mixes_ai_not_configured_desc">Heliox Player が個人のトップ ミックスを構築するには、AI の統合が必要です。</string>
+    <string name="library_top_mixes_ai_not_configured_desc">Vengeance Player が個人のトップ ミックスを構築するには、AI の統合が必要です。</string>
     <string name="library_top_mixes_no_recent_history_title">最近のリスニングミックスはまだありません</string>
     <string name="library_top_mixes_no_recent_history">さらに曲を聴いてから、更新して最近の履歴から AI ミックスを構築します。</string>
     <string name="library_top_mixes_no_valid_mixes">AI はあなたの最近の履歴から再生可能なミックスを返しませんでした。</string>
@@ -186,7 +186,7 @@
     <string name="retry">再試行</string>
     <string name="cast">キャスト</string>
     <string name="cast_devices">キャストデバイス</string>
-    <string name="cast_sheet_subtitle">Heliox Player が再生される場所を選択してください</string>
+    <string name="cast_sheet_subtitle">Vengeance Player が再生される場所を選択してください</string>
     <string name="cast_available_devices">利用可能なデバイス</string>
     <string name="cast_searching_devices">デバイスの検索</string>
     <string name="cast_no_devices">キャスト デバイスが見つかりません</string>
@@ -206,7 +206,7 @@
     <string name="play">遊ぶ</string>
     <string name="widget_pause">一時停止</string>
     <string name="widget_previous">前へ</string>
-    <string name="widget_tap_to_open">タップして Heliox Player を開きます</string>
+    <string name="widget_tap_to_open">タップして Vengeance Player を開きます</string>
     <string name="widget_insights_title">リスニングに関する洞察</string>
     <string name="widget_recommendations">推奨事項</string>
     <string name="widget_listening_time_empty">まだ聴く時間がありません</string>
@@ -424,7 +424,7 @@
     <string name="app_icon_available">利用可能なアイコン</string>
     <string name="app_icon_builtin">内蔵</string>
     <string name="app_icon_community">コミュニティアイコン</string>
-    <string name="app_icon_builtin_description">オリジナルの Heliox Player アイコン</string>
+    <string name="app_icon_builtin_description">オリジナルの Vengeance Player アイコン</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">コミュニティ アイコンはユーザーによって作成され、時間の経過とともに変更される可能性があります。</string>
     <plurals name="app_icon_count">
@@ -551,7 +551,7 @@
     <string name="custom_background_adjustments_description">両方のプレビューで画像を調整します。</string>
     <string name="custom_background_blur_value">%1$d dp</string>
     <string name="custom_background_scale_value">%1$d%%</string>
-    <string name="custom_background_permission_error">Heliox Player はこのイメージへのアクセスを維持できませんでした。</string>
+    <string name="custom_background_permission_error">Vengeance Player はこのイメージへのアクセスを維持できませんでした。</string>
     <string name="custom_background_permission_cleanup_error">以前の画像アクセスを解放できませんでした。</string>
     <string name="add_image">画像を追加</string>
     <string name="blur">ぼかし</string>
@@ -602,9 +602,9 @@
     <string name="login">ログイン</string>
     <string name="not_logged_in">ログインしていません</string>
     <string name="playback_confirmation_required" translatable="false">再生確認が必要です</string>
-    <string name="playback_requires_youtube_music_confirmation" translatable="false">YouTube Music で再生を確認し、Heliox Player に戻ります。</string>
+    <string name="playback_requires_youtube_music_confirmation" translatable="false">YouTube Music で再生を確認し、Vengeance Player に戻ります。</string>
     <string name="playback_login_refresh_required" translatable="false">YouTube Music のログインを更新する</string>
-    <string name="playback_requires_youtube_music_login_refresh" translatable="false">YouTube Music のログインを更新してから、Heliox Player に戻ります。</string>
+    <string name="playback_requires_youtube_music_login_refresh" translatable="false">YouTube Music のログインを更新してから、Vengeance Player に戻ります。</string>
     <string name="playback_error_unknown" translatable="false">不明なエラー</string>
     <string name="playback_error_no_internet" translatable="false">ネットワーク接続がありません</string>
     <string name="playback_error_details" translatable="false">詳細</string>
@@ -618,7 +618,7 @@
     <string name="playback_error_http_title">サーバーエラー</string>
     <string name="playback_error_hint_no_internet">Wi-Fi またはモバイル データ接続を確認して、もう一度試してください。</string>
     <string name="playback_error_hint_timeout">サーバーの応答に時間がかかりすぎました。通常は、もう一度試してみると解決します。</string>
-    <string name="playback_error_hint_no_stream">Heliox Player はこのトラックの再生可能なストリームを取得できませんでした。もう一度試すか、他のものをプレイしてください。</string>
+    <string name="playback_error_hint_no_stream">Vengeance Player はこのトラックの再生可能なストリームを取得できませんでした。もう一度試すか、他のものをプレイしてください。</string>
     <string name="playback_error_hint_malformed_stream">ストリーム ソースから読み取れないデータが返されました。しばらくしてからもう一度試してください。</string>
     <string name="playback_error_hint_decoder">このデバイスはこのトラックのオーディオをデコードできませんでした。</string>
     <string name="playback_error_hint_http">サーバーは HTTP %1$d で応答しました。しばらくしてからもう一度試してください。</string>
@@ -750,7 +750,7 @@
     <string name="eq_screen_subtitle">耳と機器に合わせた形状再生</string>
     <string name="eq_sound_shaping_on">サウンドシェイピングがオンになっています</string>
     <string name="eq_sound_shaping_off">サウンドシェイピングがオフになっている</string>
-    <string name="eq_enable_description">これらのコントロールを Heliox Player の再生に適用します</string>
+    <string name="eq_enable_description">これらのコントロールを Vengeance Player の再生に適用します</string>
     <string name="eq_basic">基本</string>
     <string name="eq_advanced">上級者向け</string>
     <string name="eq_basic_description">素早いプリセットと幅広いトーンシェイピング</string>
@@ -873,12 +873,12 @@
     <string name="restore_failed">バックアップの復元に失敗しました</string>
     <string name="discord_integration">Discordの統合</string>
     <string name="account_integrations_summary">Discord、Last.fm、Libre.fm、ListenBrainz</string>
-    <string name="discord_login_description">Discord アカウントを OAuth に接続して、Heliox Player がリッチ プレゼンスを公開できるようにします。</string>
+    <string name="discord_login_description">Discord アカウントを OAuth に接続して、Vengeance Player がリッチ プレゼンスを公開できるようにします。</string>
     <string name="discord_open_authorization">Discord認証を開く</string>
     <string name="discord_waiting_for_authorization">Discordの承認を待っています...</string>
     <string name="discord_authorization_success">Discordアカウントが接続されました</string>
     <string name="discord_authorization_failed">Discordの認証に失敗しました</string>
-    <string name="discord_account_ready">Heliox Player は、リスニング セッション用にリッチ プレゼンスを公開する準備ができています。</string>
+    <string name="discord_account_ready">Vengeance Player は、リスニング セッション用にリッチ プレゼンスを公開する準備ができています。</string>
     <string name="discord_reauthorize_required_title">Discordセッションが期限切れになりました</string>
     <string name="discord_reauthorize_required_description">リッチ プレゼンスは、Discord を再度認証するまで表示できません。</string>
     <string name="discord_reauthorize_action">再認証</string>
@@ -967,7 +967,7 @@
     <string name="target_language">対象言語</string>
     <string name="close_dialog">閉じる</string>
     <string name="support_development_title">サポート開発</string>
-    <string name="support_development_message">Heliox Player が毎日のリスニングの一部になっている場合は、Discord コミュニティに参加したり、GitHub でスターを付けたりしてプロジェクトを支援できます。</string>
+    <string name="support_development_message">Vengeance Player が毎日のリスニングの一部になっている場合は、Discord コミュニティに参加したり、GitHub でスターを付けたりしてプロジェクトを支援できます。</string>
     <string name="support_development_donate">開発をサポートするために寄付する</string>
     <string name="support_development_star">GitHub でスターを付ける</string>
     <string name="later">後で</string>
@@ -976,11 +976,11 @@
     <string name="app_update_title">アプリのアップデート</string>
     <string name="app_update_not_checked">最新のリリースを確認するには、アップデートを確認してください。</string>
     <string name="app_update_checking">アップデートをチェックしています</string>
-    <string name="app_update_checking_description">最新の Heliox Player リリースを探しています。</string>
+    <string name="app_update_checking_description">最新の Vengeance Player リリースを探しています。</string>
     <string name="app_update_available">新しいリリースの準備ができました</string>
     <string name="app_update_required">アップデートが必要です</string>
-    <string name="app_update_required_description">このバージョンは、安定版リリースより少なくとも 2 つ遅れています。続行するには、Heliox Player を更新してください。</string>
-    <string name="app_update_required_notice">続行するには、Heliox Player を更新してください。</string>
+    <string name="app_update_required_description">このバージョンは、安定版リリースより少なくとも 2 つ遅れています。続行するには、Vengeance Player を更新してください。</string>
+    <string name="app_update_required_notice">続行するには、Vengeance Player を更新してください。</string>
     <string name="app_update_available_description">変更内容を確認し、準備ができたら更新してください。</string>
     <string name="app_update_current">全部追いついた</string>
     <string name="app_update_empty">まだリリースは公開されていません</string>
@@ -1017,7 +1017,7 @@
     <string name="app_update_install_failed">Android ではインストーラーを開けませんでした。ダウンロードした APK を再度インストールしてみてください。</string>
     <string name="app_update_install_failed_title">インストーラーを開けませんでした</string>
     <string name="app_update_permission_title">アプリのインストールを許可する</string>
-    <string name="app_update_permission_required">Android 設定で Heliox Player によるアプリのインストールを許可してから、再度インストールしてみてください。</string>
+    <string name="app_update_permission_required">Android 設定で Vengeance Player によるアプリのインストールを許可してから、再度インストールしてみてください。</string>
     <string name="app_update_open_release_failed">リリースページが開けませんでした。ブラウザが使用可能であることを確認して、再試行してください。</string>
     <string name="app_update_open_release_failed_title">リリースを開けませんでした</string>
     <string name="update_text">アップデート</string>
@@ -1105,7 +1105,7 @@
     <string name="update_channel_release">リリース</string>
     <string name="update_channel_release_desc">公式 GitHub リリースからの更新をテストしました。</string>
     <string name="early_access_programs">早期アクセス プログラム</string>
-    <string name="early_access_programs_desc">リリース前に今後の機能を試し、フィードバックをもとに Heliox Player の形成に役立ててください。 Discord コミュニティに参加して参加してください。</string>
+    <string name="early_access_programs_desc">リリース前に今後の機能を試し、フィードバックをもとに Vengeance Player の形成に役立ててください。 Discord コミュニティに参加して参加してください。</string>
     <string name="early_access_open_failed">Discordの招待状を開けませんでした。ブラウザまたはDiscordがインストールされていることを確認してください。</string>
     <string name="recent_commits">最近のコミット</string>
     <string name="updates_loading_commits">最近のコミットをロードしています</string>
@@ -1134,7 +1134,7 @@
     <string name="update_notification_channel_name">アプリのアップデート</string>
     <string name="update_notification_channel_desc">新しいアプリのアップデートの通知</string>
     <string name="update_notification_title">利用可能なアップデート</string>
-    <string name="update_notification_text">Heliox Player %s が利用可能になりました</string>
+    <string name="update_notification_text">Vengeance Player %s が利用可能になりました</string>
     <string name="download">ダウンロード</string>
     <string name="downloads">ダウンロード</string>
     <string name="download_in_progress">進行中</string>
@@ -1198,21 +1198,21 @@
         <item quantity="one">選択した %d 個のダウンロードが停止され、その部分的なファイルが削除されます。</item>
         <item quantity="other">選択した %d 個のダウンロードが停止され、部分的なファイルが削除されます。</item>
     </plurals>
-    <string name="permissions_title">Heliox Player が最適に動作するようにします</string>
+    <string name="permissions_title">Vengeance Player が最適に動作するようにします</string>
     <string name="permissions_subtitle">音楽を確実に再生および管理するために、いくつかの権限を使用します。これらはシステム設定でいつでも変更できます。</string>
     <string name="permission_storage_title">ストレージアクセス</string>
     <string name="permission_storage_desc">ダウンロードしたローカルのオーディオ ファイルを再生のために読み取るために必要です。</string>
     <string name="permission_status_allowed">許可される</string>
     <string name="next">次へ</string>
     <string name="allow">許可する</string>
-    <string name="onboarding_welcome_title">Heliox Player へようこそ</string>
+    <string name="onboarding_welcome_title">Vengeance Player へようこそ</string>
     <string name="onboarding_welcome_subtitle">音楽をストリーミングして、ローカルのコレクションを聴きましょう。</string>
     <string name="onboarding_permissions_title">アクセスを選択してください</string>
     <string name="onboarding_permissions_subtitle">すべての権限はオプションです。今すぐ許可するものを選択するか、続行して後で決定します。</string>
     <string name="onboarding_login_title">YouTube ミュージックを接続する</string>
     <string name="onboarding_login_subtitle">ログインしてライブラリと履歴をデバイス間で同期し、より信頼性の高い再生を実現します。</string>
     <string name="onboarding_login_optional">オプション。後で [設定] からログインできます。</string>
-    <string name="onboarding_login_benefits_title">あなたのアカウントは Heliox Player に役立ちます</string>
+    <string name="onboarding_login_benefits_title">あなたのアカウントは Vengeance Player に役立ちます</string>
     <string name="onboarding_login_library_title">ライブラリを同期する</string>
     <string name="onboarding_login_library_desc">保存した音楽やプレイリストをいつでもどこでも利用できるようにします。</string>
     <string name="onboarding_login_history_title">履歴を保存してください</string>
@@ -1221,7 +1221,7 @@
     <string name="onboarding_login_playback_desc">より信頼性の高い再生エクスペリエンスを実現するには、アカウント コンテキストを使用します。</string>
     <string name="onboarding_login_skip">今のところスキップしてください</string>
     <string name="onboarding_community_title">くつろいでください</string>
-    <string name="onboarding_community_subtitle">開発をフォローしたり、他のリスナーと出会ったり、Heliox Player の形成に協力したりできます。</string>
+    <string name="onboarding_community_subtitle">開発をフォローしたり、他のリスナーと出会ったり、Vengeance Player の形成に協力したりできます。</string>
     <string name="onboarding_finish">聞き始める</string>
     <string name="onboarding_gms_variant">GMS版</string>
     <string name="onboarding_foss_variant">FOSS編</string>
@@ -1233,17 +1233,17 @@
     <string name="onboarding_permission_notifications_title">通知</string>
     <string name="onboarding_permission_notifications_desc">音楽アクティビティやアプリのアラートを通知シェードで受け取ります。</string>
     <string name="onboarding_permission_device_audio_capture_title">デバイス上の音声認識</string>
-    <string name="onboarding_permission_device_audio_capture_desc">マイクを使用せずに、他のアプリで再生されている音楽を認識します。 Android は毎回画面と音声のキャプチャの承認を求めますが、Heliox Player は音声のみを処理します。</string>
+    <string name="onboarding_permission_device_audio_capture_desc">マイクを使用せずに、他のアプリで再生されている音楽を認識します。 Android は毎回画面と音声のキャプチャの承認を求めますが、Vengeance Player は音声のみを処理します。</string>
     <string name="onboarding_permission_bluetooth_connect_title">Bluetoothオーディオ接続</string>
     <string name="onboarding_permission_bluetooth_connect_desc">近くの Bluetooth オーディオ デバイスに接続して再生します。</string>
     <string name="onboarding_permission_network_title">ネットワークアクセス</string>
     <string name="onboarding_permission_network_desc">音楽をストリーミングしたり、アートワークをロードしたり、オンライン アプリのコンテンツをチェックしたりできます。</string>
     <string name="onboarding_permission_playback_service_title">バックグラウンド再生</string>
-    <string name="onboarding_permission_playback_service_desc">Heliox Player がバックグラウンドで動作しているときに、音楽を確実に再生し続けます。</string>
+    <string name="onboarding_permission_playback_service_desc">Vengeance Player がバックグラウンドで動作しているときに、音楽を確実に再生し続けます。</string>
     <string name="onboarding_permission_audio_settings_title">オーディオ設定とバイブレーション</string>
     <string name="onboarding_permission_audio_settings_desc">再生オーディオの動作を調整し、軽いタッチのフィードバックを提供します。</string>
     <string name="onboarding_permission_app_installation_title">アプリのインストール</string>
-    <string name="onboarding_permission_app_installation_desc">Heliox Player からダウンロードした APK アップデートをインストールします。</string>
+    <string name="onboarding_permission_app_installation_desc">Vengeance Player からダウンロードした APK アップデートをインストールします。</string>
     <string name="onboarding_permission_bluetooth_scan_title">Bluetoothスキャン</string>
     <string name="onboarding_permission_bluetooth_scan_desc">Cast および近くの再生デバイスを検出します。</string>
     <string name="onboarding_community_github_desc">リポジトリにスターを付けてリリースをフォローします。</string>
@@ -1261,14 +1261,14 @@
     <string name="onboarding_permission_group_extras">エクストラ</string>
     <string name="onboarding_permission_group_extras_desc">音楽認識、Bluetooth および Cast デバイス、アプリ内アップデートを有効にします。</string>
     <string name="onboarding_permission_group_included">付属</string>
-    <string name="onboarding_permission_group_included_desc">Heliox Player がインストールされている場合に付与されるか、必要な場合にのみ Android によって要求されます。</string>
+    <string name="onboarding_permission_group_included_desc">Vengeance Player がインストールされている場合に付与されるか、必要な場合にのみ Android によって要求されます。</string>
     <string name="onboarding_permission_group_summary">%2$d中%1$dが許可されています</string>
     <string name="onboarding_open_settings">設定を開く</string>
     <string name="onboarding_permission_optional">許可されていません · オプション</string>
     <string name="onboarding_permission_blocked">許可されていません · Android 設定の変更</string>
     <string name="onboarding_permission_approval_at_use">Android は認識をいつ開始するかを尋ねます</string>
     <string name="onboarding_permission_action_description">%1$s: %2$s</string>
-    <string name="onboarding_community_discord_desc">Heliox Player について話し合い、フィードバックを共有し、早期アクセス ビルドを試してください。</string>
+    <string name="onboarding_community_discord_desc">Vengeance Player について話し合い、フィードバックを共有し、早期アクセス ビルドを試してください。</string>
     <string name="onboarding_support_development">サポート開発</string>
     <string name="onboarding_support_optional">寄付は開発支援に役立ちます。コミュニティへの参加と寄付は任意です。</string>
     <string name="onboarding_saving">セットアップを終了しています…</string>
@@ -1350,10 +1350,10 @@
     <string name="together_activity_error">Error: %1$s</string>
     <string name="got_it">分かりました</string>
     <string name="together_dont_show_again">これを二度と表示しないでください</string>
-    <string name="together_welcome_title">Heliox Player Music Together へようこそ</string>
+    <string name="together_welcome_title">Vengeance Player Music Together へようこそ</string>
     <string name="together_welcome_body">Music Together を使用すると、複数のデバイスが同期されたキューと再生を使用してライブ セッションを共有できます。</string>
     <string name="together_welcome_host_title">セッションを主催する</string>
-    <string name="together_welcome_host_body">[セッションの開始] をタップし、セッション リンクを共有します。ホスティング中は、Heliox Player をバックグラウンドで開いたままにしてください。</string>
+    <string name="together_welcome_host_body">[セッションの開始] をタップし、セッション リンクを共有します。ホスティング中は、Vengeance Player をバックグラウンドで開いたままにしてください。</string>
     <string name="together_welcome_join_title">別のデバイスから参加する</string>
     <string name="together_welcome_join_body">共有リンクを開くか、コードを入力して「参加」をタップします。キューと再生はホストに従います。</string>
     <string name="together_welcome_permissions_title">許可と安全性</string>
@@ -1387,7 +1387,7 @@
     <string name="scheduled_backup_enabled_description">バックアップは以下のスケジュールに従って自動的に実行されます。</string>
     <string name="scheduled_backup_disabled_description">自動バックアップは一時停止されます。</string>
     <string name="scheduled_backup_frequency">バックアップスケジュール</string>
-    <string name="scheduled_backup_frequency_description">Heliox Player がバックアップを作成する頻度を選択します。</string>
+    <string name="scheduled_backup_frequency_description">Vengeance Player がバックアップを作成する頻度を選択します。</string>
     <string name="scheduled_backup_daily">毎日</string>
     <string name="scheduled_backup_weekly">毎週</string>
     <string name="scheduled_backup_monthly">毎月</string>
@@ -1401,13 +1401,13 @@
     <string name="scheduled_backup_directory_saved">バックアップディレクトリが保存されました</string>
     <string name="scheduled_backup_load_failed">スケジュールされたバックアップ設定をロードできませんでした</string>
     <string name="scheduled_backup_update_failed">スケジュールされたバックアップ設定を保存できませんでした</string>
-    <string name="gatekeeper_connection_blocked">Heliox Player Remote によって接続がブロックされました。このアプリは正式な Heliox Player ビルドとして検証できませんでした。 https://github.com/VengeanceUtilities/VengeancePlayer または https://discord.gg/JKddehtTKT から公式ビルドをインストールします。</string>
+    <string name="gatekeeper_connection_blocked">Vengeance Player Remote によって接続がブロックされました。このアプリは正式な Vengeance Player ビルドとして検証できませんでした。 https://github.com/VengeanceUtilities/VengeancePlayer または https://discord.gg/JKddehtTKT から公式ビルドをインストールします。</string>
     <string name="local_songs_metadata_unavailable">%1$d 曲をインポートしました。オンライン メタデータは利用できません。ファイルタグは保持されていました。</string>
     <string name="modules_session_verify">接続を確認する</string>
     <string name="modules_session_connected">モジュール接続が確認されました</string>
     <string name="modules_session_failed">モジュールの検証が失敗したか、有効期限が切れました。モジュール設定を開いて再試行してください。</string>
     <string name="crash_report_title">クラッシュレポート</string>
-    <string name="crash_report_headline">Heliox Player が予期せず停止しました</string>
+    <string name="crash_report_headline">Vengeance Player が予期せず停止しました</string>
     <string name="crash_report_supporting">以下に何が問題だったかを詳しく説明します。問題を解決するために開発者と共有するか、アプリを再起動してください。</string>
     <string name="crash_report_diagnosis">何が起こったのか</string>
     <string name="crash_report_device">デバイス</string>
@@ -1425,7 +1425,7 @@
     <string name="crash_report_copy_report">クラッシュレポートをコピーする</string>
     <string name="crash_report_restart">再起動</string>
     <string name="crash_report_close">閉じる</string>
-    <string name="crash_report_restart_failed">Heliox Player を再起動できませんでした</string>
+    <string name="crash_report_restart_failed">Vengeance Player を再起動できませんでした</string>
     <string name="crash_report_device_os">OSバージョン</string>
     <string name="crash_report_device_name">電話名</string>
     <string name="crash_report_device_model">モデル</string>

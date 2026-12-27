@@ -360,6 +360,26 @@ object ThemePalettes {
             neutral = HelioxThemePreset.AMOLED_PURE.neutral,
         )
 
+    val HelioxObsidianEmerald =
+        ThemePalette(
+            id = HelioxThemePreset.OBSIDIAN_EMERALD.id,
+            nameResId = HelioxThemePreset.OBSIDIAN_EMERALD.labelRes,
+            primary = HelioxThemePreset.OBSIDIAN_EMERALD.primary,
+            secondary = HelioxThemePreset.OBSIDIAN_EMERALD.secondary,
+            tertiary = HelioxThemePreset.OBSIDIAN_EMERALD.tertiary,
+            neutral = HelioxThemePreset.OBSIDIAN_EMERALD.neutral,
+        )
+
+    val HelioxSolarAmber =
+        ThemePalette(
+            id = HelioxThemePreset.SOLAR_AMBER.id,
+            nameResId = HelioxThemePreset.SOLAR_AMBER.labelRes,
+            primary = HelioxThemePreset.SOLAR_AMBER.primary,
+            secondary = HelioxThemePreset.SOLAR_AMBER.secondary,
+            tertiary = HelioxThemePreset.SOLAR_AMBER.tertiary,
+            neutral = HelioxThemePreset.SOLAR_AMBER.neutral,
+        )
+
     val OceanBlue =
         ThemePalette(
             id = "ocean_blue",
@@ -1035,6 +1055,8 @@ object ThemePalettes {
             HelioxLiquidDarkPurple,
             HelioxCrimsonNight,
             HelioxAmoledPure,
+            HelioxObsidianEmerald,
+            HelioxSolarAmber,
             Default,
             OceanBlue,
             ArcticBlue,

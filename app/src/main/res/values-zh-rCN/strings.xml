@@ -87,7 +87,7 @@
     <string name="update_notification_channel_desc">新应用更新通知</string>
     <string name="update_notification_title">更新可用</string>
     <string name="download">下载</string>
-    <string name="permissions_title">让 Heliox Player 发挥最佳作用</string>
+    <string name="permissions_title">让 Vengeance Player 发挥最佳作用</string>
     <string name="permissions_subtitle">我们使用一些权限来可靠地播放和管理您的音乐，你可以随时在系统设置中更改这些</string>
     <string name="permission_storage_title">存储访问</string>
     <string name="permission_storage_desc">播放时必须读取下载的和本地音频文件</string>
@@ -273,7 +273,7 @@
     <string name="current_version">当前版本</string>
     <string name="enable_update_notification">启用更新通知</string>
     <string name="recent_commits">近期提交</string>
-    <string name="update_notification_text">Heliox Player %s 现已发布</string>
+    <string name="update_notification_text">Vengeance Player %s 现已发布</string>
     <string name="permission_status_allowed">允许</string>
     <string name="next">下一个</string>
     <string name="delete_playlist_confirm">你真的想删除播放列表”%s\"吗?</string>
@@ -376,7 +376,7 @@
     <string name="blur">模糊</string>
     <string name="contrast">对比</string>
     <string name="brightness">亮度</string>
-    <string name="archivetune_canvas">Heliox Player 画布</string>
+    <string name="archivetune_canvas">Vengeance Player 画布</string>
     <string name="archivetune_canvas_desc">播放时动画化专辑封面</string>
     <string name="show_button1_description">在Discord Rich Presence中切换按钮1的可见性</string>
     <string name="show_button2_description">在Discord Rich Presence中切换按钮2的可见性</string>
@@ -507,7 +507,7 @@
     <string name="no_releases">未发现任何发布</string>
     <string name="you_might_like">猜你喜欢</string>
     <string name="refresh_suggestions">刷新建议</string>
-    <string name="music_together">Heliox Player 音乐共赏</string>
+    <string name="music_together">Vengeance Player 音乐共赏</string>
     <string name="together_display_name">昵称</string>
     <string name="together_display_name_placeholder">你的名字</string>
     <string name="together_port">会话端口</string>
@@ -550,10 +550,10 @@
     <string name="together_error_state">错误</string>
     <string name="got_it">我知道了</string>
     <string name="together_dont_show_again">不再显示</string>
-    <string name="together_welcome_title">欢迎来到 Heliox Player 一起听</string>
+    <string name="together_welcome_title">欢迎来到 Vengeance Player 一起听</string>
     <string name="together_welcome_body">通过一起听，多台设备可以一起同步听歌。由一人发起房间并分享链接，其他人连接同一个 Wi‑Fi 即可加入，实时同步播放列表和进度</string>
     <string name="together_welcome_host_title">创建房间</string>
-    <string name="together_welcome_host_body">点击“开启会话”，随后分享会话链接。主持期间，请保持 Heliox Player 在后台运行</string>
+    <string name="together_welcome_host_body">点击“开启会话”，随后分享会话链接。主持期间，请保持 Vengeance Player 在后台运行</string>
     <string name="together_welcome_join_title">从另一台设备加入</string>
     <string name="together_welcome_join_body">打开分享链接，或将其粘贴至此处并点击“加入”。您的播放队列与进度将随主持人同步</string>
     <string name="together_welcome_permissions_title">权限与隐私安全</string>
@@ -577,7 +577,7 @@
     <string name="library_top_mixes_refresh">刷新</string>
     <string name="library_top_mixes_configure_ai">配置 AI</string>
     <string name="library_top_mixes_ai_not_configured_title">配置 AI 以生成合辑</string>
-    <string name="library_top_mixes_ai_not_configured_desc">请先配置 AI，以便 Heliox Player 为你准备专属合辑</string>
+    <string name="library_top_mixes_ai_not_configured_desc">请先配置 AI，以便 Vengeance Player 为你准备专属合辑</string>
     <string name="library_top_mixes_no_recent_history_title">暂无近期播放合辑</string>
     <string name="library_top_mixes_no_recent_history">播放更多歌曲后刷新，即可基于听歌历史生成 AI 合辑</string>
     <string name="library_top_mixes_no_valid_mixes">AI 未能根据你的近期播放历史生成可播放的合辑</string>
@@ -621,7 +621,7 @@
     <string name="playlist_cover_update_failed">无法更新歌单封面</string>
     <string name="cast">投屏</string>
     <string name="cast_devices">投屏设备</string>
-    <string name="cast_sheet_subtitle">选择 Heliox Player 的播放设备</string>
+    <string name="cast_sheet_subtitle">选择 Vengeance Player 的播放设备</string>
     <string name="cast_available_devices">可用设备</string>
     <string name="cast_searching_devices">正在搜索设备</string>
     <string name="cast_no_devices">未找到投屏设备</string>
@@ -635,7 +635,7 @@
     <string name="start_mix">播放合辑</string>
     <string name="widget_pause">暂停</string>
     <string name="widget_previous">上一首</string>
-    <string name="widget_tap_to_open">点击打开 Heliox Player</string>
+    <string name="widget_tap_to_open">点击打开 Vengeance Player</string>
     <string name="widget_insights_title">听歌偏好</string>
     <string name="widget_recommendations">为你推荐</string>
     <string name="widget_listening_time_empty">暂无听歌时长</string>
@@ -690,7 +690,7 @@
     <string name="app_icon_available">可用图标</string>
     <string name="app_icon_builtin">内置</string>
     <string name="app_icon_community">社区图标</string>
-    <string name="app_icon_builtin_description">Heliox Player 原创图标</string>
+    <string name="app_icon_builtin_description">Vengeance Player 原创图标</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">社区图标由用户创建，可能会随时间有所变动</string>
     <plurals name="app_icon_count">
@@ -722,7 +722,7 @@
     <string name="custom_background_adjustments_description">调整参数将同时作用于两处预览</string>
     <string name="custom_background_blur_value">%1$d dp</string>
     <string name="custom_background_scale_value">%1$d%%</string>
-    <string name="custom_background_permission_error">Heliox Player 无法保持对此图片的访问权限</string>
+    <string name="custom_background_permission_error">Vengeance Player 无法保持对此图片的访问权限</string>
     <string name="custom_background_permission_cleanup_error">无法释放原图片的访问权限</string>
     <string name="player_background_style_v8_v9_desc">不适用于 V8 和 V9 播放器样式</string>
     <string name="disable_animations">禁用动画效果</string>
@@ -775,7 +775,7 @@
     <string name="eq_screen_subtitle">打造契合耳朵与设备的专属听感</string>
     <string name="eq_sound_shaping_on">音效微调已开启</string>
     <string name="eq_sound_shaping_off">音效微调已关闭</string>
-    <string name="eq_enable_description">将这些音效控制应用于 Heliox Player 播放</string>
+    <string name="eq_enable_description">将这些音效控制应用于 Vengeance Player 播放</string>
     <string name="eq_basic">基础</string>
     <string name="eq_advanced">高级</string>
     <string name="eq_basic_description">快捷预设与基础音调调节</string>
@@ -832,12 +832,12 @@
     <string name="ai_content_filter_updated">AI 频道列表已更新</string>
     <string name="ai_content_filter_update_failed">无法更新 AI 频道列表，将继续使用原有的列表</string>
     <string name="account_integrations_summary">Discord、Last.fm、Libre.fm、ListenBrainz</string>
-    <string name="discord_login_description">通过 OAuth 连接你的 Discord 账号，以便 Heliox Player 发布丰富的实时播放状态</string>
+    <string name="discord_login_description">通过 OAuth 连接你的 Discord 账号，以便 Vengeance Player 发布丰富的实时播放状态</string>
     <string name="discord_open_authorization">打开 Discord 授权页面</string>
     <string name="discord_waiting_for_authorization">正在等待 Discord 授权…</string>
     <string name="discord_authorization_success">Discord 账号已连接</string>
     <string name="discord_authorization_failed">Discord 授权失败</string>
-    <string name="discord_account_ready">Heliox Player 已准备就绪，将为你的听歌活动发布播放状态</string>
+    <string name="discord_account_ready">Vengeance Player 已准备就绪，将为你的听歌活动发布播放状态</string>
     <string name="discord_reauthorize_required_title">Discord 登录会话已过期</string>
     <string name="discord_reauthorize_required_description">需要重新完成 Discord 授权后才能显示播放状态</string>
     <string name="discord_reauthorize_action">重新授权</string>
@@ -885,7 +885,7 @@
     <string name="discord_image_artist_artwork">艺人图片</string>
     <string name="discord_image_album_artwork">专辑封面</string>
     <string name="support_development_title">支持项目开发</string>
-    <string name="support_development_message">如果 Heliox Player 已经成为你日常听歌的一部分，欢迎加入我们的 Discord 社区或在 GitHub 上点亮 Star 来支持本项目。</string>
+    <string name="support_development_message">如果 Vengeance Player 已经成为你日常听歌的一部分，欢迎加入我们的 Discord 社区或在 GitHub 上点亮 Star 来支持本项目。</string>
     <string name="support_development_donate">捐赠支持开发</string>
     <string name="support_development_star">在 GitHub 点亮 Star</string>
     <string name="later">以后再说</string>
@@ -914,12 +914,12 @@
     <string name="download_failed_state">下载失败</string>
     <string name="search_downloads">搜索下载内容</string>
     <string name="no_matching_downloads">未找到匹配的下载项</string>
-    <string name="onboarding_welcome_title">欢迎使用 Heliox Player</string>
+    <string name="onboarding_welcome_title">欢迎使用 Vengeance Player</string>
     <string name="onboarding_welcome_subtitle">在开始听歌前，请完成播放设置、本地音乐接入及必要的权限配置</string>
     <string name="onboarding_permissions_title">权限检查</string>
     <string name="onboarding_permissions_subtitle">仅授予你目前所需的权限即可。你可以直接继续，并在日后随时进行授权</string>
     <string name="onboarding_community_title">保持联系</string>
-    <string name="onboarding_community_subtitle">关注开发进展、反馈问题或支持 Heliox Player</string>
+    <string name="onboarding_community_subtitle">关注开发进展、反馈问题或支持 Vengeance Player</string>
     <string name="onboarding_finish">开始听歌</string>
     <string name="onboarding_gms_variant">GMS 版本</string>
     <string name="onboarding_foss_variant">FOSS 版本</string>
@@ -931,17 +931,17 @@
     <string name="onboarding_permission_notifications_title">通知权限</string>
     <string name="onboarding_permission_notifications_desc">在通知栏中显示播放控制与音乐活动</string>
     <string name="onboarding_permission_device_audio_capture_title">端侧音频识别</string>
-    <string name="onboarding_permission_device_audio_capture_desc">无需麦克风即可识别其他应用中播放的音乐。Android 每次都会弹窗询问屏幕和音频捕获授权，Heliox Player 将仅处理音频数据</string>
+    <string name="onboarding_permission_device_audio_capture_desc">无需麦克风即可识别其他应用中播放的音乐。Android 每次都会弹窗询问屏幕和音频捕获授权，Vengeance Player 将仅处理音频数据</string>
     <string name="onboarding_permission_bluetooth_connect_title">蓝牙音频连接</string>
     <string name="onboarding_permission_bluetooth_connect_desc">连接附近的蓝牙音频设备以进行播放</string>
     <string name="onboarding_permission_network_title">网络访问</string>
     <string name="onboarding_permission_network_desc">用于在线播放音乐、加载封面以及获取在线应用内容</string>
     <string name="onboarding_permission_playback_service_title">后台播放服务</string>
-    <string name="onboarding_permission_playback_service_desc">当 Heliox Player 处于后台时，保证音乐能够稳定无中断播放</string>
+    <string name="onboarding_permission_playback_service_desc">当 Vengeance Player 处于后台时，保证音乐能够稳定无中断播放</string>
     <string name="onboarding_permission_audio_settings_title">音频设置与触觉反馈</string>
     <string name="onboarding_permission_audio_settings_desc">用于调节播放音频行为并提供轻微的触觉震动反馈</string>
     <string name="onboarding_permission_app_installation_title">应用安装权限</string>
-    <string name="onboarding_permission_app_installation_desc">允许在 Heliox Player 内直接安装下载好的 APK 更新包</string>
+    <string name="onboarding_permission_app_installation_desc">允许在 Vengeance Player 内直接安装下载好的 APK 更新包</string>
     <string name="onboarding_permission_bluetooth_scan_title">蓝牙扫描</string>
     <string name="onboarding_permission_bluetooth_scan_desc">发现 Cast 投屏设备与附近的播放设备</string>
     <string name="onboarding_community_github_desc">为仓库点亮 Star 并关注版本更新</string>
@@ -998,7 +998,7 @@
     <string name="scheduled_backup_enabled_description">将根据下方设定的周期自动执行备份</string>
     <string name="scheduled_backup_disabled_description">自动备份已暂停</string>
     <string name="scheduled_backup_frequency">备份周期</string>
-    <string name="scheduled_backup_frequency_description">选择 Heliox Player 创建备份的频率</string>
+    <string name="scheduled_backup_frequency_description">选择 Vengeance Player 创建备份的频率</string>
     <string name="scheduled_backup_daily">每天</string>
     <string name="scheduled_backup_weekly">每周</string>
     <string name="scheduled_backup_monthly">每月</string>
@@ -1012,7 +1012,7 @@
     <string name="scheduled_backup_directory_saved">备份目录已保存</string>
     <string name="scheduled_backup_load_failed">无法加载计划自动备份设置</string>
     <string name="scheduled_backup_update_failed">无法保存计划自动备份设置</string>
-    <string name="gatekeeper_connection_blocked">连接已被 Heliox Player Remote 拒绝。当前应用未能通过官方 Heliox Player 构建验证。请从 https://github.com/VengeanceUtilities/VengeancePlayer 或 https://discord.gg/JKddehtTKT 获取官方构建版本</string>
+    <string name="gatekeeper_connection_blocked">连接已被 Vengeance Player Remote 拒绝。当前应用未能通过官方 Vengeance Player 构建验证。请从 https://github.com/VengeanceUtilities/VengeancePlayer 或 https://discord.gg/JKddehtTKT 获取官方构建版本</string>
     <plurals name="widget_total_plays">
         <item quantity="other">%d 次播放</item>
     </plurals>

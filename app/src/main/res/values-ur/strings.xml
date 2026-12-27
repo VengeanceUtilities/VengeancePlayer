@@ -56,7 +56,7 @@
     <string name="library_top_mixes_refresh">آمیزہ گیت کو تازہ کریں</string>
     <string name="library_top_mixes_configure_ai">مصنوعی ذہانت کی تشکیل کریں</string>
     <string name="library_top_mixes_ai_not_configured_title">مصنوعی ذہانت کی آمیزہ گیت تعمیر کرنے کے لئے تشکیل کریں</string>
-    <string name="library_top_mixes_ai_not_configured_desc">‫زاتی امیزہ گیت کو تیار کرنے کے لئے Heliox Player کو مصنوعی ذہانت کی تشکیل ضروری ہے۔</string>
+    <string name="library_top_mixes_ai_not_configured_desc">‫زاتی امیزہ گیت کو تیار کرنے کے لئے Vengeance Player کو مصنوعی ذہانت کی تشکیل ضروری ہے۔</string>
     <string name="library_top_mixes_no_recent_history_title">کوئ حالیہ آمیزہ گیت نہیں</string>
     <string name="library_top_mixes_no_recent_history">مزید گیت سنیں پھر تازہ کر کے حالیہ سرگزشت سے مصنوعی ذہانت آمیزہ گیت تیار کریں۔</string>
     <string name="library_top_mixes_no_valid_mixes">آپکی حالیہ سرگزشت سے مصنوعی ذہانت کوئ امیزہ گیت تیار نہیں کر سکا۔</string>
@@ -107,7 +107,7 @@
     <string name="retry">دوبارہ کوشش کریں</string>
     <string name="cast">براہ راست</string>
     <string name="cast_devices">اختراع آلہ پر براہ راست کریں</string>
-    <string name="cast_sheet_subtitle">‫طے کریں کہ Heliox Player کہاں چلے</string>
+    <string name="cast_sheet_subtitle">‫طے کریں کہ Vengeance Player کہاں چلے</string>
     <string name="cast_available_devices">دستاب کردہ اختراع آلہ</string>
     <string name="cast_searching_devices">اختراع آلہ تلاش کی جا رہی ہیں</string>
     <string name="cast_no_devices">کوئ اختراع آلہ براہ راست کے لئے میسر نہیں</string>
@@ -126,7 +126,7 @@
     <string name="play">بجائیں</string>
     <string name="widget_pause">روکیں</string>
     <string name="widget_previous">پچھلا</string>
-    <string name="widget_tap_to_open">‫ادھر ضرب لگا کر Heliox Player کو کھولیں</string>
+    <string name="widget_tap_to_open">‫ادھر ضرب لگا کر Vengeance Player کو کھولیں</string>
     <string name="widget_insights_title">سننے کی بصیرت</string>
     <string name="widget_recommendations">شفاعات</string>
     <string name="widget_listening_time_empty">سنا گیا وقت ابھی موجود نہیں</string>
@@ -394,7 +394,7 @@
     <string name="blur">دھندلاوٹ</string>
     <string name="contrast">مقابلہ رنگ</string>
     <string name="brightness">چمک دمک</string>
-    <string name="archivetune_canvas">‫Heliox Player کینوس</string>
+    <string name="archivetune_canvas">‫Vengeance Player کینوس</string>
     <string name="archivetune_canvas_desc">‫سنتے دوران البم کی تصویر کو حرکت پذیر کیرں</string>
     <string name="player_background_style_v8_v9_desc">‫V8 اور V9 طرز سازندہ میں دستیاب نہیں</string>
     <string name="show_button1_description">ڈسکورڈ رچ پریژنس کے پہلے رکمے کی رؤیت کو تبدیل کریں</string>
@@ -530,7 +530,7 @@
     <string name="app_icon_available">دستیاب کردہ تصاویر</string>
     <string name="app_icon_builtin">تعمیر شدہ</string>
     <string name="app_icon_community">سماجی تصویر</string>
-    <string name="app_icon_builtin_description">‫Heliox Player کی اصل تصویر</string>
+    <string name="app_icon_builtin_description">‫Vengeance Player کی اصل تصویر</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">سماجی تصویرات صارفین کی جانب سے بنائ جاتیں ہیں اور وقت کے ساتھ بدل سکتی ہیں۔</string>
     <plurals name="app_icon_count">
@@ -596,12 +596,12 @@
     <string name="restore_failed">ذخیرے کو بحال کرنے میں ناکام</string>
     <string name="discord_integration">ڈسکورڈ کا انضمام</string>
     <string name="account_integrations_summary">ڈسکورڈ، Last.fm، Libre.fm،ListenBrainz</string>
-    <string name="discord_login_description">‫اپنے Discord اکاؤنٹ کو OAuth کے ذریعے سے وصل میں لائیں تاکہ Heliox Player رچ پریزنس (Rich Presence) کو شائع کر سکے۔</string>
+    <string name="discord_login_description">‫اپنے Discord اکاؤنٹ کو OAuth کے ذریعے سے وصل میں لائیں تاکہ Vengeance Player رچ پریزنس (Rich Presence) کو شائع کر سکے۔</string>
     <string name="discord_open_authorization">ڈسکورڈ سے اجازت لیں</string>
     <string name="discord_waiting_for_authorization">ڈسکورڈ کی اجازت ملنے کا انتظار کر رہا ہے...</string>
     <string name="discord_authorization_success">ڈسکورڈ اکاؤنٹ وصل ہوا</string>
     <string name="discord_authorization_failed">ڈسکورڈ سے اجازت ملنا ناکام</string>
-    <string name="discord_account_ready">‫Heliox Player آپکی سننے کی محفل کو رچ پریزنس کے ذریعے شائع کرنے کے لئے تیار ہے۔</string>
+    <string name="discord_account_ready">‫Vengeance Player آپکی سننے کی محفل کو رچ پریزنس کے ذریعے شائع کرنے کے لئے تیار ہے۔</string>
     <string name="discord_reauthorize_required_title">ڈسکورڈ سشن کا میعاد ختم ہو چکا ہے</string>
     <string name="discord_reauthorize_required_description">ڈسکورڈ کی دوبارہ اجازت ملنے تک رچ پریزنس دکھایا نہیں جا سکتا۔</string>
     <string name="discord_reauthorize_action">دوبارہ اجازت دیں</string>
@@ -695,7 +695,7 @@
     <string name="target_language">ہدف شدہ زبان</string>
     <string name="close_dialog">بند کریں</string>
     <string name="support_development_title">ترقی کا سہارا بنیں</string>
-    <string name="support_development_message">اگر Heliox Player نے آپ کی روزمرہ موسیقی میں جگہ بنا لی ہے، تو آپ ہماری Discord کمیونٹی میں شامل ہو کر یا GitHub پر ستارہ دے کر اس منصوبے کی حمایت کر سکتے ہیں۔</string>
+    <string name="support_development_message">اگر Vengeance Player نے آپ کی روزمرہ موسیقی میں جگہ بنا لی ہے، تو آپ ہماری Discord کمیونٹی میں شامل ہو کر یا GitHub پر ستارہ دے کر اس منصوبے کی حمایت کر سکتے ہیں۔</string>
     <string name="support_development_donate">عطیہ کرکے ترقی کا وسیلہ بنیں</string>
     <string name="support_development_star">گٹ ہب پر ستارہ دیں</string>
     <string name="later">بعد میں</string>
@@ -766,13 +766,13 @@
     <string name="custom_background_adjustments_description">دونوں پس منظر میں تصویر کو ترتیب دیں۔</string>
     <string name="custom_background_blur_value">%1$d dp</string>
     <string name="custom_background_scale_value">%%%1$d</string>
-    <string name="custom_background_permission_error">‫Heliox Player اس تصویر تک رسائی نہیں رکھ سکا۔</string>
+    <string name="custom_background_permission_error">‫Vengeance Player اس تصویر تک رسائی نہیں رکھ سکا۔</string>
     <string name="enable_megalobiz_lyrics">‫Megalobiz کے کلمات کو فعل کریں</string>
     <string name="eq_screen_subtitle">نشر کو اپنے کانوں اور سازو سامان کے مطابق ڈھالیں</string>
     <string name="eq_sound_shaping_on">سمعی ڈھالنا فعل ہے</string>
     <string name="eq_sound_shaping_off">سمعی ڈھالنا غیر فعل ہے</string>
     <string name="custom_background_permission_cleanup_error">پچھلی تصویر تک رسائی خلاصی نہیں ہو سکی۔</string>
-    <string name="eq_enable_description">‫ان ترتیبات کو Heliox Player کے سازندہ پر لاگو کرتا ہے</string>
+    <string name="eq_enable_description">‫ان ترتیبات کو Vengeance Player کے سازندہ پر لاگو کرتا ہے</string>
     <string name="eq_basic">بنیادی</string>
     <string name="eq_advanced">مقدم</string>
     <string name="eq_basic_description">فوری پیش تنطیمات اور کشادہ تشکیل سٰر</string>
@@ -790,9 +790,9 @@
     <string name="eq_midrange">مڈرینج</string>
     <string name="eq_treble">ٹریبل</string>
     <string name="eq_bands_description">آلہ کے ہر ظاہر شدہ تعدد بینڈ کو مرتب کیا جائے</string>
-    <string name="update_notification_text">‫%s Heliox Player اب دستیاب ہے‬</string>
-    <string name="permissions_title">‫Heliox Player کو بہترین کام کرنے کی اجازت دیں</string>
-    <string name="onboarding_welcome_title">‫Heliox Player میں خوش آمدید</string>
+    <string name="update_notification_text">‫%s Vengeance Player اب دستیاب ہے‬</string>
+    <string name="permissions_title">‫Vengeance Player کو بہترین کام کرنے کی اجازت دیں</string>
+    <string name="onboarding_welcome_title">‫Vengeance Player میں خوش آمدید</string>
     <string name="eq_signal">اشارہ</string>
     <string name="eq_signal_description">پیداوار لیولوں پر کنٹرول اور کترن سے تحفظ</string>
     <string name="eq_output_gain_description">تساوی ساز کی آخری پیداوار کو کاٹیں یا توسیع کریں</string>
@@ -882,7 +882,7 @@
     <string name="onboarding_permissions_title">اجازتوں کی نظر ثانی کریں</string>
     <string name="onboarding_permissions_subtitle">صرف اس کی اجازت دیں جو آپ ابھی چاہتے ہیں۔ آپ آگے بڑھ سکتے ہیں اور اجازتیں بعد میں دے سکتے ہیں۔</string>
     <string name="onboarding_community_title">جڑے رہییے</string>
-    <string name="onboarding_community_subtitle">‫تعمیر سے تعاقب میں رہیں، مسئلوں کی اگاہی دیں یا Heliox Player کی حمایت کریں۔</string>
+    <string name="onboarding_community_subtitle">‫تعمیر سے تعاقب میں رہیں، مسئلوں کی اگاہی دیں یا Vengeance Player کی حمایت کریں۔</string>
     <string name="onboarding_finish">سننا جاری کریں</string>
     <string name="onboarding_gms_variant">GMS نسخہ</string>
     <string name="onboarding_foss_variant">FOSS نسخہ</string>
@@ -894,17 +894,17 @@
     <string name="onboarding_permission_notifications_title">اطلاعات</string>
     <string name="onboarding_permission_notifications_desc">اطلاعات کے چھاؤ میں نشر کی ترتیبات اور موسیقی کی سرگرمی دکھائ جائے۔</string>
     <string name="onboarding_permission_device_audio_capture_title">الہ پر موجود سمعی شناخت</string>
-    <string name="onboarding_permission_device_audio_capture_desc">‫مائکروفون استعمال کئے بغیر دوسرے ایپوں میں چلنے والی موسیقی کی شناخت کی جائے۔ Android سکرین اور سمعی کی تسخیر کی منضوری ہر دفعہ مانگتا ہے، Heliox Player صرف سمعی کا استعمال کرتا ہے۔</string>
+    <string name="onboarding_permission_device_audio_capture_desc">‫مائکروفون استعمال کئے بغیر دوسرے ایپوں میں چلنے والی موسیقی کی شناخت کی جائے۔ Android سکرین اور سمعی کی تسخیر کی منضوری ہر دفعہ مانگتا ہے، Vengeance Player صرف سمعی کا استعمال کرتا ہے۔</string>
     <string name="onboarding_permission_bluetooth_connect_title">بلوٹوتھ سمعی کا رابطہ</string>
     <string name="onboarding_permission_bluetooth_connect_desc">نشر کے لئے قریبی بلوٹوتھ کے سمعی آلہ پر جڑا جائے۔</string>
     <string name="onboarding_permission_network_title">نیٹورک تک رسائ</string>
     <string name="onboarding_permission_network_desc">موسیقی کی نشر کی جائے ، تصویر کو لادا جائے اور مربوط ایپ کے مواد کو دیکھا جائے۔</string>
     <string name="onboarding_permission_playback_service_title">پس منظر پر نشر</string>
-    <string name="onboarding_permission_playback_service_desc">‫Heliox Player کے پس منطر پر ہونے پر موسیقی کو وثوق سے چلایا جاتا رہے۔</string>
+    <string name="onboarding_permission_playback_service_desc">‫Vengeance Player کے پس منطر پر ہونے پر موسیقی کو وثوق سے چلایا جاتا رہے۔</string>
     <string name="onboarding_permission_audio_settings_title">سمعی کی تنظیمات اور گڈمڈ</string>
     <string name="onboarding_permission_audio_settings_desc">نشر کے سمعی کے طرز عمل کو ترتیب دیں اور حلکہ ضرب فیڈ بیک فراہم کریں۔</string>
     <string name="onboarding_permission_app_installation_title">ایپ کی تنصیب</string>
-    <string name="onboarding_permission_app_installation_desc">‫ڈاؤنلوڈ کردہ APK بیش رفت کو Heliox Player سے نصب کریں۔</string>
+    <string name="onboarding_permission_app_installation_desc">‫ڈاؤنلوڈ کردہ APK بیش رفت کو Vengeance Player سے نصب کریں۔</string>
     <string name="onboarding_permission_bluetooth_scan_title">بلوٹوٹھ کی پڑتال</string>
     <string name="onboarding_permission_bluetooth_scan_desc">براہ راست اور قریبی نشر آلات کو دریافت کریں۔</string>
     <string name="onboarding_community_github_desc">مخزن کو ستارہ دیں اور اشعات کا تعاقب کریں۔</string>
@@ -918,7 +918,7 @@
     <string name="playlist_suggestion_source_title">مجموعہ گیت کا نام</string>
     <string name="playlist_suggestion_source_content">مجموعہ گیت کا مواد</string>
     <string name="playlist_suggestion_source_both">مجموعہ گیت کا مواد و نام</string>
-    <string name="music_together">Heliox Player Music Together</string>
+    <string name="music_together">Vengeance Player Music Together</string>
     <string name="together_display_name">نمودار نام</string>
     <string name="together_display_name_placeholder">آپکا نام</string>
     <string name="together_port">سشن کی بندرگاہ</string>
@@ -986,11 +986,11 @@
     <string name="together_activity_error">‫تحریف: %1$s</string>
     <string name="got_it">ٹھیک ہے</string>
     <string name="together_dont_show_again">اس کو دوبارہ نہ دکھایا جائے</string>
-    <string name="together_welcome_title">‫Heliox Player Music Together میں خوش آمدید‬</string>
+    <string name="together_welcome_title">‫Vengeance Player Music Together میں خوش آمدید‬</string>
     <string name="together_activity_playback_state_changed">%1$s نے نشر کا ڈھنگ تبدیل کیا</string>
     <string name="together_welcome_body">‫Music Together متعدد آلات کو لائو سشن اشتراک کرنے دیتا ہے جس میں ہم آہنگ قطار اور نشر ہوتی ہے۔</string>
     <string name="together_welcome_host_title">سشن میزبان کریں</string>
-    <string name="together_welcome_host_body">‫شروع سشن کو ضرب دیں، پھر سشن کے ربط کا اشتراک کریں۔ Heliox Player کو میزبانی کے دورانیہ پس منظر میں کھلا رکھیں۔</string>
+    <string name="together_welcome_host_body">‫شروع سشن کو ضرب دیں، پھر سشن کے ربط کا اشتراک کریں۔ Vengeance Player کو میزبانی کے دورانیہ پس منظر میں کھلا رکھیں۔</string>
     <string name="together_welcome_join_title">کوئی دوسرے آلہ سے شامل ہوں</string>
     <string name="together_welcome_join_body">اشتراک شدہ ربط کو کھولیں، یا رمز ڈالیں اور شامل کو ضرب لگائیں۔ آپکی قطار اور نشر میزبان کی پیروی کرے گی۔</string>
     <string name="together_welcome_permissions_title">اجازات اور تحفظ</string>
@@ -1015,7 +1015,7 @@
     <string name="scheduled_backup_enabled_description">ذخیرے خودکاری سے نیچے دئے جدول کے مطابق چلتے ہیں۔</string>
     <string name="scheduled_backup_disabled_description">خودکار ذخیرے رکے ہوئے ہیں۔</string>
     <string name="scheduled_backup_frequency">ذخیرے کا جدول</string>
-    <string name="scheduled_backup_frequency_description">‫منتخب کریں کہ Heliox Player کب کب ذخیرہ بنائے۔</string>
+    <string name="scheduled_backup_frequency_description">‫منتخب کریں کہ Vengeance Player کب کب ذخیرہ بنائے۔</string>
     <string name="scheduled_backup_daily">روز</string>
     <string name="scheduled_backup_weekly">ہر ہفے</string>
     <string name="scheduled_backup_monthly">ہر مہینے</string>
@@ -1029,5 +1029,5 @@
     <string name="scheduled_backup_directory_saved">متبادل کی ڈائریکٹری محفوظ ہوئ</string>
     <string name="scheduled_backup_load_failed">جدول متبادل کی ترتیب لادی نہ جا سکیں</string>
     <string name="scheduled_backup_update_failed">جدول متبادل کی ترتیبات محفوظ نہ ہو سکیں</string>
-    <string name="gatekeeper_connection_blocked">‪‫‪‫Heliox Player Remote نے رابطہ مسدود کردیا۔ اس ایپ کی بطور آفیشل Heliox Player تعمیر تصدیق نہیں ہو سکی۔ آفیشل تعمیر https://github.com/VengeanceUtilities/VengeancePlayer یا https://discord.gg/JKddehtTKT سے نصب کریں۔</string>
+    <string name="gatekeeper_connection_blocked">‪‫‪‫Vengeance Player Remote نے رابطہ مسدود کردیا۔ اس ایپ کی بطور آفیشل Vengeance Player تعمیر تصدیق نہیں ہو سکی۔ آفیشل تعمیر https://github.com/VengeanceUtilities/VengeancePlayer یا https://discord.gg/JKddehtTKT سے نصب کریں۔</string>
 </resources>

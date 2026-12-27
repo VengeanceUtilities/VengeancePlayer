@@ -427,6 +427,12 @@ class AboutViewModel
                             emphasis = AboutLinkEmphasis.PRIMARY,
                         ),
                         AboutLinkUiModel(
+                            id = "website",
+                            iconResId = R.drawable.language,
+                            labelResId = R.string.about_content_desc_website,
+                            url = WebsiteUrl,
+                        ),
+                        AboutLinkUiModel(
                             id = "discord",
                             iconResId = R.drawable.discord,
                             labelResId = R.string.about_content_desc_discord,
@@ -540,6 +546,12 @@ class AboutViewModel
                     url = GitHubProfileUrl,
                 ),
                 AboutLinkUiModel(
+                    id = "website",
+                    iconResId = R.drawable.language,
+                    labelResId = R.string.about_content_desc_website,
+                    url = WebsiteUrl,
+                ),
+                AboutLinkUiModel(
                     id = "discord",
                     iconResId = R.drawable.discord,
                     labelResId = R.string.about_content_desc_discord,
@@ -558,6 +570,7 @@ class AboutViewModel
             const val DebugBuildBadge = "DEBUG"
             const val GitHubProfileUrl = "https://github.com/VengeanceUtilities"
             const val GitHubRepoUrl = "https://github.com/VengeanceUtilities/VengeancePlayer"
+            const val WebsiteUrl = "https://vengeanceutilities.de"
             const val DiscordInviteUrl = "https://discord.gg/JKddehtTKT"
             const val InstagramProfileUrl = "https://www.instagram.com/upperechelon.dev/"
             const val DeveloperAvatarUrl = "https://avatars.githubusercontent.com/u/73239226?v=4"

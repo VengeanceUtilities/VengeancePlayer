@@ -188,8 +188,8 @@ class App :
 
     private fun initializeCriticalSync() {
         startCanvasPolicy.start(applicationScope)
-        PaxsenixLyrics.setUserAgent("HelioxPlayer", BuildConfig.VERSION_NAME)
-        LrcRed.setUserAgent("HelioxPlayer", BuildConfig.VERSION_NAME)
+        PaxsenixLyrics.setUserAgent("VengeancePlayer", BuildConfig.VERSION_NAME)
+        LrcRed.setUserAgent("VengeancePlayer", BuildConfig.VERSION_NAME)
 
         val locale = Locale.getDefault()
         val languageTag = locale.toLanguageTag().replace("-Hant", "")

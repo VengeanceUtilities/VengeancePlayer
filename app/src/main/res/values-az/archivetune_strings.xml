@@ -106,7 +106,7 @@
     <string name="aod_customize_entry_desc">Daim aktiv player ekranını fərdiləşdirin</string>
     <string name="aod_customize_preview">Canlı önizləmə</string>
     <string name="aod_customize_mode_enabled">Canlı önizləmə</string>
-    <string name="aod_customize_mode_enabled_desc">Heliox Player-a həmişə aktiv pleyer ekranını göstərməyə icazə verin</string>
+    <string name="aod_customize_mode_enabled_desc">Vengeance Player-a həmişə aktiv pleyer ekranını göstərməyə icazə verin</string>
     <string name="aod_customize_visibility">Görünmə</string>
     <string name="aod_customize_show_thumbnail">Kiçik təsviri göstər</string>
     <string name="aod_customize_show_artist">İfaçını göstər</string>
@@ -138,7 +138,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Gecəyarısı Arxivi</string>
-    <string name="aod_customize_sample_artist">Heliox Ansamblı</string>
+    <string name="aod_customize_sample_artist">Vengeance Ansamblı</string>
     <string name="aod_customize_sample_album">Daimi Aktiv Sessiyalar</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>

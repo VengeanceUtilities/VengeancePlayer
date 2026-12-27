@@ -315,6 +315,17 @@ fun PlayerMenu(
         )
     }
 
+    var showQuickFxSheet by rememberSaveable {
+        mutableStateOf(false)
+    }
+    val quickFxState by playerConnection.quickFxState.collectAsState()
+
+    if (showQuickFxSheet) {
+        moe.rukamori.archivetune.ui.player.VengeanceQuickFxSheet(
+            onDismiss = { showQuickFxSheet = false },
+        )
+    }
+
     var showEqualizerDialog by rememberSaveable {
         mutableStateOf(false)
     }
@@ -475,6 +486,41 @@ fun PlayerMenu(
                             onDismiss()
                             playerBottomSheetState.collapseSoft()
                             navController.navigate("settings/music_together")
+                        },
+                    ),
+                )
+                val linkRepo =
+                    remember(context) {
+                        dagger.hilt.android.EntryPointAccessors
+                            .fromApplication(
+                                context.applicationContext,
+                                moe.rukamori.archivetune.link.VengeanceLinkEntryPoint::class.java,
+                            ).vengeanceLinkRepository()
+                    }
+                val isPcPaired = linkRepo.pairing.collectAsState().value.isConfigured
+                add(
+                    MenuAction(
+                        label = if (isPcPaired) "Send to PC" else "Vengeance Link",
+                        icon = R.drawable.link,
+                        active = isPcPaired,
+                        onClick = {
+                            if (isPcPaired) {
+                                val posMs = playerConnection.player.currentPosition
+                                coroutineScope.launch {
+                                    val res = linkRepo.sendTrackToPc(mediaMetadata, posMs)
+                                    val msg =
+                                        res.fold(
+                                            onSuccess = { "Sent \"${mediaMetadata.title}\" to PC" },
+                                            onFailure = { err -> err.message ?: "PC unreachable on Wi-Fi" },
+                                        )
+                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                }
+                                onDismiss()
+                            } else {
+                                onDismiss()
+                                playerBottomSheetState.collapseSoft()
+                                navController.navigate("settings/vengeance_link")
+                            }
                         },
                     ),
                 )
@@ -660,6 +706,18 @@ fun PlayerMenu(
                     supporting =
                         "x${formatMultiplier(playbackParameters.speed)} • x${formatMultiplier(playbackParameters.pitch)}",
                     onClick = { showPitchTempoDialog = true },
+                )
+                action(
+                    title = "Quick-FX",
+                    icon = R.drawable.bolt,
+                    supporting =
+                        if (quickFxState.isActive) {
+                            "${quickFxState.presetId.replace('_', ' ')} • ${String.format(java.util.Locale.US, "%.2fx", quickFxState.speed)}"
+                        } else {
+                            "Slowed + Reverb, Nightcore, Bass Aura"
+                        },
+                    tone = if (quickFxState.isActive) MenuRowTone.Active else MenuRowTone.Neutral,
+                    onClick = { showQuickFxSheet = true },
                 )
             }
         }

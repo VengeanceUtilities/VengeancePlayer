@@ -172,7 +172,7 @@ object VengeanceEqualizerPresets {
         listOf(
             PresetSpec(
                 id = "vengeance:bass",
-                displayName = "Heliox Bass",
+                displayName = "Vengeance Bass",
                 bandLevelsMb = listOf(600, 500, 400, 100, -100, -200, 0, 200, 400, 500),
             ),
             PresetSpec(

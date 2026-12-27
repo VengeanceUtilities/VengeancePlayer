@@ -266,6 +266,7 @@ fun Modifier.helioxLiquidGlass(
                 activeHazeState != null &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+        val opaqueBase = resolvedBase.copy(alpha = 1f)
         val backdropModifier =
             if (canUseHazeBackdrop && activeHazeState != null) {
                 val hazeInput = remember(activeHazeState) { HazeInput.Sources(activeHazeState) }
@@ -275,31 +276,33 @@ fun Modifier.helioxLiquidGlass(
                         UiSurfaceRole.CARD, UiSurfaceRole.SETTINGS_TILE -> if (isDark) 0.24f else 0.22f
                         UiSurfaceRole.SHEET -> if (isDark) 0.42f else 0.38f
                         UiSurfaceRole.DIALOG -> if (isDark) 0.46f else 0.42f
-                        UiSurfaceRole.PLAYER_OVERLAY -> if (isDark) 0.18f else 0.16f
+                        UiSurfaceRole.PLAYER_OVERLAY -> if (isDark) 0.16f else 0.12f
                     }
                 val tintTarget =
                     if (effectivePureBlack) {
                         Color.Black
+                    } else if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                        lerp(opaqueBase, resolvedAccent, if (isDark) 0.34f else 0.18f)
                     } else if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) {
-                        lerp(resolvedBase, palette.ambientDark, 0.35f)
+                        lerp(opaqueBase, palette.ambientDark, 0.35f)
                     } else {
-                        lerp(resolvedBase, resolvedAccent, if (isDark) 0.18f else 0.10f)
+                        lerp(opaqueBase, resolvedAccent, if (isDark) 0.18f else 0.10f)
                     }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val glassShape = remember(shape) { shape.toGlassRoundedShape() }
                     val glassStyle =
-                        remember(glassShape, tintTarget, tintAlpha, isDark) {
+                        remember(glassShape, tintTarget, tintAlpha, isDark, role) {
                             GlassStyle.clear.then {
                                 shape(glassShape)
                                 backgroundColor(tintTarget)
                                 tint(tintTarget.copy(alpha = tintAlpha))
-                                whitePoint(if (isDark) -0.06f else 0.08f)
+                                whitePoint(if (isDark) -0.04f else 0.08f)
                                 contrast(0f)
-                                chromaMultiplier(1.06f)
-                                specularIntensity(0.36f)
+                                chromaMultiplier(if (role == UiSurfaceRole.PLAYER_OVERLAY) 1.12f else 1.06f)
+                                specularIntensity(if (role == UiSurfaceRole.PLAYER_OVERLAY) 0.44f else 0.36f)
                                 edgeShadow(Color.Black.copy(alpha = if (isDark) 0.12f else 0.06f))
-                                ambientResponse(0.14f)
+                                ambientResponse(if (role == UiSurfaceRole.PLAYER_OVERLAY) 0.18f else 0.14f)
                                 lightPosition(Alignment.TopStart)
                                 chromaticAberrationStrength(0.14f)
                             }
@@ -492,15 +495,19 @@ fun Modifier.helioxLiquidGlass(
                         val tintTarget =
                             if (effectivePureBlack) {
                                 Color.Black
+                            } else if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                                lerp(opaqueBase, resolvedAccent, if (isDark) 0.36f else 0.20f)
                             } else if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) {
                                 palette.ambientDark
                             } else {
                                 resolvedAccent
                             }
                         val frostedTint =
-                            lerp(resolvedBase, tintTarget, if (isDark) 0.32f else 0.15f).copy(alpha = baseAlpha)
+                            lerp(opaqueBase, tintTarget, if (isDark) 0.35f else 0.16f).copy(alpha = baseAlpha)
                         val specularColor =
-                            if (usePresetAccent) {
+                            if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                                lerp(Color.White, resolvedAccent, 0.32f)
+                            } else if (usePresetAccent) {
                                 lerp(Color.White, resolvedAccent, 0.14f)
                             } else {
                                 palette.specularTint
@@ -509,9 +516,9 @@ fun Modifier.helioxLiquidGlass(
                             Brush.linearGradient(
                                 colors =
                                     listOf(
-                                        Color.White.copy(alpha = if (isDark) 0.13f else 0.32f),
-                                        specularColor.copy(alpha = if (isDark) 0.04f else 0.10f),
-                                        Color.Black.copy(alpha = if (isDark) 0.08f else 0.02f),
+                                        Color.White.copy(alpha = if (isDark) 0.14f else 0.32f),
+                                        specularColor.copy(alpha = if (isDark) 0.06f else 0.10f),
+                                        Color.Black.copy(alpha = if (isDark) 0.06f else 0.02f),
                                     ),
                                 start = Offset.Zero,
                                 end = Offset(widthPx, heightPx),
@@ -520,7 +527,11 @@ fun Modifier.helioxLiquidGlass(
                             Brush.linearGradient(
                                 colors =
                                     listOf(
-                                        Color.White.copy(
+                                        lerp(
+                                            Color.White,
+                                            resolvedAccent,
+                                            if (role == UiSurfaceRole.PLAYER_OVERLAY) 0.22f else 0f,
+                                        ).copy(
                                             alpha =
                                                 if (isDark) {
                                                     HelioxDesignTokens.Colors.GlassBorderHighlightDark
@@ -528,7 +539,16 @@ fun Modifier.helioxLiquidGlass(
                                                     0.80f
                                                 },
                                         ),
-                                        specularColor.copy(alpha = if (isDark) 0.18f else 0.28f),
+                                        specularColor.copy(
+                                            alpha =
+                                                if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                                                    0.34f
+                                                } else if (isDark) {
+                                                    0.18f
+                                                } else {
+                                                    0.28f
+                                                },
+                                        ),
                                         Color.Black.copy(alpha = if (isDark) 0.36f else 0.16f),
                                     ),
                                 start = Offset.Zero,
@@ -553,6 +573,41 @@ fun Modifier.helioxLiquidGlass(
                 }
             }
     }
+
+/**
+ * Resolves theme- and artwork-adapted (baseColor, accentColor) glass tint pairs for
+ * interactive overlays on the full-screen Player (bottom Queue/Lyrics/Sleep/Speaker bar,
+ * top action circles, codec badge, and transport controls).
+ */
+@Composable
+fun rememberPlayerGlassColors(
+    foreground: Color,
+    isHighlighted: Boolean = false,
+    highlightColor: Color? = null,
+): Pair<Color, Color> {
+    val colorScheme = MaterialTheme.colorScheme
+    val palette = LocalCoverGlassPalette.current
+    val tokens = LocalHelioxTokens.current
+    val usePresetAccent = tokens.activePreset != null && !tokens.activePreset.usesDynamicAlbumAccent
+    val themeAccent =
+        highlightColor
+            ?: when {
+                usePresetAccent -> tokens.accentPrimary
+                palette != CoverGlassPalette.Default -> palette.vibrantAccent
+                foreground != Color.White && foreground != Color.Black -> foreground
+                else -> colorScheme.primary
+            }
+    val darkAnchor =
+        when {
+            tokens.pureBlack -> Color(0xFF0A0A10)
+            !usePresetAccent && palette != CoverGlassPalette.Default -> palette.ambientDark
+            else -> tokens.cardSurface
+        }
+    val mixFraction = if (isHighlighted) 0.36f else 0.18f
+    val glassAlpha = if (isHighlighted) 0.36f else 0.20f
+    val baseTint = lerp(darkAnchor, themeAccent, mixFraction).copy(alpha = glassAlpha)
+    return remember(baseTint, themeAccent) { baseTint to themeAccent }
+}
 
 /**
  * Applies the active Heliox Player UI Surface Style (Matte, Glossy, or Liquid Glass)

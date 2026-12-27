@@ -185,9 +185,12 @@ import moe.rukamori.archivetune.ui.utils.highRes
 import moe.rukamori.archivetune.ui.utils.tvFocusIndicationOrNull
 import moe.rukamori.archivetune.ui.vengeance.AmbientMeshBackground
 import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
+import moe.rukamori.archivetune.ui.vengeance.HelioxTheme
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
+import moe.rukamori.archivetune.ui.vengeance.rememberPlayerGlassColors
 import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.rememberLowDataModeActive
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -476,6 +479,14 @@ fun PlayerTopActions(
         }
 
         PlayerDesignStyle.V4 -> {
+            val playerHazeState = LocalBackdropHazeState.current
+            val (glassBase, glassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val (likedBase, likedAccent) =
+                rememberPlayerGlassColors(
+                    foreground = textBackgroundColor,
+                    isHighlighted = currentSongLiked,
+                    highlightColor = if (currentSongLiked) MaterialTheme.colorScheme.error else null,
+                )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -502,8 +513,9 @@ fun PlayerTopActions(
                             .helioxSurface(
                                 shape = RoundedCornerShape(14.dp),
                                 role = UiSurfaceRole.PLAYER_OVERLAY,
-                                baseColor = textBackgroundColor.copy(alpha = 0.12f),
-                                accentColor = textBackgroundColor,
+                                baseColor = glassBase,
+                                accentColor = glassAccent,
+                                hazeState = playerHazeState,
                             ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -530,18 +542,9 @@ fun PlayerTopActions(
                             .helioxSurface(
                                 shape = RoundedCornerShape(14.dp),
                                 role = UiSurfaceRole.PLAYER_OVERLAY,
-                                baseColor =
-                                    if (currentSongLiked) {
-                                        MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
-                                    } else {
-                                        textBackgroundColor.copy(alpha = 0.12f)
-                                    },
-                                accentColor =
-                                    if (currentSongLiked) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        textBackgroundColor
-                                    },
+                                baseColor = likedBase,
+                                accentColor = likedAccent,
+                                hazeState = playerHazeState,
                             ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -594,8 +597,9 @@ fun PlayerTopActions(
                             .helioxSurface(
                                 shape = RoundedCornerShape(14.dp),
                                 role = UiSurfaceRole.PLAYER_OVERLAY,
-                                baseColor = textBackgroundColor.copy(alpha = 0.12f),
-                                accentColor = textBackgroundColor,
+                                baseColor = glassBase,
+                                accentColor = glassAccent,
+                                hazeState = playerHazeState,
                             ),
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -1524,6 +1528,10 @@ fun PlayerPlaybackControls(
         }
 
         PlayerDesignStyle.V4 -> {
+            val playerHazeState = LocalBackdropHazeState.current
+            val (v4GlassBase, v4GlassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val (v4ShuffleBase, v4ShuffleAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = shuffleModeEnabled)
+            val (v4RepeatBase, v4RepeatAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = repeatMode != Player.REPEAT_MODE_OFF)
             BoxWithConstraints(
                 modifier =
                     Modifier
@@ -1570,11 +1578,17 @@ fun PlayerPlaybackControls(
                                 playerConnection.player.shuffleModeEnabled = !shuffleModeEnabled
                             },
                             shape = RoundedCornerShape(smallRadius),
-                            color =
-                                textBackgroundColor.copy(
-                                    alpha = if (shuffleModeEnabled) 0.2f else 0.08f,
-                                ),
-                            modifier = Modifier.size(small),
+                            color = Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .size(small)
+                                    .helioxSurface(
+                                        shape = RoundedCornerShape(smallRadius),
+                                        role = UiSurfaceRole.PLAYER_OVERLAY,
+                                        baseColor = v4ShuffleBase,
+                                        accentColor = v4ShuffleAccent,
+                                        hazeState = playerHazeState,
+                                    ),
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -1585,7 +1599,7 @@ fun PlayerPlaybackControls(
                                     contentDescription = null,
                                     tint =
                                         textBackgroundColor.copy(
-                                            alpha = if (shuffleModeEnabled) 1f else 0.6f,
+                                            alpha = if (shuffleModeEnabled) 1f else 0.72f,
                                         ),
                                     modifier = Modifier.size(smallIcon),
                                 )
@@ -1608,8 +1622,9 @@ fun PlayerPlaybackControls(
                                     .helioxSurface(
                                         shape = RoundedCornerShape(largeRadius),
                                         role = UiSurfaceRole.PLAYER_OVERLAY,
-                                        baseColor = textBackgroundColor.copy(alpha = 0.15f),
-                                        accentColor = textBackgroundColor,
+                                        baseColor = v4GlassBase,
+                                        accentColor = v4GlassAccent,
+                                        hazeState = playerHazeState,
                                     ),
                         ) {
                             Box(
@@ -1691,8 +1706,9 @@ fun PlayerPlaybackControls(
                                     .helioxSurface(
                                         shape = RoundedCornerShape(largeRadius),
                                         role = UiSurfaceRole.PLAYER_OVERLAY,
-                                        baseColor = textBackgroundColor.copy(alpha = 0.15f),
-                                        accentColor = textBackgroundColor,
+                                        baseColor = v4GlassBase,
+                                        accentColor = v4GlassAccent,
+                                        hazeState = playerHazeState,
                                     ),
                         ) {
                             Box(
@@ -1724,11 +1740,17 @@ fun PlayerPlaybackControls(
                                 playerConnection.player.toggleRepeatMode()
                             },
                             shape = RoundedCornerShape(smallRadius),
-                            color =
-                                textBackgroundColor.copy(
-                                    alpha = if (repeatMode != Player.REPEAT_MODE_OFF) 0.2f else 0.08f,
-                                ),
-                            modifier = Modifier.size(small),
+                            color = Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .size(small)
+                                    .helioxSurface(
+                                        shape = RoundedCornerShape(smallRadius),
+                                        role = UiSurfaceRole.PLAYER_OVERLAY,
+                                        baseColor = v4RepeatBase,
+                                        accentColor = v4RepeatAccent,
+                                        hazeState = playerHazeState,
+                                    ),
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -1745,7 +1767,7 @@ fun PlayerPlaybackControls(
                                     contentDescription = null,
                                     tint =
                                         textBackgroundColor.copy(
-                                            alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.6f else 1f,
+                                            alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.72f else 1f,
                                         ),
                                     modifier = Modifier.size(smallIcon),
                                 )
@@ -3056,7 +3078,6 @@ private fun V8MetadataActions(
                 iconRes = R.drawable.more_vert,
                 contentDescription = stringResource(R.string.more_options),
                 foreground = foreground,
-                containerColor = foreground.copy(alpha = 0.16f),
                 iconSize = 24.dp,
                 onClick = onMenuClick,
             )
@@ -3064,7 +3085,8 @@ private fun V8MetadataActions(
                 iconRes = if (liked) R.drawable.favorite else R.drawable.favorite_border,
                 contentDescription = stringResource(R.string.action_like),
                 foreground = foreground,
-                containerColor = foreground.copy(alpha = 0.16f),
+                isHighlighted = liked,
+                highlightColor = if (liked) MaterialTheme.colorScheme.error else null,
                 iconSize = 26.dp,
                 onClick = onToggleLike,
             )
@@ -3077,15 +3099,32 @@ private fun V8ActionButton(
     iconRes: Int,
     contentDescription: String,
     foreground: Color,
-    containerColor: Color,
     iconSize: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
+    isHighlighted: Boolean = false,
+    highlightColor: Color? = null,
 ) {
+    val playerHazeState = LocalBackdropHazeState.current
+    val (glassBase, glassAccent) =
+        rememberPlayerGlassColors(
+            foreground = foreground,
+            isHighlighted = isHighlighted,
+            highlightColor = highlightColor,
+        )
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = containerColor,
-        modifier = Modifier.size(48.dp),
+        color = Color.Transparent,
+        modifier =
+            Modifier
+                .size(48.dp)
+                .helioxSurface(
+                    shape = CircleShape,
+                    role = UiSurfaceRole.PLAYER_OVERLAY,
+                    baseColor = glassBase,
+                    accentColor = glassAccent,
+                    hazeState = playerHazeState,
+                ),
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -3094,7 +3133,7 @@ private fun V8ActionButton(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = contentDescription,
-                tint = foreground,
+                tint = highlightColor ?: foreground,
                 modifier = Modifier.size(iconSize),
             )
         }
@@ -3185,16 +3224,21 @@ private fun V8QualityChip(
         remember(currentFormat.mimeType, currentFormat.codecs) {
             currentFormat.codecLabel()
         }
+    val playerHazeState = LocalBackdropHazeState.current
+    val (glassBase, glassAccent) = rememberPlayerGlassColors(foreground = foreground)
+    val chipShape = RoundedCornerShape(8.dp)
 
     Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = foreground.copy(alpha = 0.1f),
-        border =
-            androidx.compose.foundation.BorderStroke(
-                width = 1.dp,
-                color = foreground.copy(alpha = 0.13f),
+        shape = chipShape,
+        color = Color.Transparent,
+        modifier =
+            modifier.helioxSurface(
+                shape = chipShape,
+                role = UiSurfaceRole.PLAYER_OVERLAY,
+                baseColor = glassBase,
+                accentColor = glassAccent,
+                hazeState = playerHazeState,
             ),
-        modifier = modifier,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -3204,13 +3248,13 @@ private fun V8QualityChip(
             Icon(
                 painter = painterResource(R.drawable.graphic_eq),
                 contentDescription = null,
-                tint = foreground.copy(alpha = 0.72f),
+                tint = foreground.copy(alpha = 0.84f),
                 modifier = Modifier.size(15.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = foreground.copy(alpha = 0.72f),
+                color = foreground.copy(alpha = 0.84f),
                 maxLines = 1,
             )
         }
@@ -4299,6 +4343,7 @@ fun PlayerBackground(
     playerCustomBlur: Float,
     playerCustomContrast: Float,
     playerCustomBrightness: Float,
+    modifier: Modifier = Modifier,
 ) {
     val effectiveBlurRadius = blurRadius.coerceIn(0f, PlayerBackgroundMaxBlurRadius)
     val shouldApplyBlur = !disableBlur && effectiveBlurRadius > 0f
@@ -4313,7 +4358,7 @@ fun PlayerBackground(
     val backgroundThumbnailUrl = backgroundSwapState.displayUrl
     val styleAppliesBlur =
         effectiveBlurRadius > 0f && effectiveBlurRadius >= 0.5f
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         when (playerBackground) {
             PlayerBackgroundStyle.BLUR -> {
                 AnimatedContent(
@@ -4653,7 +4698,25 @@ fun PlayerBackground(
             }
 
             else -> {
-                // DEFAULT or other modes - no background
+                val themeAccent = HelioxTheme.tokens.accentPrimary
+                val coverAccent = LocalCoverGlassPalette.current.vibrantAccent
+                val washAccent =
+                    if (coverAccent != Color.White) coverAccent else themeAccent
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors =
+                                        listOf(
+                                            washAccent.copy(alpha = 0.14f),
+                                            Color.Transparent,
+                                            themeAccent.copy(alpha = 0.10f),
+                                        ),
+                                ),
+                            ),
+                )
             }
         }
     }

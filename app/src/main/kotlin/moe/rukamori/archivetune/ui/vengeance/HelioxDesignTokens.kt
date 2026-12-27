@@ -79,6 +79,14 @@ object HelioxDesignTokens {
         val CrimsonNight = Color(0xFFFF3D6E)
         val CrimsonRose = Color(0xFFFF6B8B)
         val DeepCrimson = Color(0xFF9F1239)
+        val ObsidianEmeraldBase = Color(0xFF050C09)
+        val ObsidianEmerald = Color(0xFF1EE89A)
+        val ObsidianEmeraldSecondary = Color(0xFF34D399)
+        val DeepEmerald = Color(0xFF059669)
+        val SolarAmberBase = Color(0xFF0C0804)
+        val SolarAmber = Color(0xFFFFB84D)
+        val SolarAmberSecondary = Color(0xFFF59E0B)
+        val DeepAmber = Color(0xFFB45309)
 
         val GlassSpecularWhite = Color(0xFFE6E6E6)
         const val GlassBorderAlphaDark = 0.08f
@@ -131,6 +139,7 @@ enum class HelioxThemePreset(
     val previewAccentB: Color,
     val usesDynamicAlbumAccent: Boolean,
     val usesPureBlack: Boolean,
+    val depthBase: Color = HelioxDesignTokens.Colors.DepthBackground,
 ) {
     LIQUID_DARK_PURPLE(
         id = "heliox_liquid_dark_purple",
@@ -188,6 +197,36 @@ enum class HelioxThemePreset(
         usesDynamicAlbumAccent = true,
         usesPureBlack = false,
     ),
+    OBSIDIAN_EMERALD(
+        id = "heliox_obsidian_emerald",
+        labelRes = R.string.heliox_preset_obsidian_emerald,
+        descriptionRes = R.string.heliox_preset_obsidian_emerald_desc,
+        primary = HelioxDesignTokens.Colors.ObsidianEmerald,
+        secondary = HelioxDesignTokens.Colors.ObsidianEmeraldSecondary,
+        tertiary = HelioxDesignTokens.Colors.DeepEmerald,
+        neutral = Color(0xFF091510),
+        previewBase = HelioxDesignTokens.Colors.ObsidianEmeraldBase,
+        previewAccentA = HelioxDesignTokens.Colors.ObsidianEmerald,
+        previewAccentB = HelioxDesignTokens.Colors.ObsidianEmeraldSecondary,
+        usesDynamicAlbumAccent = false,
+        usesPureBlack = false,
+        depthBase = HelioxDesignTokens.Colors.ObsidianEmeraldBase,
+    ),
+    SOLAR_AMBER(
+        id = "heliox_solar_amber",
+        labelRes = R.string.heliox_preset_solar_amber,
+        descriptionRes = R.string.heliox_preset_solar_amber_desc,
+        primary = HelioxDesignTokens.Colors.SolarAmber,
+        secondary = HelioxDesignTokens.Colors.SolarAmberSecondary,
+        tertiary = HelioxDesignTokens.Colors.DeepAmber,
+        neutral = Color(0xFF140E08),
+        previewBase = HelioxDesignTokens.Colors.SolarAmberBase,
+        previewAccentA = HelioxDesignTokens.Colors.SolarAmber,
+        previewAccentB = HelioxDesignTokens.Colors.SolarAmberSecondary,
+        usesDynamicAlbumAccent = false,
+        usesPureBlack = false,
+        depthBase = HelioxDesignTokens.Colors.SolarAmberBase,
+    ),
 }
 
 @Immutable
@@ -240,10 +279,10 @@ object HelioxThemePresets {
             dynamicTheme && !pureBlack -> HelioxThemePreset.DYNAMIC_ALBUM_ACCENT
             !dynamicTheme && useDarkTheme && pureBlack && customThemeColorValue == HelioxThemePreset.AMOLED_PURE.id ->
                 HelioxThemePreset.AMOLED_PURE
-            !dynamicTheme && useDarkTheme && !pureBlack && customThemeColorValue == HelioxThemePreset.LIQUID_DARK_PURPLE.id ->
-                HelioxThemePreset.LIQUID_DARK_PURPLE
-            !dynamicTheme && useDarkTheme && !pureBlack && customThemeColorValue == HelioxThemePreset.CRIMSON_NIGHT.id ->
-                HelioxThemePreset.CRIMSON_NIGHT
+            !dynamicTheme && useDarkTheme && !pureBlack ->
+                HelioxThemePreset.entries.firstOrNull {
+                    !it.usesDynamicAlbumAccent && !it.usesPureBlack && customThemeColorValue == it.id
+                }
             else -> null
         }
 

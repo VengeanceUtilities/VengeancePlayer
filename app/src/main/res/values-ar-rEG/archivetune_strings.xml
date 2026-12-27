@@ -117,7 +117,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">أرشيف منتصف الليل</string>
-    <string name="aod_customize_sample_artist">فرقة Heliox</string>
+    <string name="aod_customize_sample_artist">فرقة Vengeance</string>
     <string name="aod_customize_sample_album">جلسات الشاشة الدائمة</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
@@ -317,10 +317,10 @@
     <string name="storage_folder_selected_restart">اتحفظ مجلد التخزين. التطبيق هيقفل ويفتح تاني خلال 3 ثواني.</string>
     <string name="storage_folder_invalid">اختار مجلد صالح.</string>
     <string name="storage_folder_unsupported">المجلد ده مش متاح للاستخدام بواسطة التخزين المؤقت المدعوم بالملفات.</string>
-    <string name="storage_folder_not_writable">Heliox Player مش قادر يكتب ملفات التخزين المؤقت في المجلد ده.</string>
+    <string name="storage_folder_not_writable">Vengeance Player مش قادر يكتب ملفات التخزين المؤقت في المجلد ده.</string>
     <string name="storage_cache_cleared">اتمسحت الملفات المؤقتة.</string>
     <string name="storage_cache_clear_failed">معرفناش نمسح الملفات المؤقتة. اتأكد من صلاحية الوصول لكارت الميموري.</string>
-    <string name="storage_cache_clear_warning">سيب Heliox Player مفتوح لحد ما نخلص مسح ملفات التخزين المؤقت.</string>
+    <string name="storage_cache_clear_warning">سيب Vengeance Player مفتوح لحد ما نخلص مسح ملفات التخزين المؤقت.</string>
     <string name="sensitivity_percentage">%1$d%%</string>
     <string name="clear_song_cache_dialog">متأكد إنك عايز تمسح كل الأغاني المتخزنة مؤقتاً؟</string>
     <string name="clear_image_cache_dialog">متأكد إنك عايز تمسح كل الصور المتخزنة مؤقتاً؟</string>
@@ -528,7 +528,7 @@
     <string name="about_contributor_translation">ترجمة المساهمين</string>
     <string name="about_license">الترخيص</string>
     <string name="about_license_unknown">ترخيص غير معروف</string>
-    <string name="about_position_lead_dev">Heliox developer</string>
+    <string name="about_position_lead_dev">Vengeance Developer | UpperEchelon</string>
     <string name="about_position_developers">مطور | فريق</string>
     <string name="about_position_mo_agamy">إطار العمل الأساسي | Metrolist</string>
     <string name="about_position_zion_huang">مبتكر InnerTune · الأساس لـ Metrolist و ArchiveTune والتفرعات التانية</string>

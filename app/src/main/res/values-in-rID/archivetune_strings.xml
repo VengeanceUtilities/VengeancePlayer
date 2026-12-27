@@ -105,7 +105,7 @@
     <string name="aod_customize_entry_desc">Kustomisasi layar pemutar selalu aktif</string>
     <string name="aod_customize_preview">Pratinjau langsung</string>
     <string name="aod_customize_mode_enabled">Aktifkan Mode AOD</string>
-    <string name="aod_customize_mode_enabled_desc">Izinkan Heliox Player menampilkan layar pemutar selalu aktif</string>
+    <string name="aod_customize_mode_enabled_desc">Izinkan Vengeance Player menampilkan layar pemutar selalu aktif</string>
     <string name="aod_customize_visibility">Visibilitas</string>
     <string name="aod_customize_show_thumbnail">Tampilkan thumbnail</string>
     <string name="aod_customize_show_artist">Tampilkan artis</string>
@@ -137,7 +137,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Midnight Archive</string>
-    <string name="aod_customize_sample_artist">Heliox Ensemble</string>
+    <string name="aod_customize_sample_artist">Vengeance Ensemble</string>
     <string name="aod_customize_sample_album">Always On Sessions</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
@@ -216,7 +216,7 @@
     <string name="aod_customize_auto_start_screen_off">Tampilkan AOD saat layar mati</string>
     <string name="aod_customize_auto_start_screen_off_desc">Secara otomatis menampilkan layar ambien AOD saat layar mati selama pemutaran</string>
     <string name="aod_customize_screensaver_info_title">Screen Saver Sistem (AOD Pengecasan)</string>
-    <string name="aod_customize_screensaver_info_desc">Untuk mengaktifkan AOD secara otomatis saat mengisi daya atau terpasang di dok, buka Pengaturan Android &gt; Tampilan &gt; Screen saver lalu pilih Heliox Player.</string>
+    <string name="aod_customize_screensaver_info_desc">Untuk mengaktifkan AOD secara otomatis saat mengisi daya atau terpasang di dok, buka Pengaturan Android &gt; Tampilan &gt; Screen saver lalu pilih Vengeance Player.</string>
     <string name="retry_button">Coba lagi</string>
     <string name="top_music_videos">Video musik teratas</string>
     <string name="trending">Sedang tren</string>
@@ -397,10 +397,10 @@
     <string name="storage_folder_selected_restart">Folder penyimpanan disimpan. Aplikasi akan dimulai ulang dalam 3 detik.</string>
     <string name="storage_folder_invalid">Pilih folder yang valid.</string>
     <string name="storage_folder_unsupported">Folder ini tidak dapat digunakan oleh cache media berbasis file.</string>
-    <string name="storage_folder_not_writable">Heliox Player tidak dapat menulis file cache di folder ini.</string>
+    <string name="storage_folder_not_writable">Vengeance Player tidak dapat menulis file cache di folder ini.</string>
     <string name="storage_cache_cleared">Cache dibersihkan.</string>
     <string name="storage_cache_clear_failed">Cache tidak dapat dibersihkan. Periksa akses kartu SD.</string>
-    <string name="storage_cache_clear_warning">Tetap buka Heliox Player saat file cache sedang dihapus.</string>
+    <string name="storage_cache_clear_warning">Tetap buka Vengeance Player saat file cache sedang dihapus.</string>
     <string name="sensitivity_percentage">%1$d%%</string>
     <string name="clear_song_cache_dialog">Apakah Anda yakin ingin menghapus semua lagu yang di-cache?</string>
     <string name="clear_image_cache_dialog">Apakah Anda yakin ingin menghapus semua gambar yang di-cache?</string>
@@ -661,7 +661,7 @@
     <string name="about_contributor_translation">Kontributor Terjemahan</string>
     <string name="about_license">LICENSE</string>
     <string name="about_license_unknown">Lisensi tidak diketahui</string>
-    <string name="about_position_lead_dev">Heliox developer</string>
+    <string name="about_position_lead_dev">Vengeance Developer | UpperEchelon</string>
     <string name="about_position_developers">Pengembang | Tim</string>
     <string name="about_position_yuki">reze bodoh | Admin</string>
     <string name="about_position_mo_agamy">Framework Dasar | Metrolist</string>

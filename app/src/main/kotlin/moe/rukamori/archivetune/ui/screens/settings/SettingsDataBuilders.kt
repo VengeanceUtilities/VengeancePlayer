@@ -132,6 +132,15 @@ fun buildSettingsContent(
             accentColor = MaterialTheme.colorScheme.secondary,
             onClick = { navController.navigate("settings/integration") },
         )
+    val vengeanceLink =
+        SettingsItem(
+            key = "vengeance_link",
+            icon = painterResource(R.drawable.link),
+            title = "Vengeance Link",
+            subtitle = "LAN remote & 1-tap handoff with Vengeance Desktop",
+            accentColor = MaterialTheme.colorScheme.primary,
+            onClick = { navController.navigate("settings/vengeance_link") },
+        )
     val androidAuto =
         SettingsItem(
             key = "android_auto",
@@ -297,7 +306,7 @@ fun buildSettingsContent(
                 SettingsGroup(
                     key = "integration",
                     title = stringResource(R.string.integration),
-                    items = listOf(androidAuto, integration, modules, aiIntegration, internet),
+                    items = listOf(vengeanceLink, androidAuto, integration, modules, aiIntegration, internet),
                 ),
             )
             add(

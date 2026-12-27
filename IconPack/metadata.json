@@ -1,122 +1,52 @@
 [
   {
-    "Id": "584999",
-    "Name": "Sakura",
+    "Id": "101999",
+    "Name": "Vengeance Purple",
     "Author": "UpperEchelon",
     "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
     "Link": "",
-    "Source": "sakura_5847.png"
+    "Source": "vengeance_purple_101999.svg",
+    "BackgroundMode": "integrated",
+    "BackgroundColor": "#0A0A0F"
   },
   {
-    "Id": "104999",
-    "Name": "Marin Kitagawa",
+    "Id": "102999",
+    "Name": "Vengeance Crimson",
     "Author": "Vengeance Utilities",
     "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
     "Link": "",
-    "Source": "marin_kitagawa_heliox_104570.svg"
+    "Source": "vengeance_crimson_102999.svg",
+    "BackgroundMode": "integrated",
+    "BackgroundColor": "#12050B"
   },
   {
-    "Id": "950999",
-    "Name": "Frostwave - Japanese Winter",
-    "Author": "iVrx",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "frostwave_japanese_winter_950492.png"
-  },
-  {
-    "Id": "417999",
-    "Name": "Suzume",
-    "Author": "Viriix",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "suzume_heliox_417667.svg"
-  },
-  {
-    "Id": "152999",
-    "Name": "Sakura Retro",
-    "Author": "UpperEchelon",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "sakura_retro_152487.png"
-  },
-  {
-    "Id": "944999",
-    "Name": "pixelart",
+    "Id": "103999",
+    "Name": "Vengeance Jade",
     "Author": "Vengeance Utilities",
     "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
     "Link": "",
-    "Source": "pixelart_944391.png"
+    "Source": "vengeance_jade_103999.svg",
+    "BackgroundMode": "integrated",
+    "BackgroundColor": "#050C09"
   },
   {
-    "Id": "454999",
-    "Name": "Heliox Kanade",
-    "Author": "iVrx",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "heliox_kanade_454033.png"
-  },
-  {
-    "Id": "801999",
-    "Name": "Hatsune Miku",
-    "Author": "Viriix",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "hatsune_miku_801991.png"
-  },
-  {
-    "Id": "720999",
-    "Name": "Heliox Kawaii",
-    "Author": "UpperEchelon",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "heliox_kawaii_720714.png"
-  },
-  {
-    "Id": "207999",
-    "Name": "Depth",
+    "Id": "114999",
+    "Name": "Vengeance Amber",
     "Author": "Vengeance Utilities",
     "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
     "Link": "",
-    "Source": "depth_207115.png"
+    "Source": "vengeance_amber_104999.svg",
+    "BackgroundMode": "integrated",
+    "BackgroundColor": "#0C0804"
   },
   {
-    "Id": "692999",
-    "Name": "Neon Vibes",
-    "Author": "iVrx",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "neon_vibes_692860.png"
-  },
-  {
-    "Id": "712999",
-    "Name": "Heliox Sunset",
-    "Author": "Viriix",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "heliox_sunset_712543.png"
-  },
-  {
-    "Id": "955999",
-    "Name": "Minecraft",
-    "Author": "UpperEchelon",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "minecraft_955439.png"
-  },
-  {
-    "Id": "934999",
-    "Name": "Ramadhan",
+    "Id": "105999",
+    "Name": "Vengeance AMOLED",
     "Author": "Vengeance Utilities",
     "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
     "Link": "",
-    "Source": "ramadhan_934989.png"
-  },
-  {
-    "Id": "399999",
-    "Name": "Minecraft Sakura",
-    "Author": "iVrx",
-    "GitHubAuthorUrl": "https://github.com/VengeanceUtilities",
-    "Link": "",
-    "Source": "minecraft_sakura_399860.png"
+    "Source": "vengeance_amoled_105999.svg",
+    "BackgroundMode": "integrated",
+    "BackgroundColor": "#000000"
   }
 ]

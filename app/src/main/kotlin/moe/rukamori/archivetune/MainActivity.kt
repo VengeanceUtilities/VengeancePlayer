@@ -400,6 +400,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var appLanguageSettings: AppLanguageSettingsUseCases
 
+    @Inject
+    lateinit var vengeanceLinkRepository: moe.rukamori.archivetune.link.VengeanceLinkRepository
+
     private lateinit var navController: NavHostController
     private var pendingIntent: Intent? = null
     private var pendingDeepLinkQueue: Queue? = null
@@ -3051,6 +3054,12 @@ class MainActivity : ComponentActivity() {
 
         if (uri.scheme.equals("archivetune", ignoreCase = true) && authority == "login") {
             navController.navigate(buildLoginRoute(uri.getQueryParameter(LOGIN_URL_ARGUMENT)))
+            return
+        }
+
+        if (uri.scheme.equals("vengeance-link", ignoreCase = true) && authority == "pair") {
+            vengeanceLinkRepository.setPendingPairUri(uri.toString())
+            navController.navigate("settings/vengeance_link")
             return
         }
 

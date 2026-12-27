@@ -87,8 +87,10 @@ import moe.rukamori.archivetune.db.entities.formattedFileSize
 import moe.rukamori.archivetune.db.entities.formattedSampleRate
 import moe.rukamori.archivetune.models.ActiveOutputDevice
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
+import moe.rukamori.archivetune.ui.vengeance.rememberPlayerGlassColors
 import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -361,29 +363,33 @@ fun QueueCollapsedContentV2(
         ) {
             val buttonSize = 42.dp
             val iconSize = 24.dp
-            val borderColor = textBackgroundColor.copy(alpha = 0.35f)
+            val playerHazeState = LocalBackdropHazeState.current
+            val (glassBase, glassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val (sleepGlassBase, sleepGlassAccent) =
+                rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = sleepTimerEnabled)
+            val (repeatGlassBase, repeatGlassAccent) =
+                rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = repeatMode != Player.REPEAT_MODE_OFF)
+
+            val queueShape =
+                RoundedCornerShape(
+                    topStart = 50.dp,
+                    bottomStart = 50.dp,
+                    topEnd = 10.dp,
+                    bottomEnd = 10.dp,
+                )
 
             // Queue button
             Box(
                 modifier =
                     Modifier
                         .size(buttonSize)
-                        .clip(
-                            RoundedCornerShape(
-                                topStart = 50.dp,
-                                bottomStart = 50.dp,
-                                topEnd = 10.dp,
-                                bottomEnd = 10.dp,
-                            ),
-                        ).border(
-                            1.dp,
-                            borderColor,
-                            RoundedCornerShape(
-                                topStart = 50.dp,
-                                bottomStart = 50.dp,
-                                topEnd = 10.dp,
-                                bottomEnd = 10.dp,
-                            ),
+                        .clip(queueShape)
+                        .helioxSurface(
+                            shape = queueShape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = glassBase,
+                            accentColor = glassAccent,
+                            hazeState = playerHazeState,
                         ).clickable { onExpandQueue() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -401,8 +407,13 @@ fun QueueCollapsedContentV2(
                     Modifier
                         .size(buttonSize)
                         .clip(RoundedCornerShape(10.dp))
-                        .border(1.dp, borderColor, RoundedCornerShape(10.dp))
-                        .clickable { onSleepTimerClick() },
+                        .helioxSurface(
+                            shape = RoundedCornerShape(10.dp),
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = sleepGlassBase,
+                            accentColor = sleepGlassAccent,
+                            hazeState = playerHazeState,
+                        ).clickable { onSleepTimerClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedContent(
@@ -439,8 +450,13 @@ fun QueueCollapsedContentV2(
                     Modifier
                         .size(buttonSize)
                         .clip(RoundedCornerShape(10.dp))
-                        .border(1.dp, borderColor, RoundedCornerShape(10.dp))
-                        .clickable { onShowLyrics() },
+                        .helioxSurface(
+                            shape = RoundedCornerShape(10.dp),
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = glassBase,
+                            accentColor = glassAccent,
+                            hazeState = playerHazeState,
+                        ).clickable { onShowLyrics() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -451,27 +467,26 @@ fun QueueCollapsedContentV2(
                 )
             }
 
+            val repeatShape =
+                RoundedCornerShape(
+                    topStart = 10.dp,
+                    bottomStart = 10.dp,
+                    topEnd = 50.dp,
+                    bottomEnd = 50.dp,
+                )
+
             // Repeat mode button
             Box(
                 modifier =
                     Modifier
                         .size(buttonSize)
-                        .clip(
-                            RoundedCornerShape(
-                                topStart = 10.dp,
-                                bottomStart = 10.dp,
-                                topEnd = 50.dp,
-                                bottomEnd = 50.dp,
-                            ),
-                        ).border(
-                            1.dp,
-                            borderColor,
-                            RoundedCornerShape(
-                                topStart = 10.dp,
-                                bottomStart = 10.dp,
-                                topEnd = 50.dp,
-                                bottomEnd = 50.dp,
-                            ),
+                        .clip(repeatShape)
+                        .helioxSurface(
+                            shape = repeatShape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = repeatGlassBase,
+                            accentColor = repeatGlassAccent,
+                            hazeState = playerHazeState,
                         ).clickable {
                             if (enableHapticFeedback) {
                                 view.performHapticFeedback(
@@ -868,6 +883,11 @@ fun QueueCollapsedContentV4(
         ) {
             val buttonSize = 48.dp
             val iconSize = 22.dp
+            val playerHazeState = LocalBackdropHazeState.current
+            val (glassBase, glassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val (sleepGlassBase, sleepGlassAccent) =
+                rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = sleepTimerEnabled)
+            val v4Shape = RoundedCornerShape(16.dp)
 
             // Queue button (pill)
             Box(
@@ -875,9 +895,14 @@ fun QueueCollapsedContentV4(
                     Modifier
                         .height(buttonSize)
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(textBackgroundColor.copy(alpha = 0.1f))
-                        .clickable { onExpandQueue() },
+                        .clip(v4Shape)
+                        .helioxSurface(
+                            shape = v4Shape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = glassBase,
+                            accentColor = glassAccent,
+                            hazeState = playerHazeState,
+                        ).clickable { onExpandQueue() },
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
@@ -909,12 +934,12 @@ fun QueueCollapsedContentV4(
                     Modifier
                         .size(buttonSize)
                         .clip(CircleShape)
-                        .background(
-                            if (sleepTimerEnabled) {
-                                textBackgroundColor.copy(alpha = 0.2f)
-                            } else {
-                                textBackgroundColor.copy(alpha = 0.1f)
-                            },
+                        .helioxSurface(
+                            shape = CircleShape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = sleepGlassBase,
+                            accentColor = sleepGlassAccent,
+                            hazeState = playerHazeState,
                         ).clickable { onSleepTimerClick() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -954,9 +979,14 @@ fun QueueCollapsedContentV4(
                     Modifier
                         .height(buttonSize)
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(textBackgroundColor.copy(alpha = 0.1f))
-                        .clickable { onShowLyrics() },
+                        .clip(v4Shape)
+                        .helioxSurface(
+                            shape = v4Shape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = glassBase,
+                            accentColor = glassAccent,
+                            hazeState = playerHazeState,
+                        ).clickable { onShowLyrics() },
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
@@ -1017,10 +1047,22 @@ fun QueueCollapsedContentV7(
                     modifier = Modifier.size(24.dp),
                 )
             }
+            val v7HazeState = LocalBackdropHazeState.current
+            val (v7GlassBase, v7GlassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val v7PillShape = RoundedCornerShape(24.dp)
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = textBackgroundColor.copy(alpha = 0.12f),
-                modifier = Modifier.height(46.dp),
+                shape = v7PillShape,
+                color = Color.Transparent,
+                modifier =
+                    Modifier
+                        .height(46.dp)
+                        .helioxSurface(
+                            shape = v7PillShape,
+                            role = UiSurfaceRole.PLAYER_OVERLAY,
+                            baseColor = v7GlassBase,
+                            accentColor = v7GlassAccent,
+                            hazeState = v7HazeState,
+                        ),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDeviceClick, modifier = Modifier.size(46.dp)) {
@@ -1109,9 +1151,13 @@ fun QueueCollapsedContentV8(
                     ),
         ) {
             val iconSize = 22.dp
+            val playerHazeState = LocalBackdropHazeState.current
+            val (glassBase, glassAccent) = rememberPlayerGlassColors(foreground = textBackgroundColor)
+            val (activeGlassBase, activeGlassAccent) =
+                rememberPlayerGlassColors(foreground = textBackgroundColor, isHighlighted = sleepTimerEnabled)
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
@@ -1124,8 +1170,9 @@ fun QueueCollapsedContentV8(
                             .helioxSurface(
                                 shape = CircleShape,
                                 role = UiSurfaceRole.PLAYER_OVERLAY,
-                                baseColor = textBackgroundColor.copy(alpha = 0.08f),
-                                accentColor = textBackgroundColor,
+                                baseColor = glassBase,
+                                accentColor = glassAccent,
+                                hazeState = playerHazeState,
                             ),
                 ) {
                     Box(
@@ -1134,7 +1181,7 @@ fun QueueCollapsedContentV8(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.queue_music),
-                            contentDescription = null,
+                            contentDescription = stringResource(id = R.string.queue),
                             modifier = Modifier.size(iconSize),
                             tint = textBackgroundColor,
                         )
@@ -1151,8 +1198,9 @@ fun QueueCollapsedContentV8(
                             .helioxSurface(
                                 shape = CircleShape,
                                 role = UiSurfaceRole.PLAYER_OVERLAY,
-                                baseColor = textBackgroundColor.copy(alpha = 0.08f),
-                                accentColor = textBackgroundColor,
+                                baseColor = glassBase,
+                                accentColor = glassAccent,
+                                hazeState = playerHazeState,
                             ),
                 ) {
                     Box(
@@ -1161,7 +1209,7 @@ fun QueueCollapsedContentV8(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.lyrics),
-                            contentDescription = null,
+                            contentDescription = stringResource(id = R.string.lyrics),
                             modifier = Modifier.size(iconSize),
                             tint = textBackgroundColor,
                         )
@@ -1183,8 +1231,9 @@ fun QueueCollapsedContentV8(
                         ).helioxSurface(
                             shape = timerShape,
                             role = UiSurfaceRole.PLAYER_OVERLAY,
-                            baseColor = textBackgroundColor.copy(alpha = if (sleepTimerEnabled) 0.16f else 0.08f),
-                            accentColor = textBackgroundColor,
+                            baseColor = activeGlassBase,
+                            accentColor = activeGlassAccent,
+                            hazeState = playerHazeState,
                         ),
                 ) {
                     AnimatedContent(
@@ -1204,7 +1253,7 @@ fun QueueCollapsedContentV8(
                                 painter = painterResource(id = R.drawable.bedtime),
                                 contentDescription = stringResource(id = R.string.sleep_timer),
                                 modifier = Modifier.size(iconSize),
-                                tint = textBackgroundColor,
+                                tint = if (enabled) activeGlassAccent else textBackgroundColor,
                             )
                             if (enabled) {
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -1227,12 +1276,13 @@ fun QueueCollapsedContentV8(
                 color = Color.Transparent,
                 modifier =
                     Modifier
-                        .height(36.dp)
+                        .height(38.dp)
                         .helioxSurface(
                             shape = RoundedCornerShape(20.dp),
                             role = UiSurfaceRole.PLAYER_OVERLAY,
-                            baseColor = textBackgroundColor.copy(alpha = 0.08f),
-                            accentColor = textBackgroundColor,
+                            baseColor = glassBase,
+                            accentColor = glassAccent,
+                            hazeState = playerHazeState,
                         ),
             ) {
                 Row(

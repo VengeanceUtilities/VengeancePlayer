@@ -33,6 +33,7 @@ import android.media.audiofx.AudioEffect
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
+import android.media.audiofx.PresetReverb
 import android.media.audiofx.Virtualizer
 import android.net.ConnectivityManager
 import android.net.Uri
@@ -880,6 +881,8 @@ class MusicService :
     private var bassBoost: BassBoost? = null
     private var virtualizer: Virtualizer? = null
     private var loudnessEnhancer: LoudnessEnhancer? = null
+    private var presetReverb: PresetReverb? = null
+    val quickFxState = MutableStateFlow(VengeanceQuickFxState())
     private val audioEffectPlayerListener =
         object : Player.Listener {
             override fun onEvents(
@@ -1375,7 +1378,7 @@ class MusicService :
         }
         wakeLock =
             (getSystemService(Context.POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HelioxPlayer:Playback")
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VengeancePlayer:Playback")
                 .also { it.setReferenceCounted(false) }
         setupAudioFocusRequest()
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, android.os.Handler(mainLooper))
@@ -6596,10 +6599,15 @@ class MusicService :
             loudnessEnhancer?.release()
         } catch (_: Exception) {
         }
+        try {
+            presetReverb?.release()
+        } catch (_: Exception) {
+        }
         equalizer = null
         bassBoost = null
         virtualizer = null
         loudnessEnhancer = null
+        presetReverb = null
         eqCapabilities.value = null
         equalizerPlaybackController.updateCapabilities(null)
     }
@@ -6639,10 +6647,59 @@ class MusicService :
         bassBoost = createAudioEffect("BassBoost", sessionId) { BassBoost(0, sessionId) }
         virtualizer = createAudioEffect("Virtualizer", sessionId) { Virtualizer(0, sessionId) }
         loudnessEnhancer = createAudioEffect("LoudnessEnhancer", sessionId) { LoudnessEnhancer(sessionId) }
+        presetReverb = createAudioEffect("PresetReverb", sessionId) { PresetReverb(0, sessionId) }
 
         equalizer?.let(::updateEqCapabilitiesFromEffect)
         applyEqSettingsToEffects(desiredEqSettings.value)
-        return equalizer != null
+        applyQuickFxToAudioEffects(quickFxState.value)
+        return equalizer != null || presetReverb != null
+    }
+
+    fun applyQuickFxPreset(preset: VengeanceQuickFxPreset) {
+        applyQuickFxCustom(
+            presetId = preset.id,
+            speed = preset.speed,
+            pitch = preset.pitch,
+            reverbPreset = preset.reverbPreset,
+            bassStrength = preset.bassStrength,
+        )
+    }
+
+    fun resetQuickFx() {
+        applyQuickFxPreset(VengeanceQuickFxPreset.NORMAL)
+    }
+
+    fun applyQuickFxCustom(
+        presetId: String,
+        speed: Float,
+        pitch: Float,
+        reverbPreset: Short,
+        bassStrength: Int,
+    ) {
+        val next =
+            VengeanceQuickFxState(
+                presetId = presetId,
+                speed = speed.coerceIn(0.5f, 2.0f),
+                pitch = pitch.coerceIn(0.5f, 2.0f),
+                reverbPreset = reverbPreset,
+                bassStrength = bassStrength.coerceIn(0, 1000),
+            )
+        quickFxState.value = next
+        runCatching {
+            player.playbackParameters = androidx.media3.common.PlaybackParameters(next.speed, next.pitch)
+        }
+        applyQuickFxToAudioEffects(next)
+        applyEqSettingsToEffects(desiredEqSettings.value)
+    }
+
+    private fun applyQuickFxToAudioEffects(fx: VengeanceQuickFxState) {
+        val activeReverb = fx.reverbPreset != PresetReverb.PRESET_NONE
+        presetReverb?.let { pr ->
+            runCatching {
+                pr.preset = if (activeReverb) fx.reverbPreset else PresetReverb.PRESET_NONE
+                pr.enabled = activeReverb
+            }
+        }
     }
 
     private inline fun <T> createAudioEffect(
@@ -6674,8 +6731,11 @@ class MusicService :
         }
 
         bassBoost?.let { bb ->
-            runCatching { bb.enabled = settings.enabled && settings.bassBoostEnabled }
-            runCatching { bb.setStrength(settings.bassBoostStrength.toShort()) }
+            val fxBass = quickFxState.value.bassStrength.coerceIn(0, 1000)
+            val eqBass = if (settings.enabled && settings.bassBoostEnabled) settings.bassBoostStrength else 0
+            val combinedStrength = maxOf(eqBass, fxBass)
+            runCatching { bb.enabled = combinedStrength > 0 }
+            runCatching { bb.setStrength(combinedStrength.toShort()) }
         }
 
         virtualizer?.let { v ->

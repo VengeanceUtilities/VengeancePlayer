@@ -163,19 +163,32 @@ fun ArchiveTuneTheme(
             appColorScheme
         }
 
+    val presetDepthBase =
+        if (darkTheme && !pureBlack) {
+            activePreset?.depthBase ?: HelioxDesignTokens.Colors.DepthBackground
+        } else {
+            HelioxDesignTokens.Colors.DepthBackground
+        }
+    val presetNeutral = activePreset?.neutral ?: HelioxDesignTokens.Colors.DepthContainer
+    val resolvedSurfaceLowest = androidx.compose.ui.graphics.lerp(presetDepthBase, presetNeutral, 0.16f)
+    val resolvedSurfaceLow = androidx.compose.ui.graphics.lerp(presetDepthBase, presetNeutral, 0.44f)
+    val resolvedSurfaceContainer = androidx.compose.ui.graphics.lerp(presetDepthBase, presetNeutral, 0.65f)
+    val resolvedSurfaceHigh = androidx.compose.ui.graphics.lerp(presetDepthBase, Color.White, 0.06f)
+    val resolvedSurfaceHighest = androidx.compose.ui.graphics.lerp(presetDepthBase, Color.White, 0.10f)
+
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
+        remember(baseColorScheme, pureBlack, darkTheme, presetDepthBase, presetNeutral) {
             when {
                 darkTheme && pureBlack -> baseColorScheme.pureBlack(true)
                 darkTheme ->
                     baseColorScheme.copy(
-                        surface = HelioxDesignTokens.Colors.DepthBackground,
-                        background = HelioxDesignTokens.Colors.DepthBackground,
-                        surfaceContainerLowest = HelioxDesignTokens.Colors.DepthSurfaceLowest,
-                        surfaceContainerLow = HelioxDesignTokens.Colors.DepthCard,
-                        surfaceContainer = HelioxDesignTokens.Colors.DepthContainer,
-                        surfaceContainerHigh = HelioxDesignTokens.Colors.DepthElevated,
-                        surfaceContainerHighest = HelioxDesignTokens.Colors.DepthContainerHighest,
+                        surface = presetDepthBase,
+                        background = presetDepthBase,
+                        surfaceContainerLowest = resolvedSurfaceLowest,
+                        surfaceContainerLow = resolvedSurfaceLow,
+                        surfaceContainer = resolvedSurfaceContainer,
+                        surfaceContainerHigh = resolvedSurfaceHigh,
+                        surfaceContainerHighest = resolvedSurfaceHighest,
                     )
                 else -> baseColorScheme
             }
@@ -230,19 +243,19 @@ fun ArchiveTuneTheme(
             val depthBg =
                 when {
                     darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackSurface
-                    darkTheme -> HelioxDesignTokens.Colors.DepthBackground
+                    darkTheme -> presetDepthBase
                     else -> animatedColorScheme.background
                 }
             val cardBg =
                 when {
                     darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackLow
-                    darkTheme -> HelioxDesignTokens.Colors.DepthCard
+                    darkTheme -> resolvedSurfaceLow
                     else -> animatedColorScheme.surfaceContainerLow
                 }
             val elevatedBg =
                 when {
                     darkTheme && pureBlack -> HelioxDesignTokens.Colors.PureBlackHigh
-                    darkTheme -> HelioxDesignTokens.Colors.DepthElevated
+                    darkTheme -> resolvedSurfaceHigh
                     else -> animatedColorScheme.surfaceContainerHigh
                 }
             val borderCol =

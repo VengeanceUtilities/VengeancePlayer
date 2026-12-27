@@ -152,7 +152,7 @@
     <string name="added_to_n_playlists">Додано до %d плейлістів</string>
     <string name="added_n_songs_to_n_playlists">Додано %1$d пісень до %2$d плейлістів</string>
     <string name="playlist_synced">Плейліст синхронізовано</string>
-    <string name="archivetune_canvas">Heliox Player Canvas</string>
+    <string name="archivetune_canvas">Vengeance Player Canvas</string>
     <string name="archivetune_canvas_desc">Анімувати обкладинку альбому під час відтворення</string>
     <string name="tempo_and_pitch">Темп і висота звуку</string>
     <string name="tempo">Темп</string>
@@ -539,9 +539,9 @@
     <string name="update_notification_channel_name">Оновлення додатку</string>
     <string name="update_notification_channel_desc">Сповіщення про нові оновлення додатку</string>
     <string name="update_notification_title">Доступно нове оновлення</string>
-    <string name="update_notification_text">Heliox Player %s тепер доступно</string>
+    <string name="update_notification_text">Vengeance Player %s тепер доступно</string>
     <string name="download">Завантажити</string>
-    <string name="permissions_title">Дозволити Heliox Player працювати на повну</string>
+    <string name="permissions_title">Дозволити Vengeance Player працювати на повну</string>
     <string name="permissions_subtitle">Для безперебійного відтворення та управління вашою музикою нам потрібні деякі дозволи. Ви можете змінити їх у будь-який час у налаштуваннях системи.</string>
     <string name="permission_storage_title">Доступ до сховища</string>
     <string name="permission_storage_desc">Необхідно для зчитування завантажених та локальних аудіофайлів з метою їх відтворення.</string>
@@ -550,7 +550,7 @@
     <string name="allow">Дозволити</string>
     <string name="you_might_like">Вам може сподобатися</string>
     <string name="refresh_suggestions">Оновити пропозиції</string>
-    <string name="music_together">Heliox Player Музика разом</string>
+    <string name="music_together">Vengeance Player Музика разом</string>
     <string name="together_display_name">Ім\'я для відображення</string>
     <string name="together_display_name_placeholder">Ваше ім\'я</string>
     <string name="together_port">Порт сесії</string>
@@ -594,10 +594,10 @@
     <string name="together_error_state">Помилка</string>
     <string name="got_it">Got it</string>
     <string name="together_dont_show_again">Більше не показувати</string>
-    <string name="together_welcome_title">Ласкаво просимо до Heliox Player Музика разом</string>
+    <string name="together_welcome_title">Ласкаво просимо до Vengeance Player Музика разом</string>
     <string name="together_welcome_body">Музика разом дозволяє кільком пристроям одночасно брати участь у сеансі в режимі реального часу завдяки синхронізованому списку відтворення та відтворенню.</string>
     <string name="together_welcome_host_title">Провести сесію</string>
-    <string name="together_welcome_host_body">Натисніть «Почати сеанс», а потім поділіться посиланням на сеанс. Під час проведення сеансу залиште Heliox Player відкритим у фоновому режимі.</string>
+    <string name="together_welcome_host_body">Натисніть «Почати сеанс», а потім поділіться посиланням на сеанс. Під час проведення сеансу залиште Vengeance Player відкритим у фоновому режимі.</string>
     <string name="together_welcome_join_title">Доєднатися з іншого пристрою</string>
     <string name="together_welcome_join_body">Відкрийте спільне посилання або введіть код і натисніть «Приєднатися». Ваша черга та відтворення будуть синхронізовані з організатором.</string>
     <string name="together_welcome_permissions_title">Дозволи та безпека</string>

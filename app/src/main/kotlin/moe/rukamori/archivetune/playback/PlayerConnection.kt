@@ -72,6 +72,7 @@ class PlayerConnection(
     private val _isPlaying = MutableStateFlow(player.isPlaying)
     val isPlaying = _isPlaying.asStateFlow()
     val playbackParameters = MutableStateFlow(player.playbackParameters)
+    val quickFxState get() = service.quickFxState
     val mediaMetadata = service.currentMediaMetadata
     val currentSong =
         mediaMetadata.flatMapLatest {
@@ -278,6 +279,24 @@ class PlayerConnection(
 
     fun toggleLike() {
         service.toggleLike()
+    }
+
+    fun applyQuickFxPreset(preset: VengeanceQuickFxPreset) {
+        service.applyQuickFxPreset(preset)
+    }
+
+    fun applyQuickFxCustom(
+        presetId: String,
+        speed: Float,
+        pitch: Float,
+        reverbPreset: Short,
+        bassStrength: Int,
+    ) {
+        service.applyQuickFxCustom(presetId, speed, pitch, reverbPreset, bassStrength)
+    }
+
+    fun resetQuickFx() {
+        service.resetQuickFx()
     }
 
     internal suspend fun refetchCanvasArtwork(

@@ -330,7 +330,7 @@ private fun IconScreenContent(
                         contentPadding =
                             PaddingValues(
                                 start = SettingsDimensions.ScreenHorizontalPadding,
-                                top = innerPadding.calculateTopPadding() + 8.dp,
+                                top = 8.dp,
                                 end = SettingsDimensions.ScreenHorizontalPadding,
                                 bottom = SettingsDimensions.ScreenBottomPadding,
                             ),
@@ -342,6 +342,7 @@ private fun IconScreenContent(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .padding(top = innerPadding.calculateTopPadding())
                                 .playerAwareInsets(),
                     )
                 }
@@ -455,7 +456,7 @@ private fun IconGallery(
                     )
                 }
             }
-            if (model.hasCommunityIcons) {
+            if (false && model.hasCommunityIcons) {
                 item(
                     key = CommunityFooterContentKey,
                     span = FullLineSpan,

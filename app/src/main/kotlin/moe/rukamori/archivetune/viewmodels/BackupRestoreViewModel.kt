@@ -486,6 +486,81 @@ class BackupRestoreViewModel
                 }
         }
 
+        fun exportRfaccBackup(
+            context: Context,
+            uri: Uri,
+            password: String,
+        ) {
+            if (manualBackupJob?.isActive == true || restoreJob?.isActive == true) return
+            manualBackupJob =
+                viewModelScope.launch {
+                    try {
+                        _backupRestoreProgress.value =
+                            BackupRestoreProgressUi(
+                                title = "Exporting .rfacc account",
+                                step = "Encrypting playlists, liked songs & theme…",
+                                percent = 45,
+                                indeterminate = true,
+                            )
+                        val summary =
+                            moe.rukamori.archivetune.backup.RfaccAccountSyncRepository.exportToUri(
+                                context = context.applicationContext,
+                                database = database,
+                                uri = uri,
+                                password = password,
+                            )
+                        _backupEvent.tryEmit(
+                            "Exported .rfacc (${summary.importedPlaylists} playlists, ${summary.importedLikedSongs} liked songs)",
+                        )
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (exception: Exception) {
+                        reportException(exception)
+                        _backupEvent.tryEmit(exception.message ?: "Failed to export .rfacc file")
+                    } finally {
+                        _backupRestoreProgress.value = null
+                    }
+                }
+        }
+
+        fun importRfaccBackup(
+            context: Context,
+            uri: Uri,
+            password: String,
+        ) {
+            if (manualBackupJob?.isActive == true || restoreJob?.isActive == true) return
+            restoreJob =
+                viewModelScope.launch {
+                    try {
+                        _backupRestoreProgress.value =
+                            BackupRestoreProgressUi(
+                                title = "Importing .rfacc account",
+                                step = "Decrypting & merging library & theme…",
+                                percent = 45,
+                                indeterminate = true,
+                            )
+                        val summary =
+                            moe.rukamori.archivetune.backup.RfaccAccountSyncRepository.importFromUri(
+                                context = context.applicationContext,
+                                database = database,
+                                uri = uri,
+                                password = password,
+                            )
+                        val themePart = if (summary.themeApplied) " + theme synced" else ""
+                        _backupEvent.tryEmit(
+                            "Imported ${summary.importedPlaylists} playlists, ${summary.importedLikedSongs} liked songs$themePart",
+                        )
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (exception: Exception) {
+                        reportException(exception)
+                        _backupEvent.tryEmit(exception.message ?: "Invalid password or corrupted .rfacc file")
+                    } finally {
+                        _backupRestoreProgress.value = null
+                    }
+                }
+        }
+
         fun onScheduledBackupEnabledChanged(enabled: Boolean) {
             updateScheduledBackup { updateScheduledBackup.setEnabled(enabled) }
         }

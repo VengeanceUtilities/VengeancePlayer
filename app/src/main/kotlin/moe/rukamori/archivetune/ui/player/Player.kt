@@ -67,6 +67,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -143,6 +144,8 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -208,6 +211,7 @@ import com.materialkolor.ktx.toHct
 import com.materialkolor.ktx.toColor
 import moe.rukamori.archivetune.ui.utils.highRes
 import moe.rukamori.archivetune.ui.vengeance.CoverStageWithBassAura
+import moe.rukamori.archivetune.ui.vengeance.LocalBackdropHazeState
 import moe.rukamori.archivetune.ui.vengeance.LocalBeatGlowEnabled
 import moe.rukamori.archivetune.ui.vengeance.LocalCoverGlassPalette
 import moe.rukamori.archivetune.ui.vengeance.VengeanceVoidBlack
@@ -1028,6 +1032,7 @@ fun BottomSheetPlayer(
     }
 
     val isTvDevice = LocalIsTvDevice.current
+    val playerHazeState = rememberHazeState()
     var isSheetSelfFocused by remember { mutableStateOf(false) }
     var expandedPlayerHeldFocus by remember { mutableStateOf(false) }
 
@@ -1341,12 +1346,14 @@ fun BottomSheetPlayer(
                 playerCustomBlur = playerCustomBlur,
                 playerCustomContrast = playerCustomContrast,
                 playerCustomBrightness = playerCustomBrightness,
+                modifier = Modifier.hazeSource(playerHazeState),
             )
         }
 
 // distance
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalBackdropHazeState provides playerHazeState) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isLandscape = maxWidth > maxHeight
             val isPortrait = !isLandscape
 
@@ -1527,6 +1534,7 @@ fun BottomSheetPlayer(
                         V8PlayerBackdrop(
                             thumbnailUrl = v8SwapState.displayUrl,
                             backdropBlurAmount = backdropBlurAmount,
+                            modifier = Modifier.hazeSource(playerHazeState),
                         )
 
                         enrichedMetadata?.let { metadata ->
@@ -1823,6 +1831,7 @@ fun BottomSheetPlayer(
                         V8PlayerBackdrop(
                             thumbnailUrl = v8SwapState.displayUrl,
                             backdropBlurAmount = backdropBlurAmount,
+                            modifier = Modifier.hazeSource(playerHazeState),
                         )
 
                         enrichedMetadata?.let { metadata ->
@@ -2053,6 +2062,7 @@ fun BottomSheetPlayer(
                 onAddToPlaylistClick = { showChoosePlaylistDialog = true },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+        }
         }
 
         mediaMetadata?.let { metadata ->

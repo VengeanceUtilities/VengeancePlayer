@@ -118,7 +118,7 @@
     <string name="aod_customize_degree_value">%1$d°</string>
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Arquivo da meia-noite</string>
-    <string name="aod_customize_sample_artist">Heliox Ensemble</string>
+    <string name="aod_customize_sample_artist">Vengeance Ensemble</string>
     <string name="aod_customize_sample_album">Always On Sessions</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
@@ -318,10 +318,10 @@
     <string name="storage_folder_selected_restart">Pasta de armazenamento salva. O app será reiniciado em 3 segundos.</string>
     <string name="storage_folder_invalid">Selecione uma pasta válida.</string>
     <string name="storage_folder_unsupported">Esta pasta não pode ser usada pelo cache de mídia baseado em arquivos.</string>
-    <string name="storage_folder_not_writable">O Heliox Player não pode gravar arquivos de cache nesta pasta.</string>
+    <string name="storage_folder_not_writable">O Vengeance Player não pode gravar arquivos de cache nesta pasta.</string>
     <string name="storage_cache_cleared">Cache limpo.</string>
     <string name="storage_cache_clear_failed">Não foi possível limpar o cache. Verifique o acesso ao cartão SD.</string>
-    <string name="storage_cache_clear_warning">Mantenha o Heliox Player aberto enquanto os arquivos de cache são removidos.</string>
+    <string name="storage_cache_clear_warning">Mantenha o Vengeance Player aberto enquanto os arquivos de cache são removidos.</string>
     <string name="sensitivity_percentage">%1$d%%</string>
     <string name="clear_song_cache_dialog">  Tem certeza de que deseja limpar todas as músicas em cache?</string>
     <string name="clear_image_cache_dialog">  Tem certeza de que deseja limpar todas as imagens em cache?</string>
@@ -530,7 +530,7 @@
     <string name="about_contributor_translation">Contribuidores da Tradução</string>
     <string name="about_license">LICENÇA</string>
     <string name="about_license_unknown">Licença desconhecida</string>
-    <string name="about_position_lead_dev">Heliox developer</string>
+    <string name="about_position_lead_dev">Vengeance Developer | UpperEchelon</string>
     <string name="about_position_developers">Desenvolvedor | Equipe</string>
     <string name="about_position_yuki">reze idiota | Admin</string>
     <string name="about_position_mo_agamy">Framework base | Metrolist</string>
@@ -581,7 +581,7 @@
     <string name="aod_clock_bold_digital">Negrito digital</string>
     <string name="aod_clock_minimal">Mínimo</string>
     <string name="aod_customize_mode_enabled">Ativar o modo AOD</string>
-    <string name="aod_customize_mode_enabled_desc">Permita que o Heliox Player exiba a tela do reprodutor que fica sempre ativa</string>
+    <string name="aod_customize_mode_enabled_desc">Permita que o Vengeance Player exiba a tela do reprodutor que fica sempre ativa</string>
     <string name="aod_clock_elegant_thin">Elegante e fino</string>
     <string name="aod_clock_pixel_stacked">Pixel empilhado</string>
     <string name="aod_customize_security_power">Segurança e Energia</string>
@@ -619,7 +619,7 @@
     <string name="aod_customize_auto_start_screen_off">Exibir AOD quando a tela for desligada</string>
     <string name="aod_customize_auto_start_screen_off_desc">Exibir automaticamente a tela ambiente AOD quando a tela for desligada durante a reprodução</string>
     <string name="aod_customize_screensaver_info_title">Proteção de tela do sistema (AOD em carregamento)</string>
-    <string name="aod_customize_screensaver_info_desc">Para ativar o AOD automaticamente durante o carregamento ou quando o aparelho estiver acoplado, acesse Configurações do Android &gt; Tela &gt; Protetor de tela e selecione Heliox Player.</string>
+    <string name="aod_customize_screensaver_info_desc">Para ativar o AOD automaticamente durante o carregamento ou quando o aparelho estiver acoplado, acesse Configurações do Android &gt; Tela &gt; Protetor de tela e selecione Vengeance Player.</string>
     <string name="arrange_playlist_tags">Organizar tags da lista de reprodução</string>
     <string name="arrange_playlist_tags_desc">Escolha a ordem em que os filtros de tags são exibidos na sua biblioteca</string>
     <string name="arrange_library_chips">Organizar fichas da biblioteca</string>

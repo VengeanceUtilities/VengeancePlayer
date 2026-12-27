@@ -252,7 +252,11 @@ fun V11PlayerContent(
     val swipeState = remember { V11SwipeState() }
     val isBuffering = playbackState == STATE_BUFFERING
     val isEnded = playbackState == STATE_ENDED
+    var showQuickFxSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    if (showQuickFxSheet) {
+        VengeanceQuickFxSheet(onDismiss = { showQuickFxSheet = false })
+    }
     val onPlayPause = {
         HelioxPlayerHaptics.performPlayPause(haptic)
         if (isEnded) {
@@ -346,6 +350,7 @@ fun V11PlayerContent(
             },
             onAddToPlaylistClick = onAddToPlaylistClick,
             onSleepTimerClick = onSleepTimerClick,
+            onQuickFxClick = { showQuickFxSheet = true },
         )
     }
 
@@ -1037,6 +1042,7 @@ private fun V11ActionToolbar(
     onLikeClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
+    onQuickFxClick: () -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
     val animationsDisabled = LocalAnimationsDisabled.current
@@ -1060,6 +1066,9 @@ private fun V11ActionToolbar(
         }
         IconButton(onClick = onLyricsClick, shapes = IconButtonDefaults.shapes(), colors = iconColors) {
             Icon(painterResource(R.drawable.lyrics), contentDescription = stringResource(R.string.lyrics))
+        }
+        IconButton(onClick = onQuickFxClick, shapes = IconButtonDefaults.shapes(), colors = iconColors) {
+            Icon(painterResource(R.drawable.bolt), contentDescription = "Quick-FX")
         }
         FilledTonalIconToggleButton(
             checked = liked,

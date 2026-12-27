@@ -136,6 +136,10 @@ fun BackupAndRestore(
     var pendingBackupCategories by remember { mutableStateOf(BackupCategory.entries.toSet()) }
     var pendingRestoreCategories by remember { mutableStateOf(BackupCategory.entries.toSet()) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var showRfaccPasswordDialog by remember { mutableStateOf(false) }
+    var rfaccDialogIsExport by remember { mutableStateOf(false) }
+    var pendingRfaccUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingRfaccPassword by remember { mutableStateOf("") }
 
     val backupRestoreProgress by viewModel.backupRestoreProgress.collectAsStateWithLifecycle()
     val scheduledBackupState by viewModel.scheduledBackupState.collectAsStateWithLifecycle()
@@ -181,6 +185,21 @@ fun BackupAndRestore(
                         showRestoreValidationError = true
                     }
                 }
+            }
+        }
+    val rfaccExportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            if (uri != null && pendingRfaccPassword.length >= 8) {
+                viewModel.exportRfaccBackup(context, uri, pendingRfaccPassword)
+            }
+            pendingRfaccPassword = ""
+        }
+    val rfaccImportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                pendingRfaccUri = uri
+                rfaccDialogIsExport = false
+                showRfaccPasswordDialog = true
             }
         }
     val importPlaylistFromCsv =
@@ -311,6 +330,32 @@ fun BackupAndRestore(
                     }
                 },
             )
+
+            PreferenceGroup(title = "Cross-Platform Desktop Sync (.rfacc)") {
+                item {
+                    PreferenceEntry(
+                        title = { Text("Export .rfacc Account") },
+                        description = "Encrypted playlists, liked songs & theme presets for Vengeance Desktop",
+                        icon = { Icon(painterResource(R.drawable.sync), null) },
+                        onClick = {
+                            rfaccDialogIsExport = true
+                            pendingRfaccUri = null
+                            showRfaccPasswordDialog = true
+                        },
+                    )
+                }
+
+                item {
+                    PreferenceEntry(
+                        title = { Text("Import .rfacc Account") },
+                        description = "Import playlists, liked songs & theme settings from a Desktop .rfacc file",
+                        icon = { Icon(painterResource(R.drawable.link), null) },
+                        onClick = {
+                            rfaccImportLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+                        },
+                    )
+                }
+            }
 
             PreferenceGroup(title = stringResource(R.string.internal_service)) {
                 item {
@@ -445,6 +490,74 @@ fun BackupAndRestore(
                     pendingRestoreUri = null
                 },
             )
+        }
+    }
+
+    if (showRfaccPasswordDialog) {
+        var passwordField by remember { mutableStateOf("") }
+        DefaultDialog(
+            onDismiss = {
+                showRfaccPasswordDialog = false
+                pendingRfaccUri = null
+            },
+            title = {
+                Text(if (rfaccDialogIsExport) "Encrypt .rfacc Backup" else "Unlock .rfacc Backup")
+            },
+            buttons = {
+                TextButton(
+                    onClick = {
+                        showRfaccPasswordDialog = false
+                        pendingRfaccUri = null
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+                TextButton(
+                    onClick = {
+                        val pwd = passwordField
+                        showRfaccPasswordDialog = false
+                        if (rfaccDialogIsExport) {
+                            pendingRfaccPassword = pwd
+                            val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+                            rfaccExportLauncher.launch(
+                                "Vengeance_Account_${LocalDateTime.now().format(formatter)}.rfacc",
+                            )
+                        } else {
+                            val targetUri = pendingRfaccUri
+                            pendingRfaccUri = null
+                            if (targetUri != null) {
+                                viewModel.importRfaccBackup(context, targetUri, pwd)
+                            }
+                        }
+                    },
+                    enabled = passwordField.length >= 8,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(if (rfaccDialogIsExport) "Export" else "Import")
+                }
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text =
+                        if (rfaccDialogIsExport) {
+                            "Choose a password (at least 8 characters) compatible with Vengeance Desktop .rfacc imports."
+                        } else {
+                            "Enter the password used to protect this .rfacc account file."
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = passwordField,
+                    onValueChange = { passwordField = it },
+                    label = { Text("Backup password (8+ chars)") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 
