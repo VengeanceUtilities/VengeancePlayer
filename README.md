@@ -11,7 +11,7 @@
   [![Website](https://img.shields.io/badge/WEBSITE-vengeanceutilities.de-blue?style=for-the-badge)](https://vengeanceutilities.de)
   [![Instagram](https://img.shields.io/badge/INSTAGRAM-@upperechelon.dev-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/upperechelon.dev)
   [![Discord](https://img.shields.io/badge/DISCORD-JOIN%20SERVER-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/JKddehtTKT)
-  [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-yellow.svg?style=for-the-badge)](LICENSE)
+  [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-yellow.svg?style=for-the-badge)](LICENSE.md)
 
   <br>
 
@@ -38,7 +38,7 @@
 
 ## Ecosystem Matrix (Vengeance Utilities)
 
-| Feature | Vengeance Player Android (`5.4`) | Vengeance Desktop (`v1.3.0`) | Cross-Device |
+| Feature | [Vengeance Player](https://github.com/VengeanceUtilities/VengeancePlayer) Android (`5.4`) | [Vengeance Desktop](https://github.com/VengeanceUtilities/VengeanceDesktop) (`v1.3.0`) | Cross-Device |
 | :--- | :---: | :---: | :---: |
 | **Zero Telemetry & Ad-Free** | Yes | Yes | Yes |
 | **Unified Vengeance Star Brand & Theme Presets (6 Presets)** | Yes | Yes | Yes |
@@ -53,39 +53,49 @@
 
 <table>
   <tr>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/056d0d1b-0f26-4d5a-84de-761b769d523c" width="100%" alt="Vengeance Player - Home" />
+    <td width="33%" align="center">
+      <img src="screenshots/onboarding.jpg" width="100%" alt="Vengeance Player - Onboarding & Star Identity" />
+      <br />
+      <sub><b>Onboarding &amp; Identity</b><br />Vengeance Star branding (5.4 Release)</sub>
     </td>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/3eafba36-8dfb-46e6-82e9-0fcfb63dfe19" width="100%" alt="Vengeance Player - Now Playing" />
+    <td width="33%" align="center">
+      <img src="screenshots/library-glass.jpg" width="100%" alt="Vengeance Player - Library & Liquid Glass Bottom Bar" />
+      <br />
+      <sub><b>Library &amp; Glass Bar</b><br />Overview cards &amp; translucent navigation</sub>
     </td>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/3798841a-5649-418a-8cf0-85eeac95e156" width="100%" alt="Vengeance Player - Library" />
+    <td width="33%" align="center">
+      <img src="screenshots/spotify-playlists.jpg" width="100%" alt="Vengeance Player - Spotify Sync & Glass Refraction" />
+      <br />
+      <sub><b>Spotify Sync &amp; Refraction</b><br />Real-time frosted backdrop blur</sub>
     </td>
   </tr>
   <tr>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/2f34eca1-101f-4be2-9807-ce0ebdd6aa7b" width="100%" alt="Vengeance Player - Spotify Sync" />
+    <td width="33%" align="center">
+      <img src="screenshots/appearance-presets.jpg" width="100%" alt="Vengeance Player - Theme Presets & Surface Switcher" />
+      <br />
+      <sub><b>6 Shared Theme Presets</b><br />Live Matte, Glossy &amp; Liquid Glass pairing</sub>
     </td>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/4a2617d2-6023-4cfc-95bf-d8080312835c" width="100%" alt="Vengeance Player - Appearance" />
+    <td width="33%" align="center">
+      <img src="screenshots/app-icons.jpg" width="100%" alt="Vengeance Player - Vengeance Star App Icon Studio" />
+      <br />
+      <sub><b>Vengeance App Icons</b><br />Adaptive launcher variants by Vengeance Utilities</sub>
     </td>
-    <td width="33%">
-      <img src="https://github.com/user-attachments/assets/016b2c92-26c2-4945-b07a-1d071990c05e" width="100%" alt="Vengeance Player - Stats" />
+    <td width="33%" align="center">
+      <img src="screenshots/about.jpg" width="100%" alt="Vengeance Player - About & Community Links" />
+      <br />
+      <sub><b>About &amp; Community</b><br />GitHub, Website, Discord &amp; Instagram</sub>
     </td>
   </tr>
 </table>
-
-> *Tip: Updated screenshots for v5.4 (Quick-FX Sheet, Obsidian Emerald / Solar Amber, Vengeance Link & `.rfacc` Sync) can be added under `docs/screenshots/`.*
 
 ---
 
 ## Installation & SHA-256 Verification
 
-1. Download `app-gms-mobile-arm64-release.apk` from the [Latest Release](https://github.com/VengeanceUtilities/VengeancePlayer/releases/latest) or [vengeanceutilities.de](https://vengeanceutilities.de).
+1. Download `Vengeance-Player-5.4.apk` from the [Latest Release](https://github.com/VengeanceUtilities/VengeancePlayer/releases/latest) or [vengeanceutilities.de](https://vengeanceutilities.de).
 2. Verify the APK SHA-256 digest against the release notes (`SHA256SUMS.txt`):
    ```bash
-   sha256sum app-gms-mobile-arm64-release.apk
+   sha256sum Vengeance-Player-5.4.apk
    ```
 3. Install on Android 8.0+ (allow *Install unknown apps* if prompted).
 
@@ -96,7 +106,7 @@ Requirements: **JDK 21**, **Android SDK (API 37)**, **Gradle Wrapper**.
 ```bash
 git clone https://github.com/VengeanceUtilities/VengeancePlayer.git
 cd VengeancePlayer
-./gradlew :app:testGmsMobileArm64DebugUnitTest
+./gradlew :app:compileGmsMobileArm64DebugKotlin -x checkGmsMobileArm64DebugAarMetadata
 ./gradlew :app:assembleGmsMobileArm64Debug -x checkGmsMobileArm64DebugAarMetadata
 ```
 
@@ -115,7 +125,7 @@ Vengeance Player builds upon open-source foundations from:
 
 ## License
 
-Distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See the [LICENSE](LICENSE) file for details.
+Distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See the [LICENSE.md](LICENSE.md) file for details.
 
 > Built by **UpperEchelon** · **Vengeance Utilities** ([vengeanceutilities.de](https://vengeanceutilities.de) · [@upperechelon.dev](https://instagram.com/upperechelon.dev))
 >

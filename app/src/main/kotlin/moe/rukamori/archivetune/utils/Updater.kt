@@ -92,8 +92,53 @@ object Updater {
                 else -> ""
             }
 
-    private fun stableReleaseArtifactName(): String =
+    private fun legacyReleaseArtifactName(): String =
         "app-$releaseArtifactPrefix${BuildConfig.DEVICE}-${BuildConfig.ARCHITECTURE}-release.apk"
+
+    private fun stableReleaseArtifactName(): String =
+        "Vengeance-Player-${BuildConfig.VERSION_NAME}.apk"
+
+    private fun selectReleaseAsset(
+        assets: JSONArray?,
+        tagName: String,
+        releaseName: String,
+        expectedArtifactName: String,
+    ): JSONObject? {
+        val assetObjects =
+            assets?.let { releaseAssets ->
+                (0 until releaseAssets.length())
+                    .asSequence()
+                    .mapNotNull(releaseAssets::optJSONObject)
+                    .toList()
+            }.orEmpty()
+        if (assetObjects.isEmpty()) return null
+
+        val rawTagVersion = tagName.trim().removePrefix("v").removePrefix("V")
+        val normalizedSemVer = (parseSemVerOrNull(tagName) ?: parseSemVerOrNull(releaseName))?.normalizedName()
+        val candidateNames =
+            buildList {
+                if (rawTagVersion.isNotBlank()) {
+                    add("Vengeance-Player-$rawTagVersion.apk")
+                    add("Vengeance-Player-$releaseArtifactPrefix${BuildConfig.DEVICE}-${BuildConfig.ARCHITECTURE}-$rawTagVersion.apk")
+                }
+                if (!normalizedSemVer.isNullOrBlank()) {
+                    add("Vengeance-Player-$normalizedSemVer.apk")
+                }
+                add("Vengeance.Player.apk")
+                add("Vengeance-Player.apk")
+                add("Vengeance Player.apk")
+                add(expectedArtifactName)
+                add(legacyReleaseArtifactName())
+            }.distinct()
+
+        for (candidate in candidateNames) {
+            assetObjects.firstOrNull { it.optString("name").equals(candidate, ignoreCase = true) }?.let { return it }
+        }
+        return assetObjects.firstOrNull { asset ->
+            val assetName = asset.optString("name")
+            assetName.startsWith("Vengeance", ignoreCase = true) && assetName.endsWith(".apk", ignoreCase = true)
+        }
+    }
 
     private data class SemVer(
         val major: Int,
@@ -264,20 +309,21 @@ object Updater {
     }
 
     private fun parseReleaseJson(item: JSONObject, expectedArtifactName: String): ReleaseInfo {
-        val assets = item.optJSONArray("assets")
+        val tagName = item.optString("tag_name", "")
+        val releaseName = item.optString("name", "")
         val asset =
-            assets?.let { releaseAssets ->
-                (0 until releaseAssets.length())
-                    .asSequence()
-                    .mapNotNull(releaseAssets::optJSONObject)
-                    .firstOrNull { asset -> asset.optString("name") == expectedArtifactName }
-            }
+            selectReleaseAsset(
+                assets = item.optJSONArray("assets"),
+                tagName = tagName,
+                releaseName = releaseName,
+                expectedArtifactName = expectedArtifactName,
+            )
         val assetDownloadUrl = asset?.optString("browser_download_url")?.takeIf { it.isNotBlank() }
         val downloadUrl = item.optString("download_url").takeIf { !item.isNull("download_url") && it.isNotBlank() }
             ?: assetDownloadUrl
         return ReleaseInfo(
-            tagName = item.optString("tag_name", ""),
-            name = item.optString("name", ""),
+            tagName = tagName,
+            name = releaseName,
             body = if (item.isNull("body")) null else item.optString("body"),
             publishedAt = item.optString("published_at", ""),
             htmlUrl = item.optString("html_url", ""),
