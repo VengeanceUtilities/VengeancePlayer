@@ -345,6 +345,7 @@ import moe.rukamori.archivetune.ui.vengeance.LocalHazeState
 import moe.rukamori.archivetune.ui.vengeance.LocalPureBlack
 import moe.rukamori.archivetune.ui.vengeance.LocalUiSurfaceStyle
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
+import moe.rukamori.archivetune.ui.vengeance.VengeanceHandoffMiniPill
 import moe.rukamori.archivetune.ui.vengeance.helioxLiquidGlass
 import moe.rukamori.archivetune.ui.vengeance.helioxSurfaceContainerColor
 import moe.rukamori.archivetune.ui.vengeance.rememberCoverGlassPalette
@@ -1814,12 +1815,18 @@ class MainActivity : ComponentActivity() {
                         )
 
                     val coverGlassPalette = rememberCoverGlassPalette(playerConnection)
+                    val isRootPlaying by
+                        remember(playerConnection) {
+                            playerConnection?.isPlaying ?: MutableStateFlow(false)
+                        }.collectAsStateWithLifecycle()
 
                     HelioxRootDepthBackground(
                         pureBlack = pureBlack,
                         useDarkTheme = useDarkTheme,
                         accentColor = MaterialTheme.colorScheme.primary,
                         secondaryAccentColor = MaterialTheme.colorScheme.tertiary,
+                        isPlaying = isRootPlaying,
+                        isVisible = !playerBottomSheetState.isExpanded && !isYearInMusicStory,
                         modifier = Modifier.fillMaxSize().then(rootBackdropHazeSourceModifier),
                     )
 
@@ -2238,6 +2245,91 @@ class MainActivity : ComponentActivity() {
                                                     navigationBarMode = navigationBarMode,
                                                     focusRequester = playerFocusRequester,
                                                     exitLeftFocusRequester = if (isTvDevice && useRail) tvRailFocusRequester else null,
+                                                )
+                                            }
+
+                                            val handoffRemoteState by vengeanceLinkRepository.remoteState.collectAsStateWithLifecycle()
+                                            val handoffConnected by vengeanceLinkRepository.isConnected.collectAsStateWithLifecycle()
+                                            val isPhonePlaying by (
+                                                playerConnection?.isPlaying?.collectAsStateWithLifecycle()
+                                                    ?: remember { mutableStateOf(false) }
+                                            )
+                                            val activeHandoffRemote = handoffRemoteState
+                                            val activeHandoffTrack = activeHandoffRemote?.track
+                                            var dismissedHandoffKey by remember { mutableStateOf<String?>(null) }
+                                            val currentHandoffKey =
+                                                if (activeHandoffTrack != null) {
+                                                    "${activeHandoffTrack.id}:${activeHandoffRemote.isPlaying}"
+                                                } else {
+                                                    null
+                                                }
+                                            val routeNow = navBackStackEntry?.destination?.route
+                                            val isMiniPlayerAbsent = playerBottomSheetState.isDismissed
+                                            val shouldShowHandoffPill =
+                                                !playerBottomSheetState.isExpandedOrExpanding &&
+                                                    handoffConnected &&
+                                                    activeHandoffTrack != null &&
+                                                    routeNow != "settings/vengeance_link" &&
+                                                    dismissedHandoffKey != currentHandoffKey &&
+                                                    (isMiniPlayerAbsent || (activeHandoffRemote.isPlaying && !isPhonePlaying))
+
+                                            if (shouldShowHandoffPill && activeHandoffRemote != null) {
+                                                val navBaseBottom =
+                                                    bottomInset +
+                                                        floatingBarsBottomPadding +
+                                                        if (useRail) {
+                                                            0.dp
+                                                        } else {
+                                                            bottomNavigationBarHeightState.value.coerceAtLeast(0.dp)
+                                                        }
+                                                val handoffBottomPadding =
+                                                    if (isMiniPlayerAbsent) {
+                                                        navBaseBottom + MiniPlayerBottomSpacing
+                                                    } else {
+                                                        navBaseBottom + MiniPlayerHeight + MiniPlayerBottomSpacing + 8.dp
+                                                    }
+                                                VengeanceHandoffMiniPill(
+                                                    remoteState = activeHandoffRemote,
+                                                    pureBlack = pureBlack,
+                                                    compact = !isMiniPlayerAbsent,
+                                                    onContinueOnPhone = {
+                                                        coroutineScope.launch {
+                                                            vengeanceLinkRepository
+                                                                .continuePcTrackOnPhone(playerConnection, activeHandoffRemote)
+                                                                .onSuccess { transferred ->
+                                                                    Toast.makeText(
+                                                                        this@MainActivity,
+                                                                        getString(R.string.vlink_status_continuing_on_phone, transferred.title),
+                                                                        Toast.LENGTH_SHORT,
+                                                                    ).show()
+                                                                }.onFailure { err ->
+                                                                    Toast.makeText(
+                                                                        this@MainActivity,
+                                                                        err.message ?: getString(R.string.vlink_error_generic),
+                                                                        Toast.LENGTH_LONG,
+                                                                    ).show()
+                                                                }
+                                                        }
+                                                    },
+                                                    onTogglePcPlayPause = {
+                                                        coroutineScope.launch(Dispatchers.IO) {
+                                                            vengeanceLinkRepository.sendRemoteControl(
+                                                                if (activeHandoffRemote.isPlaying) "pause" else "play",
+                                                            )
+                                                        }
+                                                    },
+                                                    onOpenLinkScreen = {
+                                                        navController.navigate("settings/vengeance_link") {
+                                                            launchSingleTop = true
+                                                        }
+                                                    },
+                                                    onDismiss = {
+                                                        dismissedHandoffKey = currentHandoffKey
+                                                    },
+                                                    modifier =
+                                                        Modifier
+                                                            .align(Alignment.BottomCenter)
+                                                            .padding(bottom = handoffBottomPadding),
                                                 )
                                             }
 

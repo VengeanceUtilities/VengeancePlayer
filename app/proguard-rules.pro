@@ -129,11 +129,10 @@
 -keep interface androidx.media3.** { *; }
 -dontwarn androidx.media3.**
 
-## JAudioTagger - suppress missing AWT/ImageIO classes (not available on Android)
+## Suppress optional desktop AWT/ImageIO/Swing references (not available on Android)
 -dontwarn java.awt.**
 -dontwarn javax.imageio.**
 -dontwarn javax.swing.**
--keep class org.jaudiotagger.** { *; }
 
 ## Jetpack Glance
 # Keep ActionCallback implementations and their no-arg constructors

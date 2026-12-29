@@ -128,6 +128,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
+import androidx.media3.common.Player as Media3Player
 import androidx.media3.common.Player.STATE_BUFFERING
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.Player.STATE_READY
@@ -933,9 +934,57 @@ fun BottomSheetPlayer(
         },
     )
 
-    LaunchedEffect(mediaMetadata?.id, playbackState, aodModeEnabled) {
+    DisposableEffect(playerConnection.player, mediaMetadata?.id) {
+        val listener =
+            object : Media3Player.Listener {
+                override fun onEvents(
+                    player: Media3Player,
+                    events: Media3Player.Events,
+                ) {
+                    if (events.containsAny(
+                            Media3Player.EVENT_POSITION_DISCONTINUITY,
+                            Media3Player.EVENT_MEDIA_ITEM_TRANSITION,
+                            Media3Player.EVENT_PLAYBACK_STATE_CHANGED,
+                            Media3Player.EVENT_IS_PLAYING_CHANGED,
+                            Media3Player.EVENT_TIMELINE_CHANGED,
+                        )
+                    ) {
+                        val currentPlayerPosition = player.currentPosition.coerceAtLeast(0L)
+                        val currentPlayerDuration = player.duration
+                        position = currentPlayerPosition
+                        if (currentPlayerDuration > 0L && currentPlayerDuration != C.TIME_UNSET) {
+                            duration = currentPlayerDuration
+                        } else if (duration <= 0L || duration == C.TIME_UNSET) {
+                            mediaMetadata?.let {
+                                val metaDuration = it.duration.toLong() * 1000
+                                if (metaDuration > 0L) duration = metaDuration
+                            }
+                        }
+                        if (!isUserSeeking) {
+                            sliderPosition?.let { targetPosition ->
+                                val clampedTarget =
+                                    if (currentPlayerDuration > 0L && currentPlayerDuration != C.TIME_UNSET) {
+                                        targetPosition.coerceIn(0L, currentPlayerDuration)
+                                    } else {
+                                        targetPosition.coerceAtLeast(0L)
+                                    }
+                                if (abs(currentPlayerPosition - clampedTarget) <= SeekbarSettleToleranceMs) {
+                                    sliderPosition = null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        playerConnection.player.addListener(listener)
+        onDispose {
+            playerConnection.player.removeListener(listener)
+        }
+    }
+
+    LaunchedEffect(mediaMetadata?.id, playbackState, isPlaying, aodModeEnabled) {
         val startTime = SystemClock.elapsedRealtime()
-        if (playbackState == STATE_READY) {
+        if (playbackState == STATE_READY && isPlaying) {
             while (isActive) {
                 delay(if (aodModeEnabled) 500L else 100L)
                 val isTransitioning = playerConnection.player.currentMediaItem?.mediaId != mediaMetadata?.id
@@ -979,12 +1028,17 @@ fun BottomSheetPlayer(
                 }
             }
         } else {
-            mediaMetadata?.let {
-                val metaDuration = it.duration.toLong() * 1000
-                duration = if (metaDuration > 0) metaDuration else 0L
+            val currentPlayerDuration = playerConnection.player.duration
+            if (currentPlayerDuration > 0L && currentPlayerDuration != C.TIME_UNSET) {
+                duration = currentPlayerDuration
+            } else {
+                mediaMetadata?.let {
+                    val metaDuration = it.duration.toLong() * 1000
+                    duration = if (metaDuration > 0) metaDuration else 0L
+                }
             }
             val currentPlayerPosition = playerConnection.player.currentPosition
-            if (sliderPosition == null && currentPlayerPosition > 0L) {
+            if (sliderPosition == null && currentPlayerPosition >= 0L) {
                 position = currentPlayerPosition
             }
         }

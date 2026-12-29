@@ -77,10 +77,12 @@ import kotlin.coroutines.resumeWithException
 object BotGuardTokenGenerator {
     private const val TAG = "BotGuardTokenGen"
     private const val CHALLENGE_PAGE_URL = "https://www.youtube.com/?hl=en"
+    private const val EMBED_CHALLENGE_PAGE_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ?hl=en"
+    private const val ATTESTATION_API_URL = "https://www.youtube.com/youtubei/v1/att/get?prettyPrint=false"
     private const val GENERATE_IT_URL = "https://www.youtube.com/api/jnn/v1/GenerateIT"
     private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
     private const val WV_USER_AGENT =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
     private const val JS_BRIDGE = "BotGuardBridge"
 
     /** Timeout for first call (cold start: WebView boot + BotGuard bootstrap). */
@@ -505,35 +507,85 @@ object BotGuardTokenGenerator {
         fun onPageLoaded() {
             dispatchBridgeCallback {
                 Timber.tag(TAG).d("Page loaded — requesting page-bound attestation challenge")
-                requestBotGuard(CHALLENGE_PAGE_URL) { body ->
-                    val page = withContext(Dispatchers.Default) { parsePageChallenge(body) }
-                    val interpreterUrl = page.challenge
-                        .getJSONObject("interpreterUrl")
-                        .getString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
-                        .let { if (it.startsWith("//")) "https:$it" else it }
-                    requestBotGuard(interpreterUrl) { interpreter ->
-                        if (interpreter.isBlank()) throw PoTokenException("Empty BotGuard interpreter")
-                        page.challenge.put(
-                            "interpreterJavascript",
-                            JSONObject().put("privateDoNotAccessOrElseSafeScriptWrappedValue", interpreter),
-                        )
-                        webView.evaluateJavascript(
-                            """
-                            try {
-                                globalThis.yt = { config_: ${page.configuration} };
-                                var data = ${page.challenge};
-                                runBotGuard(data).then(function(r) {
-                                    this.webPoSignalOutput = r.webPoSignalOutput;
-                                    $JS_BRIDGE.onBotGuardReady(r.botguardResponse);
-                                }, function(e) {
-                                    $JS_BRIDGE.onFatalError(e + "\n" + e.stack);
-                                });
-                            } catch(e) { $JS_BRIDGE.onFatalError(e + "\n" + e.stack); }
-                            """.trimIndent(),
-                            null,
-                        )
-                    }
+                val page = fetchPageChallengeWithFallback()
+                val interpreterUrl = page.challenge
+                    .getJSONObject("interpreterUrl")
+                    .getString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
+                    .let { if (it.startsWith("//")) "https:$it" else it }
+                requestBotGuard(interpreterUrl) { interpreter ->
+                    if (interpreter.isBlank()) throw PoTokenException("Empty BotGuard interpreter")
+                    page.challenge.put(
+                        "interpreterJavascript",
+                        JSONObject().put("privateDoNotAccessOrElseSafeScriptWrappedValue", interpreter),
+                    )
+                    webView.evaluateJavascript(
+                        """
+                        try {
+                            globalThis.yt = { config_: ${page.configuration} };
+                            var data = ${page.challenge};
+                            runBotGuard(data).then(function(r) {
+                                this.webPoSignalOutput = r.webPoSignalOutput;
+                                $JS_BRIDGE.onBotGuardReady(r.botguardResponse);
+                            }, function(e) {
+                                $JS_BRIDGE.onFatalError(e + "\n" + e.stack);
+                            });
+                        } catch(e) { $JS_BRIDGE.onFatalError(e + "\n" + e.stack); }
+                        """.trimIndent(),
+                        null,
+                    )
                 }
+            }
+        }
+
+        private suspend fun fetchPageChallengeWithFallback(): PageChallenge {
+            val primaryError =
+                try {
+                    val body = botGuardHttp.fetch(CHALLENGE_PAGE_URL)
+                    return withContext(Dispatchers.Default) { parsePageChallenge(body) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag(TAG).w(e, "Primary BotGuard page fetch failed, trying embed fallback")
+                    e
+                }
+
+            try {
+                val embedBody = botGuardHttp.fetch(EMBED_CHALLENGE_PAGE_URL)
+                return withContext(Dispatchers.Default) { parsePageChallenge(embedBody) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (embedError: Exception) {
+                primaryError.addSuppressed(embedError)
+                Timber.tag(TAG).w(embedError, "Embed BotGuard page fetch failed, trying InnerTube att/get fallback")
+            }
+
+            return try {
+                val attPayload =
+                    JSONObject()
+                        .put(
+                            "context",
+                            JSONObject().put(
+                                "client",
+                                JSONObject()
+                                    .put("clientName", "WEB")
+                                    .put("clientVersion", "2.20260708.00.00")
+                                    .put("hl", "en")
+                                    .put("gl", "US"),
+                            ),
+                        ).put("engagementType", "ENGAGEMENT_TYPE_UNBOUND")
+                        .toString()
+                val attResponse =
+                    botGuardHttp.fetch(
+                        url = ATTESTATION_API_URL,
+                        jsonBody = attPayload,
+                        contentType = BotGuardHttp.CONTENT_TYPE_JSON,
+                    )
+                withContext(Dispatchers.Default) { parseAttestationApiChallenge(attResponse) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (attError: Exception) {
+                primaryError.addSuppressed(attError)
+                throw primaryError
             }
         }
 
@@ -643,7 +695,7 @@ object BotGuardTokenGenerator {
 
         private val exceptionHandler = CoroutineExceptionHandler { _, t -> signalError(t) }
 
-        private fun dispatchBridgeCallback(action: () -> Unit) {
+        private fun dispatchBridgeCallback(action: suspend () -> Unit) {
             scope.launch(exceptionHandler) {
                 if (!closed.get()) {
                     action()

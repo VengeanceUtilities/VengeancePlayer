@@ -46,6 +46,26 @@ internal fun parsePageChallenge(html: String): PageChallenge {
     return PageChallenge(configuration, challenge)
 }
 
+internal fun parseAttestationApiChallenge(rawJson: String): PageChallenge {
+    val root = runCatching { JSONObject(rawJson) }.getOrNull()
+        ?: throw PoTokenException("Invalid InnerTube attestation response")
+    val challenge = root.optJSONObject("bgChallenge")
+        ?: throw PoTokenException("InnerTube attestation response is missing bgChallenge")
+    if (challenge.optString("program").isBlank() || challenge.optString("globalName").isBlank()) {
+        throw PoTokenException("Incomplete InnerTube attestation challenge")
+    }
+    val visitorData =
+        root.optJSONObject("responseContext")?.optString("visitorData").orEmpty()
+    val configuration =
+        JSONObject().apply {
+            put("EVENT_ID", root.optString("responseId").ifBlank { "att" })
+            if (visitorData.isNotBlank()) put("VISITOR_DATA", visitorData)
+            put("INNERTUBE_CLIENT_NAME", "WEB")
+            put("INNERTUBE_CLIENT_VERSION", "2.20260708.00.00")
+        }
+    return PageChallenge(configuration, challenge)
+}
+
 private fun parsePageObject(source: String): JSONObject {
     val normalized = StringBuilder(source.length)
     var quote: Char? = null

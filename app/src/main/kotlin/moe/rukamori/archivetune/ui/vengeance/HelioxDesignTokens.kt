@@ -59,7 +59,7 @@ import moe.rukamori.archivetune.utils.dataStore
  */
 object HelioxDesignTokens {
     object Colors {
-        val DepthBackground = Color(0xFF0A0A0F)
+        val DepthBackground = Color(0xFF07070D)
         val DepthSurfaceLowest = Color(0xFF0B0C14)
         val DepthCard = Color(0xFF10111A)
         val DepthContainer = Color(0xFF12121A)
@@ -91,6 +91,10 @@ object HelioxDesignTokens {
         val GlassSpecularWhite = Color(0xFFE6E6E6)
         const val GlassBorderAlphaDark = 0.08f
         const val GlassBorderHighlightDark = 0.44f
+        const val GlassRimTopLeftAlphaDark = 0.14f
+        const val GlassRimBottomRightAlphaDark = 0.04f
+        const val TrueBlackCardInnerGlowAlpha = 0.08f
+        const val TrueBlackPillInnerGlowAlpha = 0.09f
     }
 
     object Radii {

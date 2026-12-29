@@ -28,20 +28,24 @@ object VengeanceAudioBassAnalyzer {
     private var isEnabled: Boolean = true
 
     @Volatile
+    private var isPlaying: Boolean = false
+
+    @Volatile
     private var smoothedBass: Float = 0f
 
     fun setEnabled(enabled: Boolean) {
         synchronized(this) {
             if (isEnabled == enabled) return
             isEnabled = enabled
-            if (!enabled) {
-                releaseVisualizerLocked(clearRequestedSession = false)
-            } else {
-                val sessionId = requestedSessionId
-                if (sessionId != null && sessionId > 0) {
-                    attachLocked(sessionId)
-                }
-            }
+            reconcileCaptureLocked()
+        }
+    }
+
+    fun setPlaying(playing: Boolean) {
+        synchronized(this) {
+            if (isPlaying == playing) return
+            isPlaying = playing
+            reconcileCaptureLocked()
         }
     }
 
@@ -52,17 +56,22 @@ object VengeanceAudioBassAnalyzer {
                 return
             }
             requestedSessionId = audioSessionId
-            if (!isEnabled) {
-                releaseVisualizerLocked(clearRequestedSession = false)
-                return
-            }
-            attachLocked(audioSessionId)
+            reconcileCaptureLocked()
         }
     }
 
     fun release() {
         synchronized(this) {
             releaseVisualizerLocked(clearRequestedSession = true)
+        }
+    }
+
+    private fun reconcileCaptureLocked() {
+        val sessionId = requestedSessionId
+        if (!isEnabled || !isPlaying || sessionId == null || sessionId <= 0) {
+            releaseVisualizerLocked(clearRequestedSession = false)
+        } else {
+            attachLocked(sessionId)
         }
     }
 
@@ -90,7 +99,7 @@ object VengeanceAudioBassAnalyzer {
                         fft: ByteArray?,
                         samplingRate: Int,
                     ) {
-                        if (!isEnabled || fft == null || fft.size < 16) return
+                        if (!isEnabled || !isPlaying || fft == null || fft.size < 16) return
                         var energy = 0f
                         for (bin in 1..4) {
                             val idx = bin * 2

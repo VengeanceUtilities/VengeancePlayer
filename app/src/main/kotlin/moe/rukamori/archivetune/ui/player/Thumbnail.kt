@@ -43,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -65,6 +67,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -393,8 +396,7 @@ fun Thumbnail(
                         val applyStageEffects =
                             stageMotion != null &&
                                 shouldUseCanvas &&
-                                !hidePlayerThumbnail &&
-                                stageMotion.activeStrength > 0.01f
+                                !hidePlayerThumbnail
                         val coverShape = RoundedCornerShape(thumbnailCornerRadius.dp)
 
                         Box(
@@ -455,44 +457,59 @@ fun Thumbnail(
                                         .then(
                                             if (applyStageEffects) {
                                                 val activeMotion = stageMotion!!
-                                                val beatScale =
-                                                    1f + (activeMotion.bassLevel * 0.02f * activeMotion.activeStrength)
                                                 Modifier
                                                     .graphicsLayer {
-                                                        cameraDistance = 14f * density
-                                                        rotationX = activeMotion.gyroX * activeMotion.activeStrength
-                                                        rotationY = activeMotion.gyroY * activeMotion.activeStrength
-                                                        scaleX = beatScale
-                                                        scaleY = beatScale
-                                                    }.drawBehind {
-                                                        val haloCenter =
-                                                            Offset(
-                                                                x = size.width * 0.5f + activeMotion.gyroY * 7f,
-                                                                y = size.height * 0.5f + activeMotion.gyroX * 7f,
+                                                        val strength = activeMotion.activeStrength
+                                                        if (strength > 0.01f) {
+                                                            val beatScale = 1f + (activeMotion.bassLevel * 0.02f * strength)
+                                                            cameraDistance = 14f * density
+                                                            rotationX = activeMotion.gyroX * strength
+                                                            rotationY = activeMotion.gyroY * strength
+                                                            scaleX = beatScale
+                                                            scaleY = beatScale
+                                                        } else {
+                                                            rotationX = 0f
+                                                            rotationY = 0f
+                                                            scaleX = 1f
+                                                            scaleY = 1f
+                                                        }
+                                                    }.drawWithCache {
+                                                        val maxHaloRadius = (size.maxDimension * 0.78f).coerceAtLeast(1f)
+                                                        val haloBrush =
+                                                            Brush.radialGradient(
+                                                                colors =
+                                                                    listOf(
+                                                                        activeMotion.accentColor,
+                                                                        Color.Transparent,
+                                                                    ),
+                                                                center = Offset.Zero,
+                                                                radius = maxHaloRadius,
                                                             )
-                                                        val haloRadius =
-                                                            (size.maxDimension * (0.64f + activeMotion.bassLevel * 0.14f))
-                                                                .coerceAtLeast(1f)
-                                                        drawCircle(
-                                                            brush =
-                                                                Brush.radialGradient(
-                                                                    colors =
-                                                                        listOf(
-                                                                            activeMotion.accentColor.copy(
-                                                                                alpha =
-                                                                                    (0.24f + activeMotion.bassLevel * 0.24f) *
-                                                                                        activeMotion.activeStrength,
-                                                                            ),
-                                                                            Color.Transparent,
-                                                                        ),
-                                                                    center = haloCenter,
-                                                                    radius = haloRadius,
-                                                                ),
-                                                            radius = haloRadius,
-                                                            center = haloCenter,
-                                                        )
+                                                        onDrawBehind {
+                                                            val strength = activeMotion.activeStrength
+                                                            if (strength <= 0.01f) return@onDrawBehind
+                                                            val bass = activeMotion.bassLevel
+                                                            val haloCenterX = size.width * 0.5f + activeMotion.gyroY * 7f
+                                                            val haloCenterY = size.height * 0.5f + activeMotion.gyroX * 7f
+                                                            val haloScale = (0.64f + bass * 0.14f) / 0.78f
+                                                            val haloAlpha = ((0.24f + bass * 0.24f) * strength).coerceIn(0f, 1f)
+                                                            withTransform({
+                                                                translate(left = haloCenterX, top = haloCenterY)
+                                                                scale(scaleX = haloScale, scaleY = haloScale, pivot = Offset.Zero)
+                                                            }) {
+                                                                drawCircle(
+                                                                    brush = haloBrush,
+                                                                    radius = maxHaloRadius,
+                                                                    center = Offset.Zero,
+                                                                    alpha = haloAlpha,
+                                                                )
+                                                            }
+                                                        }
                                                     }.drawWithContent {
                                                         drawContent()
+                                                        val strength = activeMotion.activeStrength
+                                                        if (strength <= 0.01f) return@drawWithContent
+                                                        val bass = activeMotion.bassLevel
                                                         val cornerPx =
                                                             minOf(
                                                                 thumbnailCornerRadius.dp.toPx(),
@@ -505,8 +522,8 @@ fun Thumbnail(
                                                         val startPt = Offset(size.width * lightShiftX, size.height * lightShiftY)
                                                         val endPt = Offset(size.width - startPt.x, size.height - startPt.y)
                                                         val rimAlpha =
-                                                            (0.22f + activeMotion.bassLevel * 0.26f) *
-                                                                activeMotion.activeStrength
+                                                            (0.22f + bass * 0.26f) *
+                                                                strength
                                                         drawRoundRect(
                                                             brush =
                                                                 Brush.linearGradient(

@@ -228,10 +228,31 @@ class MediaLibrarySessionCallback
                         persistedItems = persistedItems,
                         isForPlayback = isForPlayback,
                     )
+                if (result.items.isNotEmpty()) {
+                    return@future MediaSession.MediaItemsWithStartPosition(
+                        result.items,
+                        result.startIndex,
+                        result.startPositionMs,
+                    )
+                }
+                val recentItems =
+                    withContext(Dispatchers.IO) {
+                        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+                        val hideVideo = context.dataStore.get(HideVideoKey, false)
+                        database
+                            .recentSongs(20)
+                            .first()
+                            .filter { song ->
+                                (!hideExplicit || !song.song.explicit) &&
+                                    (!hideVideo || !song.song.isMusicVideo)
+                            }.map { it.toMediaItem() }
+                    }
+                val fallbackItems =
+                    if (isForPlayback || recentItems.isEmpty()) recentItems else listOf(recentItems.first())
                 MediaSession.MediaItemsWithStartPosition(
-                    result.items,
-                    result.startIndex,
-                    result.startPositionMs,
+                    fallbackItems,
+                    0,
+                    0L,
                 )
             }
 

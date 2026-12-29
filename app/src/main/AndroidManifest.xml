@@ -327,6 +327,16 @@
         </receiver>
 
         <receiver
+            android:name=".playback.BluetoothAutoStartReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".appicon.LauncherEntryReceiver"
             android:exported="false">
             <intent-filter>

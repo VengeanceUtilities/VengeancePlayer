@@ -38,11 +38,15 @@ import moe.rukamori.archivetune.utils.StreamClientUtils
 import moe.rukamori.archivetune.utils.YTPlayerUtils
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
+import moe.rukamori.archivetune.utils.potoken.BrokenWebViewException
+import moe.rukamori.archivetune.utils.potoken.PoTokenException
 import moe.rukamori.archivetune.utils.toPlaybackAuthState
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
+import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.ConnectException
+import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -441,11 +445,31 @@ class ResolveAudioStreamUseCase
             request: AudioStreamRequest,
             priority: StreamResolutionPriority,
         ): ResolvedAudioStream {
+            val baseAuthState = restoreLoginContext(request)
             val resolvedAuthState =
-                YTPlayerUtils.ensureYoutubeiPoTokensForPlayback(
-                    videoId = request.mediaId,
-                    authState = restoreLoginContext(request),
-                )
+                try {
+                    YTPlayerUtils.ensureYoutubeiPoTokensForPlayback(
+                        videoId = request.mediaId,
+                        authState = baseAuthState,
+                    )
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (failure: Exception) {
+                    if (!failure.shouldFallbackToYtPlayerUtils()) throw failure
+                    Timber.tag(TAG).w(
+                        failure,
+                        "PoToken generation failed for %s; falling back to YTPlayerUtils clients",
+                        request.mediaId,
+                    )
+                    try {
+                        return resolveWithYtPlayerUtils(request.copy(authState = baseAuthState))
+                    } catch (fallbackCancellation: CancellationException) {
+                        throw fallbackCancellation
+                    } catch (fallbackFailure: Exception) {
+                        fallbackFailure.addSuppressed(failure)
+                        throw fallbackFailure
+                    }
+                }
             val requestWithAuth = request.copy(authState = resolvedAuthState)
             val bypassKey = youtubeiBypassKey(request.mediaId, resolvedAuthState.streamCacheFingerprint)
             val initialBypassKey = youtubeiBypassKey(request.mediaId, request.authState.streamCacheFingerprint)
@@ -542,6 +566,10 @@ class ResolveAudioStreamUseCase
                 is YTPlayerUtils.LoginRequiredForPlaybackException -> false
                 is YTPlayerUtils.BotDetectionPlaybackException -> true
                 is YTPlayerUtils.BadStreamPlayerResponseException -> true
+                is PoTokenException -> true
+                is BrokenWebViewException -> true
+                is SocketTimeoutException -> true
+                is IOException -> message.orEmpty().contains("token", ignoreCase = true)
                 is YoutubeiException ->
                     !(kind == YoutubeiFailureKind.HTTP && httpStatus == 401)
                 else -> false

@@ -14,8 +14,10 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,6 +43,7 @@ import android.os.Binder
 import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.LruCache
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -131,6 +134,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import moe.rukamori.archivetune.MainActivity
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.BuildConfig
@@ -445,6 +449,11 @@ class MusicService :
     private var hasAudioFocus = false
     private var autoStartOnBluetoothEnabled = false
     private var bluetoothReceiverRegistered = false
+    private var bluetoothAutoStartJob: Job? = null
+    @Volatile
+    private var pendingBluetoothAutoStart = false
+    private var lastBluetoothAutoStartElapsedMs = 0L
+    private val connectedBluetoothSinkDeviceIds = mutableSetOf<Int>()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakelockEnabled = false
     private var audioDeviceCallbackRegistered = false
@@ -462,13 +471,32 @@ class MusicService :
 
     fun refreshActiveDevice() = audioOutputResolver.refresh()
 
+    private fun isBluetoothMediaSinkType(type: Int): Boolean =
+        type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                (type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                    type == AudioDeviceInfo.TYPE_BLE_SPEAKER ||
+                    type == AudioDeviceInfo.TYPE_HEARING_AID))
+
     private val audioDeviceCallback =
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
+                val addedBluetoothMediaSink =
+                    addedDevices.any { device ->
+                        device.isSink &&
+                            isBluetoothMediaSinkType(device.type) &&
+                            connectedBluetoothSinkDeviceIds.add(device.id)
+                    }
+                if (addedBluetoothMediaSink && autoStartOnBluetoothEnabled) {
+                    scheduleBluetoothAutoStart("audio_device_added")
+                }
                 if (addedDevices.any { it.isSink }) onAudioOutputDeviceChanged()
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
+                removedDevices.forEach { device ->
+                    connectedBluetoothSinkDeviceIds.remove(device.id)
+                }
                 if (removedDevices.any { it.isSink }) onAudioOutputDeviceChanged()
             }
         }
@@ -588,6 +616,9 @@ class MusicService :
     private var infiniteQueueGeneration = 0L
     private val persistentStateLock = Any()
     private val persistentSaveGeneration = AtomicLong(0L)
+    private val queuePersistenceRevision = AtomicLong(0L)
+    private val lastPersistedQueueRevision = AtomicLong(0L)
+    private var dirtyQueueSaveJob: Job? = null
 
     @Volatile
     private var isRestoringPersistentState = false
@@ -896,6 +927,7 @@ class MusicService :
                     )
                 ) {
                     reconcileAudioEffectSession()
+                    VengeanceAudioBassAnalyzer.setPlaying(player.isPlaying)
                 }
             }
         }
@@ -1381,6 +1413,12 @@ class MusicService :
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VengeancePlayer:Playback")
                 .also { it.setReferenceCounted(false) }
         setupAudioFocusRequest()
+        runCatching {
+            audioManager
+                .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                .filter { it.isSink && isBluetoothMediaSinkType(it.type) }
+                .forEach { connectedBluetoothSinkDeviceIds.add(it.id) }
+        }
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, android.os.Handler(mainLooper))
         audioDeviceCallbackRegistered = true
         lastAudioOutputDeviceSignature = currentAudioOutputDeviceSignature()
@@ -1836,17 +1874,8 @@ class MusicService :
                 clearPersistedQueueFiles()
             }
             withContext(Dispatchers.Main) {
+                lastPersistedQueueRevision.set(queuePersistenceRevision.get())
                 queueRestoreCompleted.value = true
-            }
-        }
-
-        scope.launch {
-            while (isActive) {
-                delay(if (player.isPlaying) 10.seconds else 30.seconds)
-                val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
-                if (shouldSave && player.mediaItemCount > 0) {
-                    saveQueueToDisk()
-                }
             }
         }
     }
@@ -2512,7 +2541,9 @@ class MusicService :
                     initialStatus.position,
                 )
                 player.prepare()
-                player.playWhenReady = false
+                if (!pendingBluetoothAutoStart && !player.playWhenReady) {
+                    player.playWhenReady = false
+                }
                 currentMediaMetadata.value = player.currentMetadata
                 updateNotification()
             }
@@ -2550,8 +2581,10 @@ class MusicService :
                 player.seekTo(index, playerState.currentPosition.coerceAtLeast(0L))
             }
 
-            player.playWhenReady = false
-            abandonAudioFocus()
+            if (!pendingBluetoothAutoStart && !player.playWhenReady) {
+                player.playWhenReady = false
+                abandonAudioFocus()
+            }
 
             currentMediaMetadata.value = player.currentMetadata.takeIf { player.mediaItemCount > 0 }
             updateNotification()
@@ -3371,45 +3404,119 @@ class MusicService :
                 context: Context,
                 intent: Intent,
             ) {
-                if (intent.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
                 if (!autoStartOnBluetoothEnabled) return
+                val isConnectEvent =
+                    when (intent.action) {
+                        BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED ->
+                            intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) == BluetoothProfile.STATE_CONNECTED
 
-                val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
+                        BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                            val device =
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                                } else {
+                                    intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+                                } ?: return
+                            try {
+                                val btClass = device.bluetoothClass
+                                btClass == null ||
+                                    btClass.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO ||
+                                    btClass.majorDeviceClass == BluetoothClass.Device.Major.WEARABLE ||
+                                    btClass.majorDeviceClass == BluetoothClass.Device.Major.UNCATEGORIZED ||
+                                    btClass.hasService(BluetoothClass.Service.AUDIO) ||
+                                    btClass.hasService(BluetoothClass.Service.RENDER)
+                            } catch (_: SecurityException) {
+                                true
+                            }
+                        }
 
-                val isAudioDevice =
-                    try {
-                        val majorClass = device.bluetoothClass?.majorDeviceClass
-                        majorClass == BluetoothClass.Device.Major.AUDIO_VIDEO ||
-                            majorClass == BluetoothClass.Device.Major.WEARABLE
-                    } catch (_: SecurityException) {
-                        true
+                        else -> false
                     }
+                if (!isConnectEvent) return
+                scheduleBluetoothAutoStart("bluetooth_receiver")
+            }
+        }
 
-                if (!isAudioDevice) return
+    private fun scheduleBluetoothAutoStart(reason: String) {
+        if (isTogetherGuestSession() || player.isPlaying) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastBluetoothAutoStartElapsedMs < BLUETOOTH_AUTO_START_DEBOUNCE_MS) return
+        lastBluetoothAutoStartElapsedMs = now
 
-                scope.launch {
-                    delay(1500)
-                    handleBluetoothAutoStart()
+        Timber.tag(TAG).i("Scheduling Bluetooth auto-start playback (%s)", reason)
+        bluetoothAutoStartJob?.cancel()
+        bluetoothAutoStartJob =
+            scope.launch {
+                delay(BLUETOOTH_AUTO_START_ROUTE_SETTLE_MS)
+                val enabled =
+                    autoStartOnBluetoothEnabled ||
+                        withContext(Dispatchers.IO) {
+                            dataStore.getAsync(AutoStartOnBluetoothKey, false)
+                        }
+                if (!enabled) return@launch
+                handleBluetoothAutoStart()
+            }
+    }
+
+    private suspend fun handleBluetoothAutoStart() {
+        if (isTogetherGuestSession() || player.isPlaying) return
+
+        pendingBluetoothAutoStart = true
+        try {
+            playerInitialized.first { it }
+            withTimeoutOrNull(BLUETOOTH_QUEUE_RESTORE_WAIT_MS) {
+                queueRestoreCompleted.first { it }
+            }
+            if (isTogetherGuestSession() || player.isPlaying) return
+
+            if (player.currentMediaItem != null &&
+                player.playbackState != Player.STATE_IDLE &&
+                player.playbackState != Player.STATE_ENDED
+            ) {
+                ensureForegroundPlaybackService()
+                requestAudioFocus()
+                if (!player.playWhenReady) {
+                    player.play()
                 }
+                return
             }
-        }
 
-    private fun handleBluetoothAutoStart() {
-        if (isTogetherGuestSession()) return
-
-        if (player.currentMediaItem != null &&
-            player.playbackState != Player.STATE_IDLE &&
-            player.playbackState != Player.STATE_ENDED
-        ) {
-            if (!player.playWhenReady) {
+            if (player.mediaItemCount > 0) {
+                ensureForegroundPlaybackService()
+                requestAudioFocus()
+                if (player.playbackState == Player.STATE_ENDED) {
+                    player.seekToDefaultPosition()
+                }
+                player.prepare()
                 player.play()
+                return
             }
-            return
-        }
 
-        if (player.mediaItemCount > 0) {
-            player.prepare()
-            player.play()
+            val recentItems =
+                withContext(Dispatchers.IO) {
+                    val hideExplicit = dataStore.get(HideExplicitKey, false)
+                    val hideVideo = dataStore.get(HideVideoKey, false)
+                    database
+                        .recentSongs(20)
+                        .first()
+                        .filter { song ->
+                            (!hideExplicit || !song.song.explicit) &&
+                                (!hideVideo || !song.song.isMusicVideo)
+                        }.map { it.toMediaItem() }
+                }
+            if (recentItems.isNotEmpty()) {
+                ensureForegroundPlaybackService()
+                requestAudioFocus()
+                playQueue(
+                    ListQueue(
+                        title = getString(R.string.history),
+                        items = recentItems,
+                    ),
+                    playWhenReady = true,
+                )
+            }
+        } finally {
+            pendingBluetoothAutoStart = false
         }
     }
 
@@ -3422,7 +3529,11 @@ class MusicService :
             return
         }
 
-        val filter = IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED)
+        val filter =
+            IntentFilter().apply {
+                addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+                addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+            }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(bluetoothReceiver, filter, RECEIVER_EXPORTED)
         } else {
@@ -3924,7 +4035,7 @@ class MusicService :
         if (!isTogetherSessionIdle()) return
         scope.launch {
             if (dataStore.getAsync(PersistentQueueKey, true) && player.mediaItemCount > 0) {
-                saveQueueToDisk()
+                saveQueueToDisk(force = true)
             }
             if (::sleepTimer.isInitialized) sleepTimer.clear()
             stopAndClearPlayback(clearPersistentState = false)
@@ -4513,7 +4624,10 @@ class MusicService :
                     } else active.updateChips(updated.chips)
                 }
                 queueRecommendations.value = updated
-                if (replace) saveQueueToDisk()
+                if (replace) {
+                    markQueueDirty(scheduleSave = false)
+                    saveQueueToDisk()
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -7223,6 +7337,7 @@ class MusicService :
         }
 
         scope.launch {
+            markQueueDirty(scheduleSave = false)
             val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
             if (shouldSave) {
                 saveQueueToDisk()
@@ -7301,6 +7416,7 @@ class MusicService :
         widgetUpdater.updateProgressTracking()
 
         scope.launch {
+            markQueueDirty(scheduleSave = false)
             val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
             if (shouldSave) {
                 saveQueueToDisk()
@@ -7318,6 +7434,7 @@ class MusicService :
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         super.onIsPlayingChanged(isPlaying)
+        VengeanceAudioBassAnalyzer.setPlaying(localPlayer.isPlaying)
         if (isPlaying) {
             scheduleCrossfade()
         }
@@ -7561,6 +7678,7 @@ class MusicService :
             }
         }
         if (events.contains(EVENT_TIMELINE_CHANGED)) {
+            markQueueDirty(scheduleSave = true)
             scheduleCrossfade()
         }
 
@@ -7639,8 +7757,9 @@ class MusicService :
         // Persist queue on play/pause so a force-stop right after pausing still restores the correct position
         if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED) && player.mediaItemCount > 0) {
             scope.launch(SilentHandler) {
+                markQueueDirty(scheduleSave = false)
                 if (withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }) {
-                    saveQueueToDisk()
+                    saveQueueToDisk(force = true)
                 }
             }
         }
@@ -7655,6 +7774,7 @@ class MusicService :
         val isSeekDiscontinuity =
             reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT
         if (isSeekDiscontinuity) {
+            markQueueDirty(scheduleSave = true)
             crossfadeHandler?.finishFade()
         }
         scheduleCrossfade()
@@ -7683,6 +7803,7 @@ class MusicService :
 
         // Save state when shuffle mode changes - must be on Main thread to access player
         scope.launch {
+            markQueueDirty(scheduleSave = false)
             if (dataStore.get(PersistentQueueKey, true)) {
                 saveQueueToDisk()
             }
@@ -7715,6 +7836,7 @@ class MusicService :
 
         // Save state when repeat mode changes - must be on Main thread to access player
         scope.launch {
+            markQueueDirty(scheduleSave = false)
             if (dataStore.get(PersistentQueueKey, true)) {
                 saveQueueToDisk()
             }
@@ -8818,6 +8940,9 @@ class MusicService :
 
     private fun clearPersistedQueueFiles() {
         persistentSaveGeneration.incrementAndGet()
+        dirtyQueueSaveJob?.cancel()
+        dirtyQueueSaveJob = null
+        lastPersistedQueueRevision.set(queuePersistenceRevision.get())
         synchronized(persistentStateLock) {
             listOf(
                 PERSISTENT_QUEUE_FILE,
@@ -8938,8 +9063,30 @@ class MusicService :
         )
     }
 
-    private suspend fun saveQueueToDisk() {
+    private fun markQueueDirty(scheduleSave: Boolean = true) {
+        if (isRestoringPersistentState || isHydratingRestoredQueue) return
+        queuePersistenceRevision.incrementAndGet()
+        if (!scheduleSave) return
+        dirtyQueueSaveJob?.cancel()
+        dirtyQueueSaveJob =
+            scope.launch(SilentHandler) {
+                delay(1500L)
+                val shouldSave =
+                    queuePersistenceRevision.get() != lastPersistedQueueRevision.get() &&
+                        player.mediaItemCount > 0 &&
+                        withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
+                if (shouldSave) {
+                    saveQueueToDisk()
+                }
+            }
+    }
+
+    private suspend fun saveQueueToDisk(force: Boolean = false) {
         val saveGeneration = persistentSaveGeneration.get()
+        val revisionAtStart = queuePersistenceRevision.get()
+        if (!force && revisionAtStart == lastPersistedQueueRevision.get()) {
+            return
+        }
         val snapshot =
             withContext(Dispatchers.Main.immediate) {
                 if (
@@ -8995,6 +9142,7 @@ class MusicService :
             writePersistentObject(PERSISTENT_QUEUE_FILE, snapshot.first)
             if (saveGeneration != persistentSaveGeneration.get()) return@withContext
             writePersistentObject(PERSISTENT_PLAYER_STATE_FILE, snapshot.second)
+            lastPersistedQueueRevision.accumulateAndGet(revisionAtStart) { prev, next -> maxOf(prev, next) }
         }
     }
 
@@ -9036,7 +9184,7 @@ class MusicService :
         try {
             if (dataStore.get(PersistentQueueKey, true) && player.mediaItemCount > 0) {
                 runBlocking {
-                    saveQueueToDisk()
+                    saveQueueToDisk(force = true)
                 }
             }
         } catch (_: Exception) {
@@ -9130,7 +9278,7 @@ class MusicService :
             }
 
             if (dataStore.get(PersistentQueueKey, true) && player.mediaItemCount > 0) {
-                runBlocking { saveQueueToDisk() }
+                runBlocking { saveQueueToDisk(force = true) }
             }
         } catch (_: Exception) {
         }
@@ -9189,6 +9337,8 @@ class MusicService :
             scheduleStopIfIdle()
         }
         when (intent?.action) {
+            ACTION_BLUETOOTH_AUTO_START -> scheduleBluetoothAutoStart("receiver_start_command")
+
             WidgetServiceActions.PLAY_PAUSE -> {
                 if (player.isPlaying) player.pause() else player.play()
             }
@@ -9304,8 +9454,13 @@ class MusicService :
         private const val MAX_OFFICIAL_AUDIO_SOURCES = 256
         private const val OFFICIAL_AUDIO_CURRENT_ITEM_SWAP_WINDOW_MS = 5_000L
         const val CHANNEL_ID = "music_channel_01"
+        const val ACTION_BLUETOOTH_AUTO_START =
+            "moe.rukamori.archivetune.action.BLUETOOTH_AUTO_START"
         const val ACTION_MEDIA_NOTIFICATION_DISMISSED =
             "moe.rukamori.archivetune.action.MEDIA_NOTIFICATION_DISMISSED"
+        private const val BLUETOOTH_AUTO_START_DEBOUNCE_MS = 4_000L
+        private const val BLUETOOTH_AUTO_START_ROUTE_SETTLE_MS = 1_200L
+        private const val BLUETOOTH_QUEUE_RESTORE_WAIT_MS = 8_000L
         const val EXTRA_MEDIA_NOTIFICATION_DELETE_INTENT =
             "moe.rukamori.archivetune.extra.MEDIA_NOTIFICATION_DELETE_INTENT"
         const val NOTIFICATION_ID = 888

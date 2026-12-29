@@ -4,21 +4,16 @@ import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.graphics.RuntimeShader
 import android.os.Build
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
@@ -30,8 +25,16 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.isActive
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import java.util.Random
 import kotlin.math.cos
@@ -97,6 +100,8 @@ fun HelioxRootDepthBackground(
     accentColor: Color,
     secondaryAccentColor: Color,
     modifier: Modifier = Modifier,
+    isPlaying: Boolean? = null,
+    isVisible: Boolean = true,
 ) {
     if (pureBlack) {
         Box(
@@ -143,6 +148,8 @@ fun HelioxRootDepthBackground(
         modifier = modifier,
         palette = resolvedPalette,
         baseColor = baseColor,
+        isPlaying = isPlaying,
+        isVisible = isVisible,
     )
 }
 
@@ -151,25 +158,36 @@ fun AmbientMeshBackground(
     modifier: Modifier = Modifier,
     palette: CoverGlassPalette = LocalCoverGlassPalette.current,
     baseColor: Color = HelioxDepthBackground,
+    isPlaying: Boolean? = null,
+    isVisible: Boolean = true,
 ) {
     val disableAnimations = LocalAnimationsDisabled.current
     val effectiveStyle = rememberEffectiveUiSurfaceStyle()
-    val timeState: State<Float> =
-        if (disableAnimations || effectiveStyle == UiSurfaceStyle.MATTE) {
-            remember { mutableFloatStateOf(0f) }
-        } else {
-            val infiniteTransition = rememberInfiniteTransition(label = "AmbientMeshTransition")
-            infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 100f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 20_000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "AmbientMeshTime",
-            )
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val activeIsPlaying =
+        isPlaying ?: (LocalPlayerConnection.current?.isPlaying?.collectAsStateWithLifecycle()?.value ?: false)
+    val shouldAnimate =
+        isVisible &&
+            activeIsPlaying &&
+            !disableAnimations &&
+            effectiveStyle != UiSurfaceStyle.MATTE
+
+    val timeState = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(shouldAnimate, lifecycleOwner) {
+        if (!shouldAnimate) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var lastNanos = 0L
+            while (isActive) {
+                withFrameNanos { frameNanos ->
+                    if (lastNanos != 0L) {
+                        val dtSeconds = ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
+                        timeState.floatValue = (timeState.floatValue + dtSeconds * 3.0f) % 62.831855f
+                    }
+                    lastNanos = frameNanos
+                }
+            }
         }
+    }
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         !disableAnimations &&
@@ -184,7 +202,7 @@ fun AmbientMeshBackground(
                         val shaderBrush = ShaderBrush(shader)
                         onDrawBehind {
                             shader.setFloatUniform("resolution", size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
-                            shader.setFloatUniform("time", timeState.value)
+                            shader.setFloatUniform("time", timeState.floatValue)
                             shader.setFloatUniform(
                                 "color1",
                                 palette.ambientDark.red,
@@ -217,30 +235,42 @@ fun AmbientMeshBackground(
                     .fillMaxSize()
                     .drawWithCache {
                         val radius = (size.width * 0.8f).coerceAtLeast(1f)
+                        val primaryBrush =
+                            Brush.radialGradient(
+                                colors = listOf(palette.ambientDark, Color.Transparent),
+                                center = Offset.Zero,
+                                radius = radius,
+                            )
+                        val secondaryBrush =
+                            Brush.radialGradient(
+                                colors = listOf(palette.ambientSecondary, Color.Transparent),
+                                center = Offset.Zero,
+                                radius = radius,
+                            )
                         onDrawBehind {
-                            val t = timeState.value
+                            val t = timeState.floatValue
                             val p1x = (0.3f + 0.2f * cos(t * 0.5f)) * size.width
                             val p1y = (0.3f + 0.2f * sin(t * 0.4f)) * size.height
                             val p2x = (0.7f + 0.2f * sin(t * 0.3f)) * size.width
                             val p2y = (0.7f + 0.2f * cos(t * 0.6f)) * size.height
 
                             drawRect(color = baseColor)
-                            drawRect(
-                                brush =
-                                    Brush.radialGradient(
-                                        colors = listOf(palette.ambientDark, Color.Transparent),
-                                        center = Offset(p1x, p1y),
+                            clipRect {
+                                translate(left = p1x, top = p1y) {
+                                    drawCircle(
+                                        brush = primaryBrush,
                                         radius = radius,
-                                    ),
-                            )
-                            drawRect(
-                                brush =
-                                    Brush.radialGradient(
-                                        colors = listOf(palette.ambientSecondary, Color.Transparent),
-                                        center = Offset(p2x, p2y),
+                                        center = Offset.Zero,
+                                    )
+                                }
+                                translate(left = p2x, top = p2y) {
+                                    drawCircle(
+                                        brush = secondaryBrush,
                                         radius = radius,
-                                    ),
-                            )
+                                        center = Offset.Zero,
+                                    )
+                                }
+                            }
                         }
                     },
         ) { }

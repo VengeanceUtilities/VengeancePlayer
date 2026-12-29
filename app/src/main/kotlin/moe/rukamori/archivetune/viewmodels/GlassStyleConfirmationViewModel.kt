@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 enum class GlassStyleTarget {
-    MINI_PLAYER,
     NAVIGATION_BAR,
 }
 

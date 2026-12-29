@@ -1,5 +1,6 @@
 package moe.rukamori.archivetune.ui.vengeance
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,8 +31,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -41,11 +46,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import moe.rukamori.archivetune.link.VengeanceLinkRemoteState
+import moe.rukamori.archivetune.utils.makeTimeString
+import kotlin.math.roundToLong
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -591,7 +601,7 @@ fun VengeanceMiniPlayerPill(
                             .helioxSurface(
                                 shape = shape,
                                 role = UiSurfaceRole.PILL,
-                                baseColor = if (pureBlack) HelioxDesignTokens.Colors.PureBlackLow else palette.ambientDark,
+                                baseColor = if (pureBlack) HelioxDesignTokens.Colors.PureBlackSurface else palette.ambientDark,
                                 accentColor = palette.vibrantAccent,
                                 pureBlack = pureBlack,
                                 useBackdropRefraction = false,
@@ -852,5 +862,218 @@ fun VengeanceMiniPlayer(
                     },
                 ),
         )
+    }
+}
+
+/**
+ * Compact live-handoff pill displayed inside the Android shell whenever paired Vengeance Desktop
+ * has an active track, letting the user inspect live playback state and take over in 1 tap.
+ */
+@Composable
+fun VengeanceHandoffMiniPill(
+    remoteState: VengeanceLinkRemoteState,
+    pureBlack: Boolean,
+    compact: Boolean = false,
+    onContinueOnPhone: () -> Unit,
+    onTogglePcPlayPause: () -> Unit,
+    onOpenLinkScreen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val track = remoteState.track ?: return
+    val tokens = LocalHelioxTokens.current
+    val pillShape = RoundedCornerShape(VengeancePillCornerRadius)
+    val accentColor =
+        if (tokens.accentPrimary != Color.Unspecified) {
+            tokens.accentPrimary
+        } else {
+            MaterialTheme.colorScheme.primary
+        }
+    val surfaceBase =
+        if (pureBlack) {
+            HelioxDesignTokens.Colors.PureBlackSurface
+        } else {
+            HelioxDesignTokens.Colors.DepthCard
+        }
+
+    var clockMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(remoteState.isPlaying, remoteState.receivedAtElapsedMs) {
+        clockMs = SystemClock.elapsedRealtime()
+        if (!remoteState.isPlaying) return@LaunchedEffect
+        while (true) {
+            delay(1000L)
+            clockMs = SystemClock.elapsedRealtime()
+        }
+    }
+
+    val livePosSec =
+        remember(remoteState, clockMs) {
+            val extra =
+                if (remoteState.isPlaying) {
+                    ((clockMs - remoteState.receivedAtElapsedMs).coerceAtLeast(0L)) / 1000.0
+                } else {
+                    0.0
+                }
+            val raw = (remoteState.positionSec + extra).coerceAtLeast(0.0)
+            if (track.durationSec > 0) raw.coerceAtMost(track.durationSec.toDouble()) else raw
+        }
+    val progressFrac =
+        if (track.durationSec > 0) {
+            (livePosSec / track.durationSec.toDouble()).toFloat().coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+    val posText = remember(livePosSec.toLong()) { makeTimeString((livePosSec * 1000.0).roundToLong()) }
+    val statusLine =
+        remember(remoteState.deviceName, remoteState.isPlaying, track.artist, posText) {
+            val device = remoteState.deviceName.ifBlank { "PC" }
+            val stateWord = if (remoteState.isPlaying) "▶" else "⏸"
+            val artistPart = track.artist.takeIf { it.isNotBlank() }?.let { "$it · " } ?: ""
+            "$device · $stateWord $posText · $artistPart".trimEnd(' ', '·')
+        }
+
+    val pillHeight = if (compact) 48.dp else 64.dp
+    val artworkSize = if (compact) 34.dp else 44.dp
+    val activeHazeState = LocalHazeState.current ?: LocalBackdropHazeState.current
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = NavigationBarHorizontalPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = NavigationBarMaxWidth)
+                    .height(pillHeight)
+                    .clip(pillShape)
+                    .helioxSurface(
+                        shape = pillShape,
+                        role = UiSurfaceRole.PILL,
+                        baseColor = surfaceBase,
+                        accentColor = accentColor,
+                        pureBlack = pureBlack,
+                        hazeState = activeHazeState,
+                    ).clickable(onClick = onOpenLinkScreen),
+        ) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(artworkSize)
+                            .clip(RoundedCornerShape(if (compact) 10.dp else HelioxDesignTokens.Radii.Small))
+                            .background(Color.White.copy(alpha = 0.06f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (track.thumbnail.isNotBlank()) {
+                        AsyncImage(
+                            model = track.thumbnail,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.desktop_windows),
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = track.title,
+                        color = VengeancePillTitleColor,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = statusLine,
+                        color = VengeancePillSubtitleColor,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                IconButton(
+                    onClick = onTogglePcPlayPause,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(if (remoteState.isPlaying) R.drawable.pause else R.drawable.play),
+                        contentDescription = stringResource(if (remoteState.isPlaying) R.string.vlink_pause_pc else R.string.vlink_play_pc),
+                        tint = VengeancePillTitleColor,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = onContinueOnPhone,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier.height(30.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.link),
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.vlink_handoff_takeover_short),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(26.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = stringResource(R.string.vlink_dismiss_handoff),
+                        tint = VengeancePillSubtitleColor,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+            }
+
+            if (progressFrac > 0f) {
+                Canvas(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .align(Alignment.BottomStart),
+                ) {
+                    val radiusPx = 2.dp.toPx()
+                    drawRoundRect(
+                        color = accentColor,
+                        topLeft = Offset.Zero,
+                        size = Size(width = size.width * progressFrac, height = size.height),
+                        cornerRadius = CornerRadius(radiusPx, radiusPx),
+                    )
+                }
+            }
+        }
     }
 }

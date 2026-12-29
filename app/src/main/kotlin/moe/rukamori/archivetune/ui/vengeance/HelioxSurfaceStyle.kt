@@ -351,14 +351,53 @@ fun Modifier.helioxLiquidGlass(
                 val heightPx = size.height.coerceAtLeast(1f)
                 val widthPx = size.width.coerceAtLeast(1f)
                 val noiseBrush = VengeanceNoiseCache.noiseBrush
+                val trueBlackInnerGlowAlpha =
+                    if (role == UiSurfaceRole.PILL || role == UiSurfaceRole.BOTTOM_BAR) {
+                        HelioxDesignTokens.Colors.TrueBlackPillInnerGlowAlpha
+                    } else {
+                        HelioxDesignTokens.Colors.TrueBlackCardInnerGlowAlpha
+                    }
+                val trueBlackInnerGlowBrush =
+                    if (effectivePureBlack && isDark) {
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    resolvedAccent.copy(alpha = trueBlackInnerGlowAlpha),
+                                    Color.Transparent,
+                                ),
+                            center = Offset(widthPx * 0.16f, heightPx * 0.14f),
+                            radius = maxOf(widthPx, heightPx) * 0.90f,
+                        )
+                    } else {
+                        null
+                    }
+                val unifiedDarkRimBrush =
+                    if (isDark) {
+                        Brush.linearGradient(
+                            colors =
+                                listOf(
+                                    Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark),
+                                    lerp(Color.White, resolvedAccent, 0.28f).copy(alpha = 0.08f),
+                                    Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark),
+                                ),
+                            start = Offset.Zero,
+                            end = Offset(widthPx, heightPx),
+                        )
+                    } else {
+                        null
+                    }
 
                 when (effectiveStyle) {
                     UiSurfaceStyle.MATTE -> {
                         val matteColor =
-                            if (isFallbackGradient && palette != CoverGlassPalette.Default) {
-                                lerp(resolvedBase, palette.ambientDark, 0.25f)
-                            } else {
-                                resolvedBase
+                            when {
+                                effectivePureBlack && isDark -> {
+                                    if (role == UiSurfaceRole.PLAYER_OVERLAY) resolvedBase else HelioxDesignTokens.Colors.PureBlackSurface
+                                }
+                                isFallbackGradient && palette != CoverGlassPalette.Default -> {
+                                    lerp(resolvedBase, palette.ambientDark, 0.25f)
+                                }
+                                else -> resolvedBase
                             }.let { color ->
                                 if (role == UiSurfaceRole.PLAYER_OVERLAY) color else color.copy(alpha = 1f)
                             }
@@ -367,7 +406,7 @@ fun Modifier.helioxLiquidGlass(
                                 Color.White.copy(
                                     alpha =
                                         if (role == UiSurfaceRole.PLAYER_OVERLAY) {
-                                            0.14f
+                                            HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark
                                         } else {
                                             HelioxDesignTokens.Colors.GlassBorderAlphaDark
                                         },
@@ -375,12 +414,19 @@ fun Modifier.helioxLiquidGlass(
                             } else {
                                 colorScheme.outlineVariant.copy(alpha = 0.45f)
                             }
-                        val strokeWidth = HelioxDesignTokens.Blur.MatteBorderWidth.toPx()
+                        val strokeWidth =
+                            if (effectivePureBlack && isDark) {
+                                HelioxDesignTokens.Blur.BorderWidth.toPx()
+                            } else {
+                                HelioxDesignTokens.Blur.MatteBorderWidth.toPx()
+                            }
 
                         onDrawBehind {
                             clipPath(clipPath) {
                                 drawRect(color = matteColor)
-                                if (isFallbackGradient && palette != CoverGlassPalette.Default) {
+                                if (trueBlackInnerGlowBrush != null) {
+                                    drawRect(brush = trueBlackInnerGlowBrush)
+                                } else if (isFallbackGradient && palette != CoverGlassPalette.Default) {
                                     drawRect(
                                         brush =
                                             Brush.linearGradient(
@@ -397,7 +443,11 @@ fun Modifier.helioxLiquidGlass(
                                 drawRect(brush = noiseBrush)
                             }
                             if (showBorder) {
-                                drawPath(path = clipPath, color = borderColor, style = Stroke(width = strokeWidth))
+                                if (unifiedDarkRimBrush != null && (effectivePureBlack || role == UiSurfaceRole.CARD || role == UiSurfaceRole.PILL || role == UiSurfaceRole.BOTTOM_BAR)) {
+                                    drawPath(path = clipPath, brush = unifiedDarkRimBrush, style = Stroke(width = strokeWidth))
+                                } else {
+                                    drawPath(path = clipPath, color = borderColor, style = Stroke(width = strokeWidth))
+                                }
                             }
                         }
                     }
@@ -410,45 +460,78 @@ fun Modifier.helioxLiquidGlass(
                                 UiSurfaceRole.DIALOG, UiSurfaceRole.SHEET -> 0.15f
                                 UiSurfaceRole.SETTINGS_TILE -> 0.13f
                             }
-                        val richBase = lerp(resolvedBase, resolvedAccent, mix)
+                        val richBase =
+                            if (effectivePureBlack && isDark) {
+                                HelioxDesignTokens.Colors.PureBlackSurface
+                            } else {
+                                lerp(resolvedBase, resolvedAccent, mix)
+                            }
                         val baseAlpha =
                             if (role == UiSurfaceRole.PLAYER_OVERLAY && resolvedBase.alpha < 0.99f) {
                                 (resolvedBase.alpha + 0.10f).coerceIn(0.18f, 0.94f)
                             } else {
                                 1f
                             }
-                        val topColor = lerp(richBase, Color.White, if (isDark) 0.10f else 0.16f).copy(alpha = baseAlpha)
-                        val bottomColor = lerp(richBase, Color.Black, if (isDark) 0.20f else 0.05f).copy(alpha = baseAlpha)
+                        val topColor =
+                            if (effectivePureBlack && isDark) {
+                                HelioxDesignTokens.Colors.PureBlackSurface.copy(alpha = baseAlpha)
+                            } else {
+                                lerp(richBase, Color.White, if (isDark) 0.10f else 0.16f).copy(alpha = baseAlpha)
+                            }
+                        val bottomColor =
+                            if (effectivePureBlack && isDark) {
+                                HelioxDesignTokens.Colors.PureBlackSurface.copy(alpha = baseAlpha)
+                            } else {
+                                lerp(richBase, Color.Black, if (isDark) 0.20f else 0.05f).copy(alpha = baseAlpha)
+                            }
                         val fillBrush = Brush.verticalGradient(listOf(topColor, bottomColor), startY = 0f, endY = heightPx)
                         val sheenBrush =
                             Brush.verticalGradient(
-                                0f to Color.White.copy(alpha = if (isDark) 0.20f else 0.40f),
-                                0.42f to Color.White.copy(alpha = if (isDark) 0.03f else 0.08f),
+                                0f to Color.White.copy(alpha = if (effectivePureBlack && isDark) 0.07f else if (isDark) 0.20f else 0.40f),
+                                0.42f to Color.White.copy(alpha = if (effectivePureBlack && isDark) 0.01f else if (isDark) 0.03f else 0.08f),
                                 0.52f to Color.Transparent,
                                 startY = 0f,
                                 endY = heightPx,
                             )
                         val depthGlowBrush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(
-                                        resolvedAccent.copy(alpha = if (isDark) 0.22f else 0.14f),
-                                        Color.Transparent,
-                                    ),
-                                center = Offset(widthPx * 0.5f, heightPx * 0.92f),
-                                radius = maxOf(widthPx, heightPx) * 0.72f,
-                            )
+                            trueBlackInnerGlowBrush
+                                ?: Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            resolvedAccent.copy(alpha = if (isDark) 0.22f else 0.14f),
+                                            Color.Transparent,
+                                        ),
+                                    center = Offset(widthPx * 0.5f, heightPx * 0.92f),
+                                    radius = maxOf(widthPx, heightPx) * 0.72f,
+                                )
                         val rimBrush =
-                            Brush.linearGradient(
-                                colors =
-                                    listOf(
-                                        Color.White.copy(alpha = if (isDark) 0.56f else 0.88f),
-                                        resolvedAccent.copy(alpha = if (isDark) 0.28f else 0.34f),
-                                        Color.Black.copy(alpha = if (isDark) 0.34f else 0.14f),
-                                    ),
-                                start = Offset.Zero,
-                                end = Offset(widthPx, heightPx),
-                            )
+                            if (effectivePureBlack && isDark) {
+                                Brush.linearGradient(
+                                    colors =
+                                        listOf(
+                                            Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark),
+                                            resolvedAccent.copy(alpha = 0.16f),
+                                            Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark),
+                                        ),
+                                    start = Offset.Zero,
+                                    end = Offset(widthPx, heightPx),
+                                )
+                            } else {
+                                Brush.linearGradient(
+                                    colors =
+                                        listOf(
+                                            Color.White.copy(alpha = if (isDark) HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark else 0.88f),
+                                            resolvedAccent.copy(alpha = if (isDark) 0.18f else 0.34f),
+                                            if (isDark) {
+                                                Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark)
+                                            } else {
+                                                Color.Black.copy(alpha = 0.14f)
+                                            },
+                                        ),
+                                    start = Offset.Zero,
+                                    end = Offset(widthPx, heightPx),
+                                )
+                            }
                         val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
 
                         onDrawBehind {
@@ -480,13 +563,13 @@ fun Modifier.helioxLiquidGlass(
                                     (resolvedBase.alpha.takeIf { it < 0.95f } ?: 0.20f).coerceIn(0.14f, 0.48f)
                                 }
                                 role == UiSurfaceRole.PILL || role == UiSurfaceRole.BOTTOM_BAR -> {
-                                    if (effectivePureBlack) 0.68f else 0.56f
+                                    if (effectivePureBlack) 0.86f else 0.56f
                                 }
                                 role == UiSurfaceRole.CARD || role == UiSurfaceRole.SETTINGS_TILE -> {
-                                    if (isDark) 0.62f else 0.76f
+                                    if (effectivePureBlack) 0.88f else if (isDark) 0.62f else 0.76f
                                 }
                                 role == UiSurfaceRole.DIALOG || role == UiSurfaceRole.SHEET -> {
-                                    if (isDark) 0.84f else 0.90f
+                                    if (effectivePureBlack) 0.92f else if (isDark) 0.84f else 0.90f
                                 }
                                 else -> {
                                     (resolvedBase.alpha.takeIf { it < 0.95f } ?: 0.24f).coerceIn(0.16f, 0.78f)
@@ -494,7 +577,7 @@ fun Modifier.helioxLiquidGlass(
                             }
                         val tintTarget =
                             if (effectivePureBlack) {
-                                Color.Black
+                                HelioxDesignTokens.Colors.PureBlackSurface
                             } else if (role == UiSurfaceRole.PLAYER_OVERLAY) {
                                 lerp(opaqueBase, resolvedAccent, if (isDark) 0.36f else 0.20f)
                             } else if (isDark && !usePresetAccent && palette != CoverGlassPalette.Default) {
@@ -503,26 +586,43 @@ fun Modifier.helioxLiquidGlass(
                                 resolvedAccent
                             }
                         val frostedTint =
-                            lerp(opaqueBase, tintTarget, if (isDark) 0.35f else 0.16f).copy(alpha = baseAlpha)
+                            if (effectivePureBlack && isDark) {
+                                HelioxDesignTokens.Colors.PureBlackSurface.copy(alpha = baseAlpha)
+                            } else {
+                                lerp(opaqueBase, tintTarget, if (isDark) 0.35f else 0.16f).copy(alpha = baseAlpha)
+                            }
                         val specularColor =
                             if (role == UiSurfaceRole.PLAYER_OVERLAY) {
                                 lerp(Color.White, resolvedAccent, 0.32f)
-                            } else if (usePresetAccent) {
-                                lerp(Color.White, resolvedAccent, 0.14f)
+                            } else if (usePresetAccent || effectivePureBlack) {
+                                lerp(Color.White, resolvedAccent, 0.18f)
                             } else {
                                 palette.specularTint
                             }
                         val refractionWash =
-                            Brush.linearGradient(
-                                colors =
-                                    listOf(
-                                        Color.White.copy(alpha = if (isDark) 0.14f else 0.32f),
-                                        specularColor.copy(alpha = if (isDark) 0.06f else 0.10f),
-                                        Color.Black.copy(alpha = if (isDark) 0.06f else 0.02f),
-                                    ),
-                                start = Offset.Zero,
-                                end = Offset(widthPx, heightPx),
-                            )
+                            if (effectivePureBlack && isDark) {
+                                Brush.linearGradient(
+                                    colors =
+                                        listOf(
+                                            Color.White.copy(alpha = 0.045f),
+                                            Color.Transparent,
+                                            Color.Transparent,
+                                        ),
+                                    start = Offset.Zero,
+                                    end = Offset(widthPx * 0.65f, heightPx * 0.65f),
+                                )
+                            } else {
+                                Brush.linearGradient(
+                                    colors =
+                                        listOf(
+                                            Color.White.copy(alpha = if (isDark) 0.12f else 0.32f),
+                                            specularColor.copy(alpha = if (isDark) 0.05f else 0.10f),
+                                            Color.Black.copy(alpha = if (isDark) 0.06f else 0.02f),
+                                        ),
+                                    start = Offset.Zero,
+                                    end = Offset(widthPx, heightPx),
+                                )
+                            }
                         val rimBrush =
                             Brush.linearGradient(
                                 colors =
@@ -534,7 +634,11 @@ fun Modifier.helioxLiquidGlass(
                                         ).copy(
                                             alpha =
                                                 if (isDark) {
-                                                    HelioxDesignTokens.Colors.GlassBorderHighlightDark
+                                                    if (role == UiSurfaceRole.PLAYER_OVERLAY) {
+                                                        0.28f
+                                                    } else {
+                                                        HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark
+                                                    }
                                                 } else {
                                                     0.80f
                                                 },
@@ -542,14 +646,18 @@ fun Modifier.helioxLiquidGlass(
                                         specularColor.copy(
                                             alpha =
                                                 if (role == UiSurfaceRole.PLAYER_OVERLAY) {
-                                                    0.34f
+                                                    0.20f
                                                 } else if (isDark) {
-                                                    0.18f
+                                                    0.10f
                                                 } else {
                                                     0.28f
                                                 },
                                         ),
-                                        Color.Black.copy(alpha = if (isDark) 0.36f else 0.16f),
+                                        if (isDark) {
+                                            Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark)
+                                        } else {
+                                            Color.Black.copy(alpha = 0.16f)
+                                        },
                                     ),
                                 start = Offset.Zero,
                                 end = Offset(widthPx, heightPx),
@@ -559,10 +667,20 @@ fun Modifier.helioxLiquidGlass(
                         onDrawBehind {
                             clipPath(clipPath) {
                                 if (!hasLiveOpticalBackdrop) {
-                                    drawRect(color = Color.White.copy(alpha = if (isDark) 0.04f else 0.12f))
+                                    drawRect(
+                                        color =
+                                            if (effectivePureBlack && isDark) {
+                                                HelioxDesignTokens.Colors.PureBlackSurface
+                                            } else {
+                                                Color.White.copy(alpha = if (isDark) 0.04f else 0.12f)
+                                            },
+                                    )
                                 }
                                 drawRect(color = frostedTint)
                                 drawRect(brush = refractionWash)
+                                if (trueBlackInnerGlowBrush != null) {
+                                    drawRect(brush = trueBlackInnerGlowBrush)
+                                }
                                 drawRect(brush = noiseBrush)
                             }
                             if (showBorder) {
@@ -674,29 +792,60 @@ fun Modifier.helioxSurfaceOverlay(
             val heightPx = size.height.coerceAtLeast(1f)
             val widthPx = size.width.coerceAtLeast(1f)
             val noiseBrush = VengeanceNoiseCache.noiseBrush
+            val trueBlackOverlayGlow =
+                if (effectivePureBlack && isDark) {
+                    Brush.radialGradient(
+                        colors =
+                            listOf(
+                                resolvedAccent.copy(alpha = HelioxDesignTokens.Colors.TrueBlackCardInnerGlowAlpha),
+                                Color.Transparent,
+                            ),
+                        center = Offset(widthPx * 0.16f, heightPx * 0.14f),
+                        radius = maxOf(widthPx, heightPx) * 0.88f,
+                    )
+                } else {
+                    null
+                }
 
             when (effectiveStyle) {
                 UiSurfaceStyle.MATTE -> {
-                    val borderColor =
+                    val borderBrush =
                         if (isDark) {
-                            Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassBorderAlphaDark)
+                            Brush.linearGradient(
+                                colors =
+                                    listOf(
+                                        Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark),
+                                        Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark),
+                                    ),
+                                start = Offset.Zero,
+                                end = Offset(widthPx, heightPx),
+                            )
                         } else {
-                            colorScheme.outlineVariant.copy(alpha = 0.42f)
+                            Brush.linearGradient(
+                                colors =
+                                    listOf(
+                                        colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                        colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                    ),
+                            )
                         }
-                    val strokeWidth = HelioxDesignTokens.Blur.MatteBorderWidth.toPx()
+                    val strokeWidth = HelioxDesignTokens.Blur.BorderWidth.toPx()
                     onDrawWithContent {
                         drawContent()
                         clipPath(clipPath) {
+                            if (trueBlackOverlayGlow != null) {
+                                drawRect(brush = trueBlackOverlayGlow)
+                            }
                             drawRect(brush = noiseBrush)
                         }
-                        drawPath(path = clipPath, color = borderColor, style = Stroke(width = strokeWidth))
+                        drawPath(path = clipPath, brush = borderBrush, style = Stroke(width = strokeWidth))
                     }
                 }
 
                 UiSurfaceStyle.GLOSSY -> {
                     val topSheen =
                         Brush.verticalGradient(
-                            0f to Color.White.copy(alpha = if (isDark) 0.12f else 0.28f),
+                            0f to Color.White.copy(alpha = if (effectivePureBlack && isDark) 0.06f else if (isDark) 0.12f else 0.28f),
                             0.38f to Color.Transparent,
                             startY = 0f,
                             endY = heightPx,
@@ -705,9 +854,13 @@ fun Modifier.helioxSurfaceOverlay(
                         Brush.linearGradient(
                             colors =
                                 listOf(
-                                    Color.White.copy(alpha = if (isDark) 0.48f else 0.78f),
-                                    resolvedAccent.copy(alpha = if (isDark) 0.24f else 0.30f),
-                                    Color.Black.copy(alpha = if (isDark) 0.30f else 0.12f),
+                                    Color.White.copy(alpha = if (isDark) HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark else 0.78f),
+                                    resolvedAccent.copy(alpha = if (isDark) 0.18f else 0.30f),
+                                    if (isDark) {
+                                        Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark)
+                                    } else {
+                                        Color.Black.copy(alpha = 0.12f)
+                                    },
                                 ),
                             start = Offset.Zero,
                             end = Offset(widthPx, heightPx),
@@ -717,6 +870,9 @@ fun Modifier.helioxSurfaceOverlay(
                         drawContent()
                         clipPath(clipPath) {
                             drawRect(brush = topSheen)
+                            if (trueBlackOverlayGlow != null) {
+                                drawRect(brush = trueBlackOverlayGlow)
+                            }
                         }
                         drawPath(path = clipPath, brush = rimBrush, style = Stroke(width = strokeWidth))
                     }
@@ -724,8 +880,8 @@ fun Modifier.helioxSurfaceOverlay(
 
                 UiSurfaceStyle.LIQUID_GLASS -> {
                     val specularColor =
-                        if (usePresetAccent) {
-                            lerp(Color.White, resolvedAccent, 0.14f)
+                        if (usePresetAccent || effectivePureBlack) {
+                            lerp(Color.White, resolvedAccent, 0.18f)
                         } else {
                             palette.specularTint
                         }
@@ -733,7 +889,7 @@ fun Modifier.helioxSurfaceOverlay(
                         Brush.linearGradient(
                             colors =
                                 listOf(
-                                    Color.White.copy(alpha = if (isDark) 0.08f else 0.20f),
+                                    Color.White.copy(alpha = if (effectivePureBlack && isDark) 0.05f else if (isDark) 0.08f else 0.20f),
                                     Color.Transparent,
                                 ),
                             start = Offset.Zero,
@@ -743,9 +899,13 @@ fun Modifier.helioxSurfaceOverlay(
                         Brush.linearGradient(
                             colors =
                                 listOf(
-                                    Color.White.copy(alpha = if (isDark) 0.40f else 0.72f),
-                                    specularColor.copy(alpha = if (isDark) 0.16f else 0.26f),
-                                    Color.Black.copy(alpha = if (isDark) 0.32f else 0.14f),
+                                    Color.White.copy(alpha = if (isDark) HelioxDesignTokens.Colors.GlassRimTopLeftAlphaDark else 0.72f),
+                                    specularColor.copy(alpha = if (isDark) 0.10f else 0.26f),
+                                    if (isDark) {
+                                        Color.White.copy(alpha = HelioxDesignTokens.Colors.GlassRimBottomRightAlphaDark)
+                                    } else {
+                                        Color.Black.copy(alpha = 0.14f)
+                                    },
                                 ),
                             start = Offset.Zero,
                             end = Offset(widthPx, heightPx),
@@ -755,6 +915,9 @@ fun Modifier.helioxSurfaceOverlay(
                         drawContent()
                         clipPath(clipPath) {
                             drawRect(brush = glassWash)
+                            if (trueBlackOverlayGlow != null) {
+                                drawRect(brush = trueBlackOverlayGlow)
+                            }
                             drawRect(brush = noiseBrush)
                         }
                         drawPath(path = clipPath, brush = rimBrush, style = Stroke(width = strokeWidth))

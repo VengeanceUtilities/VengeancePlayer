@@ -7,12 +7,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -23,26 +19,34 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.UiSurfaceStyle
 import moe.rukamori.archivetune.playback.VengeanceAudioBassAnalyzer
@@ -52,15 +56,20 @@ import kotlin.math.sin
 
 private val DisabledBassFlow = MutableStateFlow(0f)
 
-@Immutable
-data class CoverStageMotion(
-    val gyroX: Float = 0f,
-    val gyroY: Float = 0f,
-    val bassLevel: Float = 0f,
-    val activeStrength: Float = 0f,
+@Stable
+class CoverStageMotion(
+    private val gyroXState: State<Float>,
+    private val gyroYState: State<Float>,
+    private val bassLevelState: State<Float>,
+    private val activeStrengthState: State<Float>,
     val accentColor: Color = Color.Unspecified,
     val secondaryColor: Color = Color.Unspecified,
-)
+) {
+    val gyroX: Float get() = gyroXState.value
+    val gyroY: Float get() = gyroYState.value
+    val bassLevel: Float get() = bassLevelState.value
+    val activeStrength: Float get() = activeStrengthState.value
+}
 
 val LocalCoverStageMotion = staticCompositionLocalOf<CoverStageMotion?> { null }
 
@@ -100,7 +109,7 @@ private const val BASS_AURA_AGSL = """
 /**
  * Modular portrait cover stage providing audio-reactive ambient Beat-Glow,
  * rolling auto-centered Gyro 3D tilt & specular reflection state, and zero-overhead
- * lifecycle/toggle pausing.
+ * draw/layer-phase updates without frame-rate recompositions.
  */
 @Composable
 fun CoverStageWithBassAura(
@@ -123,6 +132,7 @@ fun CoverStageWithBassAura(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current.density
+    val lifecycleOwner = LocalLifecycleOwner.current
     val disableAnimations = LocalAnimationsDisabled.current
     val disableBlur = LocalDisableBlur.current
     val effectiveStyle = rememberEffectiveUiSurfaceStyle()
@@ -133,45 +143,56 @@ fun CoverStageWithBassAura(
         remember(bassActive) {
             if (bassActive) VengeanceAudioBassAnalyzer.bassLevel else DisabledBassFlow
         }
-    val rawBass by bassFlow.collectAsStateWithLifecycle()
-
-    val smoothedBass by animateFloatAsState(
-        targetValue = if (bassActive) rawBass else 0f,
-        animationSpec = tween(durationMillis = if (disableAnimations) 0 else 85),
-        label = "coverAuraBass",
-    )
-
-    val auraStrength by animateFloatAsState(
-        targetValue = if (bassActive) 1f else 0f,
-        animationSpec = tween(durationMillis = if (disableAnimations) 0 else 360),
-        label = "coverAuraStrength",
-    )
-
-    val auraPhase =
-        if (bassActive && isPlaying && !disableAnimations) {
-            val transition = rememberInfiniteTransition(label = "coverAuraPhase")
-            transition.animateFloat(
-                initialValue = 0f,
-                targetValue = 6.2831855f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 7200, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                label = "coverAuraPhaseValue",
-            ).value
-        } else {
-            0f
+    val smoothedBassAnim = remember { Animatable(0f) }
+    LaunchedEffect(bassActive, bassFlow, disableAnimations, lifecycleOwner) {
+        if (!bassActive) {
+            if (disableAnimations) smoothedBassAnim.snapTo(0f) else smoothedBassAnim.animateTo(0f, tween(85))
+            return@LaunchedEffect
         }
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            bassFlow.collectLatest { level ->
+                if (disableAnimations) {
+                    smoothedBassAnim.snapTo(level)
+                } else {
+                    smoothedBassAnim.animateTo(level, tween(85))
+                }
+            }
+        }
+    }
+    val smoothedBassState = smoothedBassAnim.asState()
 
-    var targetGyroX by remember { mutableFloatStateOf(0f) }
-    var targetGyroY by remember { mutableFloatStateOf(0f) }
+    val auraStrengthState =
+        animateFloatAsState(
+            targetValue = if (bassActive) 1f else 0f,
+            animationSpec = tween(durationMillis = if (disableAnimations) 0 else 360),
+            label = "coverAuraStrength",
+        )
+
+    val auraPhaseState = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(bassActive, isPlaying, disableAnimations, lifecycleOwner) {
+        if (!bassActive || !isPlaying || disableAnimations) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var lastNanos = 0L
+            while (isActive) {
+                withFrameNanos { frameNanos ->
+                    if (lastNanos != 0L) {
+                        val dtSeconds = ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
+                        auraPhaseState.floatValue = (auraPhaseState.floatValue + dtSeconds * 0.87266463f) % 31.415927f
+                    }
+                    lastNanos = frameNanos
+                }
+            }
+        }
+    }
+
+    val targetGyroFlow = remember { MutableStateFlow(0L) }
+    val gyroXAnim = remember { Animatable(0f) }
+    val gyroYAnim = remember { Animatable(0f) }
 
     val gyroSensorEnabled = bassActive && enableGyroTilt && !disableAnimations
     DisposableEffect(context, gyroSensorEnabled) {
         if (!gyroSensorEnabled) {
-            targetGyroX = 0f
-            targetGyroY = 0f
+            targetGyroFlow.value = 0L
             onDispose { }
         } else {
             val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
@@ -189,6 +210,8 @@ fun CoverStageWithBassAura(
                 var hasBaseline = false
                 var baseX = 0f
                 var baseY = 0f
+                var filteredX = 0f
+                var filteredY = 0f
                 val rotationMatrix = FloatArray(9)
                 val orientation = FloatArray(3)
 
@@ -219,8 +242,10 @@ fun CoverStageWithBassAura(
 
                             val clampedX = ((rawX - baseX) * 14f).coerceIn(-5.5f, 5.5f)
                             val clampedY = ((rawY - baseY) * 14f).coerceIn(-5.5f, 5.5f)
-                            targetGyroX += (clampedX - targetGyroX) * 0.16f
-                            targetGyroY += (clampedY - targetGyroY) * 0.16f
+                            filteredX += (clampedX - filteredX) * 0.16f
+                            filteredY += (clampedY - filteredY) * 0.16f
+                            targetGyroFlow.value =
+                                (filteredX.toRawBits().toLong() shl 32) or (filteredY.toRawBits().toLong() and 0xffffffffL)
                         }
 
                         override fun onAccuracyChanged(
@@ -237,16 +262,28 @@ fun CoverStageWithBassAura(
         }
     }
 
-    val animatedGyroX by animateFloatAsState(
-        targetValue = if (gyroSensorEnabled) targetGyroX else 0f,
-        animationSpec = tween(durationMillis = if (disableAnimations) 0 else 110),
-        label = "coverGyroX",
-    )
-    val animatedGyroY by animateFloatAsState(
-        targetValue = if (gyroSensorEnabled) targetGyroY else 0f,
-        animationSpec = tween(durationMillis = if (disableAnimations) 0 else 110),
-        label = "coverGyroY",
-    )
+    LaunchedEffect(gyroSensorEnabled, disableAnimations, lifecycleOwner) {
+        if (!gyroSensorEnabled) {
+            if (disableAnimations) {
+                gyroXAnim.snapTo(0f)
+                gyroYAnim.snapTo(0f)
+            } else {
+                gyroXAnim.animateTo(0f, tween(110))
+                gyroYAnim.animateTo(0f, tween(110))
+            }
+            return@LaunchedEffect
+        }
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            targetGyroFlow.collectLatest { packed ->
+                val targetX = Float.fromBits((packed ushr 32).toInt())
+                val targetY = Float.fromBits(packed.toInt())
+                gyroXAnim.snapTo(gyroXAnim.value + (targetX - gyroXAnim.value) * 0.45f)
+                gyroYAnim.snapTo(gyroYAnim.value + (targetY - gyroYAnim.value) * 0.45f)
+            }
+        }
+    }
+    val animatedGyroXState = gyroXAnim.asState()
+    val animatedGyroYState = gyroYAnim.asState()
 
     val agslShader =
         remember {
@@ -258,18 +295,25 @@ fun CoverStageWithBassAura(
         }
 
     val stageMotion =
-        remember(animatedGyroX, animatedGyroY, smoothedBass, auraStrength, accentColor, secondaryColor) {
+        remember(
+            accentColor,
+            secondaryColor,
+            animatedGyroXState,
+            animatedGyroYState,
+            smoothedBassState,
+            auraStrengthState,
+        ) {
             CoverStageMotion(
-                gyroX = animatedGyroX,
-                gyroY = animatedGyroY,
-                bassLevel = smoothedBass,
-                activeStrength = auraStrength,
+                gyroXState = animatedGyroXState,
+                gyroYState = animatedGyroYState,
+                bassLevelState = smoothedBassState,
+                activeStrengthState = auraStrengthState,
                 accentColor = accentColor,
                 secondaryColor = secondaryColor,
             )
         }
 
-    var dragAccumulatedX by remember { mutableFloatStateOf(0f) }
+    val dragAccumulatedXState = remember { mutableFloatStateOf(0f) }
 
     val gestureModifier =
         if (enableInternalGestures) {
@@ -287,121 +331,175 @@ fun CoverStageWithBassAura(
                     )
                 }.pointerInput(onSwipeNext, onSwipePrevious) {
                     detectHorizontalDragGestures(
-                        onDragStart = { dragAccumulatedX = 0f },
-                        onHorizontalDrag = { _, dragAmount -> dragAccumulatedX += dragAmount },
+                        onDragStart = { dragAccumulatedXState.floatValue = 0f },
+                        onHorizontalDrag = { _, dragAmount -> dragAccumulatedXState.floatValue += dragAmount },
                         onDragEnd = {
-                            if (dragAccumulatedX < -120f) {
+                            val dragX = dragAccumulatedXState.floatValue
+                            if (dragX < -120f) {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 onSwipeNext()
-                            } else if (dragAccumulatedX > 120f) {
+                            } else if (dragX > 120f) {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 onSwipePrevious()
                             }
-                            dragAccumulatedX = 0f
+                            dragAccumulatedXState.floatValue = 0f
                         },
-                        onDragCancel = { dragAccumulatedX = 0f },
+                        onDragCancel = { dragAccumulatedXState.floatValue = 0f },
                     )
                 }
         } else {
             Modifier
         }
 
+    val useAgsl =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            agslShader != null &&
+            !disableAnimations &&
+            !disableBlur &&
+            effectiveStyle != UiSurfaceStyle.MATTE
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.then(gestureModifier),
     ) {
-        if (auraStrength > 0.01f) {
-            val useAgsl =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    agslShader != null &&
-                    !disableAnimations &&
-                    !disableBlur &&
-                    effectiveStyle != UiSurfaceStyle.MATTE
+        Canvas(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val minDim = min(size.width, size.height)
+                        val maxPrimaryRadius = (minDim * 0.64f).coerceAtLeast(1f)
+                        val maxSecondaryRadius = (minDim * 0.58f).coerceAtLeast(1f)
+                        val agslBrush =
+                            if (useAgsl && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                ShaderBrush(agslShader!!)
+                            } else {
+                                null
+                            }
+                        val fallbackPrimaryBrush =
+                            if (agslBrush == null) {
+                                Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            accentColor,
+                                            accentColor.copy(alpha = 0.28f),
+                                            Color.Transparent,
+                                        ),
+                                    center = Offset.Zero,
+                                    radius = maxPrimaryRadius,
+                                )
+                            } else {
+                                null
+                            }
+                        val fallbackSecondaryBrush =
+                            if (agslBrush == null) {
+                                Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            secondaryColor,
+                                            Color.Transparent,
+                                        ),
+                                    center = Offset.Zero,
+                                    radius = maxSecondaryRadius,
+                                )
+                            } else {
+                                null
+                            }
 
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val centerX = size.width * 0.5f + animatedGyroY * 8f
-                val centerY = size.height * auraCenterYFraction + animatedGyroX * 8f
+                        onDrawBehind {
+                            val strength = auraStrengthState.value
+                            if (strength <= 0.01f) return@onDrawBehind
 
-                if (useAgsl && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val shader = agslShader!!
-                    shader.setFloatUniform("resolution", size.width, size.height)
-                    shader.setFloatUniform("auraCenter", centerX, centerY)
-                    shader.setFloatUniform("time", auraPhase)
-                    shader.setFloatUniform("bass", smoothedBass)
-                    shader.setFloatUniform("intensity", auraStrength)
-                    shader.setFloatUniform(
-                        "colorAccent",
-                        accentColor.red,
-                        accentColor.green,
-                        accentColor.blue,
-                        accentColor.alpha,
-                    )
-                    shader.setFloatUniform(
-                        "colorSecondary",
-                        secondaryColor.red,
-                        secondaryColor.green,
-                        secondaryColor.blue,
-                        secondaryColor.alpha,
-                    )
-                    drawRect(brush = ShaderBrush(shader))
-                } else {
-                    val minDim = min(size.width, size.height)
-                    val primaryRadius = (minDim * (0.48f + smoothedBass * 0.16f)).coerceAtLeast(1f)
-                    val secondaryRadius = (minDim * (0.44f + smoothedBass * 0.14f)).coerceAtLeast(1f)
-                    val primaryCenter =
-                        Offset(
-                            x = centerX + cos(auraPhase) * minDim * 0.05f,
-                            y = centerY + sin(auraPhase) * minDim * 0.05f,
-                        )
-                    val secondaryCenter =
-                        Offset(
-                            x = centerX - sin(auraPhase * 0.8f) * minDim * 0.06f,
-                            y = centerY + cos(auraPhase * 0.8f) * minDim * 0.06f,
-                        )
+                            val bass = smoothedBassState.value
+                            val phase = auraPhaseState.floatValue
+                            val gyroX = animatedGyroXState.value
+                            val gyroY = animatedGyroYState.value
+                            val centerX = size.width * 0.5f + gyroY * 8f
+                            val centerY = size.height * auraCenterYFraction + gyroX * 8f
 
-                    drawCircle(
-                        brush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(
-                                        accentColor.copy(alpha = (0.28f + smoothedBass * 0.28f) * auraStrength),
-                                        accentColor.copy(alpha = 0.08f * auraStrength),
-                                        Color.Transparent,
-                                    ),
-                                center = primaryCenter,
-                                radius = primaryRadius,
-                            ),
-                        radius = primaryRadius,
-                        center = primaryCenter,
-                    )
-                    drawCircle(
-                        brush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(
-                                        secondaryColor.copy(alpha = (0.20f + smoothedBass * 0.22f) * auraStrength),
-                                        Color.Transparent,
-                                    ),
-                                center = secondaryCenter,
-                                radius = secondaryRadius,
-                            ),
-                        radius = secondaryRadius,
-                        center = secondaryCenter,
-                    )
-                }
-            }
-        }
+                            if (agslBrush != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                val shader = agslShader!!
+                                shader.setFloatUniform("resolution", size.width, size.height)
+                                shader.setFloatUniform("auraCenter", centerX, centerY)
+                                shader.setFloatUniform("time", phase)
+                                shader.setFloatUniform("bass", bass)
+                                shader.setFloatUniform("intensity", strength)
+                                shader.setFloatUniform(
+                                    "colorAccent",
+                                    accentColor.red,
+                                    accentColor.green,
+                                    accentColor.blue,
+                                    accentColor.alpha,
+                                )
+                                shader.setFloatUniform(
+                                    "colorSecondary",
+                                    secondaryColor.red,
+                                    secondaryColor.green,
+                                    secondaryColor.blue,
+                                    secondaryColor.alpha,
+                                )
+                                drawRect(brush = agslBrush)
+                            } else if (fallbackPrimaryBrush != null && fallbackSecondaryBrush != null) {
+                                val primaryCenterX = centerX + cos(phase) * minDim * 0.05f
+                                val primaryCenterY = centerY + sin(phase) * minDim * 0.05f
+                                val secondaryCenterX = centerX - sin(phase * 0.8f) * minDim * 0.06f
+                                val secondaryCenterY = centerY + cos(phase * 0.8f) * minDim * 0.06f
+
+                                val primaryScale = (0.48f + bass * 0.16f) / 0.64f
+                                val secondaryScale = (0.44f + bass * 0.14f) / 0.58f
+                                val primaryAlpha = ((0.28f + bass * 0.28f) * strength).coerceIn(0f, 1f)
+                                val secondaryAlpha = ((0.20f + bass * 0.22f) * strength).coerceIn(0f, 1f)
+
+                                clipRect {
+                                    withTransform({
+                                        translate(left = primaryCenterX, top = primaryCenterY)
+                                        scale(scaleX = primaryScale, scaleY = primaryScale, pivot = Offset.Zero)
+                                    }) {
+                                        drawCircle(
+                                            brush = fallbackPrimaryBrush,
+                                            radius = maxPrimaryRadius,
+                                            center = Offset.Zero,
+                                            alpha = primaryAlpha,
+                                        )
+                                    }
+                                    withTransform({
+                                        translate(left = secondaryCenterX, top = secondaryCenterY)
+                                        scale(scaleX = secondaryScale, scaleY = secondaryScale, pivot = Offset.Zero)
+                                    }) {
+                                        drawCircle(
+                                            brush = fallbackSecondaryBrush,
+                                            radius = maxSecondaryRadius,
+                                            center = Offset.Zero,
+                                            alpha = secondaryAlpha,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+        ) { }
 
         val innerTransformModifier =
-            if (enableInternalGestures && (auraStrength > 0.01f || dragAccumulatedX != 0f || swipeProgress != 0f)) {
-                val baseScale = 1f + smoothedBass * 0.02f * auraStrength
+            if (enableInternalGestures) {
                 Modifier.graphicsLayer {
-                    cameraDistance = 14f * density
-                    translationX = swipeProgress * 40f + dragAccumulatedX * 0.2f
-                    rotationX = animatedGyroX * auraStrength
-                    rotationY = (animatedGyroY + (swipeProgress * 6f)) * auraStrength
-                    scaleX = baseScale
-                    scaleY = baseScale
+                    val strength = auraStrengthState.value
+                    val dragX = dragAccumulatedXState.floatValue
+                    if (strength > 0.01f || dragX != 0f || swipeProgress != 0f) {
+                        val bass = smoothedBassState.value
+                        val baseScale = 1f + bass * 0.02f * strength
+                        cameraDistance = 14f * density
+                        translationX = swipeProgress * 40f + dragX * 0.2f
+                        rotationX = animatedGyroXState.value * strength
+                        rotationY = (animatedGyroYState.value + (swipeProgress * 6f)) * strength
+                        scaleX = baseScale
+                        scaleY = baseScale
+                    } else {
+                        translationX = 0f
+                        rotationX = 0f
+                        rotationY = 0f
+                        scaleX = 1f
+                        scaleY = 1f
+                    }
                 }
             } else {
                 Modifier

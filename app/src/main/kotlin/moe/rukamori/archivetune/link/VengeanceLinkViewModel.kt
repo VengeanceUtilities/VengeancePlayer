@@ -3,12 +3,16 @@ package moe.rukamori.archivetune.link
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.Player
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -19,13 +23,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.extensions.toMediaItem
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import javax.inject.Inject
-import kotlin.math.roundToLong
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -41,6 +42,7 @@ data class VengeanceLinkUiState(
     val isConnecting: Boolean = false,
     val isConnected: Boolean = false,
     val remoteState: VengeanceLinkRemoteState? = null,
+    val pausePcOnHandoff: Boolean = true,
     val statusMessage: String? = null,
     val errorMessage: String? = null,
 )
@@ -49,20 +51,66 @@ data class VengeanceLinkUiState(
 class VengeanceLinkViewModel
     @Inject
     constructor(
+        @ApplicationContext private val appContext: Context,
         private val repository: VengeanceLinkRepository,
     ) : ViewModel() {
         private val _uiState =
             MutableStateFlow(
-                VengeanceLinkUiState(pairing = repository.pairing.value),
+                VengeanceLinkUiState(
+                    pairing = repository.pairing.value,
+                    isConnected = repository.isConnected.value,
+                    remoteState = repository.remoteState.value,
+                    pausePcOnHandoff = repository.pausePcOnHandoff.value,
+                ),
             )
         val uiState: StateFlow<VengeanceLinkUiState> = _uiState.asStateFlow()
 
         private var pollJob: Job? = null
+        private var isPollingRequested: Boolean = false
+        private var isAppForeground: Boolean = true
+
+        private val processLifecycleObserver =
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) {
+                    isAppForeground = true
+                    reconcilePollingState()
+                }
+
+                override fun onStop(owner: LifecycleOwner) {
+                    isAppForeground = false
+                    reconcilePollingState()
+                }
+            }
 
         init {
+            runCatching {
+                val lifecycle = ProcessLifecycleOwner.get().lifecycle
+                isAppForeground = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                lifecycle.addObserver(processLifecycleObserver)
+            }
             viewModelScope.launch {
                 repository.pairing.collect { pairing ->
                     _uiState.update { it.copy(pairing = pairing) }
+                }
+            }
+            viewModelScope.launch {
+                repository.isConnected.collect { connected ->
+                    _uiState.update {
+                        it.copy(
+                            isConnected = connected,
+                            errorMessage = if (connected) null else it.errorMessage,
+                        )
+                    }
+                }
+            }
+            viewModelScope.launch {
+                repository.remoteState.collect { remote ->
+                    _uiState.update { it.copy(remoteState = remote) }
+                }
+            }
+            viewModelScope.launch {
+                repository.pausePcOnHandoff.collect { pausePc ->
+                    _uiState.update { it.copy(pausePcOnHandoff = pausePc) }
                 }
             }
             viewModelScope.launch {
@@ -75,8 +123,26 @@ class VengeanceLinkViewModel
             }
         }
 
+        override fun onCleared() {
+            super.onCleared()
+            pollJob?.cancel()
+            pollJob = null
+            runCatching {
+                ProcessLifecycleOwner.get().lifecycle.removeObserver(processLifecycleObserver)
+            }
+        }
+
         fun setPollingActive(active: Boolean) {
-            if (!active) {
+            isPollingRequested = active
+            reconcilePollingState()
+        }
+
+        fun setPausePcOnHandoff(enabled: Boolean) {
+            repository.setPausePcOnHandoff(enabled)
+        }
+
+        private fun reconcilePollingState() {
+            if (!isPollingRequested || !isAppForeground) {
                 pollJob?.cancel()
                 pollJob = null
                 return
@@ -84,11 +150,15 @@ class VengeanceLinkViewModel
             if (pollJob?.isActive == true) return
             pollJob =
                 viewModelScope.launch {
+                    var didInitialFetch = false
                     while (isActive) {
                         if (repository.pairing.value.isConfigured) {
-                            refreshRemoteState(silent = true)
+                            if (!didInitialFetch || !repository.isStreamingEvents.value) {
+                                fetchAndApplyRemoteState(silent = true)
+                                didInitialFetch = true
+                            }
                         }
-                        delay(2000L)
+                        delay(3000L)
                     }
                 }
         }
@@ -96,7 +166,13 @@ class VengeanceLinkViewModel
         fun scanLocalNetwork() {
             if (_uiState.value.isScanning) return
             viewModelScope.launch {
-                _uiState.update { it.copy(isScanning = true, errorMessage = null, statusMessage = "Scanning local Wi-Fi…") }
+                _uiState.update {
+                    it.copy(
+                        isScanning = true,
+                        errorMessage = null,
+                        statusMessage = appContext.getString(R.string.vlink_status_scanning),
+                    )
+                }
                 val found = repository.discoverDesktopHosts()
                 _uiState.update {
                     it.copy(
@@ -104,9 +180,9 @@ class VengeanceLinkViewModel
                         discoveredHosts = found,
                         statusMessage =
                             if (found.isEmpty()) {
-                                "No PC found — ensure Vengeance Link is enabled in Desktop Settings"
+                                appContext.getString(R.string.vlink_status_no_pc_found)
                             } else {
-                                "Found ${found.size} Desktop device(s)"
+                                appContext.getString(R.string.vlink_status_found_pcs, found.size)
                             },
                     )
                 }
@@ -123,11 +199,12 @@ class VengeanceLinkViewModel
                     .pairWithHostAndSecret(hostInput, secretInput)
                     .fold(
                         onSuccess = { pairing ->
+                            val targetName = pairing.deviceName.ifBlank { pairing.host }
                             _uiState.update {
                                 it.copy(
                                     isConnecting = false,
                                     pairing = pairing,
-                                    statusMessage = "Paired with ${pairing.deviceName.ifBlank { pairing.host }}",
+                                    statusMessage = appContext.getString(R.string.vlink_status_paired_with, targetName),
                                 )
                             }
                             refreshRemoteState(silent = false)
@@ -152,11 +229,12 @@ class VengeanceLinkViewModel
                     .pairWithUri(rawUri)
                     .fold(
                         onSuccess = { pairing ->
+                            val targetName = pairing.deviceName.ifBlank { pairing.host }
                             _uiState.update {
                                 it.copy(
                                     isConnecting = false,
                                     pairing = pairing,
-                                    statusMessage = "Paired with ${pairing.deviceName.ifBlank { pairing.host }}",
+                                    statusMessage = appContext.getString(R.string.vlink_status_paired_with, targetName),
                                 )
                             }
                             refreshRemoteState(silent = false)
@@ -180,7 +258,7 @@ class VengeanceLinkViewModel
                 it.copy(
                     isConnected = false,
                     remoteState = null,
-                    statusMessage = "Disconnected from PC",
+                    statusMessage = appContext.getString(R.string.vlink_status_disconnected),
                     errorMessage = null,
                 )
             }
@@ -188,6 +266,12 @@ class VengeanceLinkViewModel
 
         fun refreshRemoteState(silent: Boolean = false) {
             viewModelScope.launch {
+                fetchAndApplyRemoteState(silent = silent)
+            }
+        }
+
+        private suspend fun fetchAndApplyRemoteState(silent: Boolean) {
+            try {
                 repository
                     .fetchRemoteState()
                     .fold(
@@ -201,6 +285,7 @@ class VengeanceLinkViewModel
                             }
                         },
                         onFailure = { err ->
+                            if (err is CancellationException) throw err
                             _uiState.update {
                                 it.copy(
                                     isConnected = false,
@@ -209,6 +294,8 @@ class VengeanceLinkViewModel
                             }
                         },
                     )
+            } catch (ce: CancellationException) {
+                throw ce
             }
         }
 
@@ -221,7 +308,9 @@ class VengeanceLinkViewModel
                     .sendRemoteControl(action, value)
                     .onSuccess {
                         delay(180L)
-                        refreshRemoteState(silent = true)
+                        if (!repository.isStreamingEvents.value) {
+                            refreshRemoteState(silent = true)
+                        }
                     }.onFailure { err ->
                         _uiState.update { it.copy(isConnected = false, errorMessage = formatFriendlyError(err)) }
                     }
@@ -234,17 +323,20 @@ class VengeanceLinkViewModel
             positionMs: Long,
         ) {
             if (metadata == null) {
-                Toast.makeText(context, "No track playing on phone", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, appContext.getString(R.string.vlink_no_track_phone), Toast.LENGTH_SHORT).show()
                 return
             }
             viewModelScope.launch {
                 repository
                     .sendTrackToPc(metadata, positionMs)
                     .onSuccess {
-                        _uiState.update { it.copy(statusMessage = "Sent \"${metadata.title}\" to PC", errorMessage = null) }
-                        Toast.makeText(context, "Sent \"${metadata.title}\" to PC", Toast.LENGTH_SHORT).show()
+                        val msg = appContext.getString(R.string.vlink_status_sent_to_pc, metadata.title)
+                        _uiState.update { it.copy(statusMessage = msg, errorMessage = null) }
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         delay(350L)
-                        refreshRemoteState(silent = true)
+                        if (!repository.isStreamingEvents.value) {
+                            refreshRemoteState(silent = true)
+                        }
                     }.onFailure { err ->
                         val msg = formatFriendlyError(err)
                         _uiState.update { it.copy(errorMessage = msg) }
@@ -258,58 +350,40 @@ class VengeanceLinkViewModel
             playerConnection: PlayerConnection?,
         ) {
             val remote = _uiState.value.remoteState
-            val track = remote?.track
-            if (playerConnection == null || track == null) {
-                Toast.makeText(context, "No track playing on PC", Toast.LENGTH_SHORT).show()
+            if (playerConnection == null || remote?.track == null) {
+                Toast.makeText(context, appContext.getString(R.string.vlink_no_track_pc), Toast.LENGTH_SHORT).show()
                 return
             }
-            val targetPosMs = (remote.positionSec * 1000.0).roundToLong().coerceAtLeast(0L)
             viewModelScope.launch {
-                try {
-                    val resolvedSong = repository.resolveYouTubeQueueItem(track.id)
-                    if (resolvedSong != null) {
-                        playerConnection.playQueue(ListQueue(items = listOf(resolvedSong.toMediaItem())))
-                    } else if (Regex("^[A-Za-z0-9_-]{11}$").matches(track.id)) {
-                        playerConnection.playQueue(YouTubeQueue(repository.watchEndpointFor(track.id)))
-                    } else {
-                        val query = "${track.artist} ${track.title}".trim()
-                        playerConnection.playFromVoiceSearch(query)
-                    }
-
-                    if (targetPosMs > 1500L) {
-                        repeat(24) {
-                            delay(200L)
-                            val p = playerConnection.player
-                            val ready = p.playbackState == Player.STATE_READY || p.duration > 0L
-                            val sameTrack =
-                                !Regex("^[A-Za-z0-9_-]{11}$").matches(track.id) ||
-                                    playerConnection.mediaMetadata.value?.id == track.id
-                            if (ready && sameTrack) {
-                                p.seekTo(targetPosMs)
-                                return@launch
-                            }
+                repository
+                    .continuePcTrackOnPhone(playerConnection, remote)
+                    .onSuccess { track ->
+                        _uiState.update {
+                            it.copy(
+                                statusMessage = appContext.getString(R.string.vlink_status_continuing_on_phone, track.title),
+                                errorMessage = null,
+                            )
                         }
+                    }.onFailure { err ->
+                        val msg = formatFriendlyError(err)
+                        _uiState.update { it.copy(errorMessage = msg) }
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                     }
-                    _uiState.update { it.copy(statusMessage = "Continuing \"${track.title}\" on phone", errorMessage = null) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    val msg = formatFriendlyError(e)
-                    _uiState.update { it.copy(errorMessage = msg) }
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                }
             }
         }
 
         private fun formatFriendlyError(err: Throwable): String {
+            if (err is PinRateLimitException) {
+                return appContext.getString(R.string.vlink_error_rate_limited, err.retryAfterSec)
+            }
             val msg = err.message.orEmpty()
             return when {
                 msg.contains("timeout", ignoreCase = true) ||
                     msg.contains("EHOSTUNREACH", ignoreCase = true) ||
                     msg.contains("ENETUNREACH", ignoreCase = true) ||
                     msg.contains("Failed to connect", ignoreCase = true) ->
-                    "PC unreachable on local Wi-Fi — check LAN IP & that Vengeance Link is enabled on Desktop"
-                else -> msg.ifBlank { "Vengeance Link connection error" }
+                    appContext.getString(R.string.vlink_error_unreachable)
+                else -> msg.ifBlank { appContext.getString(R.string.vlink_error_generic) }
             }
         }
     }

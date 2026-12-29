@@ -100,8 +100,6 @@ import moe.rukamori.archivetune.constants.LibraryChipOrderKey
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.LyricsBackgroundStyle
 import moe.rukamori.archivetune.constants.LyricsBackgroundStyleKey
-import moe.rukamori.archivetune.constants.MiniPlayerBackgroundStyle
-import moe.rukamori.archivetune.constants.MiniPlayerBackgroundStyleKey
 import moe.rukamori.archivetune.constants.BeatGlowEnabledKey
 import moe.rukamori.archivetune.constants.NavigationBarBackgroundStyle
 import moe.rukamori.archivetune.constants.NavigationBarBackgroundStyleKey
@@ -227,11 +225,6 @@ fun AppearanceSettings(navController: NavController) {
             LyricsBackgroundStyleKey,
             defaultValue = LyricsBackgroundStyle.DEFAULT,
         )
-    val (miniPlayerBackground, onMiniPlayerBackgroundChange) =
-        rememberEnumPreference(
-            MiniPlayerBackgroundStyleKey,
-            defaultValue = MiniPlayerBackgroundStyle.THEME,
-        )
     val (pureBlack, onPureBlackChange) = rememberPreference(PureBlackKey, defaultValue = false)
     val (uiSurfaceStyle, onUiSurfaceStyleChange) =
         rememberEnumPreference(
@@ -248,16 +241,6 @@ fun AppearanceSettings(navController: NavController) {
             NavigationBarModeKey,
             defaultValue = NavigationBarMode.CONNECTED,
         )
-    val onMiniPlayerBackgroundSelected = remember(glassConfirmationViewModel, onMiniPlayerBackgroundChange) {
-        { style: MiniPlayerBackgroundStyle ->
-            if (style == MiniPlayerBackgroundStyle.GLASS) {
-                glassConfirmationViewModel.requestConfirmation(GlassStyleTarget.MINI_PLAYER)
-            } else {
-                glassConfirmationViewModel.cancelConfirmation()
-                onMiniPlayerBackgroundChange(style)
-            }
-        }
-    }
     val onNavigationBarBackgroundSelected = remember(glassConfirmationViewModel, onNavigationBarBackgroundChange) {
         { style: NavigationBarBackgroundStyle ->
             if (style == NavigationBarBackgroundStyle.GLASS) {
@@ -271,10 +254,9 @@ fun AppearanceSettings(navController: NavController) {
     val onCancelGlass = remember(glassConfirmationViewModel) {
         glassConfirmationViewModel::cancelConfirmation
     }
-    val onApplyGlass = remember(glassConfirmationViewModel, onMiniPlayerBackgroundChange, onNavigationBarBackgroundChange) {
+    val onApplyGlass = remember(glassConfirmationViewModel, onNavigationBarBackgroundChange) {
         {
             when (glassConfirmationViewModel.confirmSelection()) {
-                GlassStyleTarget.MINI_PLAYER -> onMiniPlayerBackgroundChange(MiniPlayerBackgroundStyle.GLASS)
                 GlassStyleTarget.NAVIGATION_BAR -> onNavigationBarBackgroundChange(NavigationBarBackgroundStyle.GLASS)
                 null -> Unit
             }
@@ -424,23 +406,11 @@ fun AppearanceSettings(navController: NavController) {
         PlayerBackgroundStyle.entries.filter {
             it != PlayerBackgroundStyle.BLUR || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         }
-    val availableMiniPlayerBackgroundStyles =
-        remember {
-            MiniPlayerBackgroundStyle.entries.filter {
-                it != MiniPlayerBackgroundStyle.GLASS || isGlassBackgroundSupported
-            }
-        }
     val availableNavigationBarBackgroundStyles =
         remember {
             NavigationBarBackgroundStyle.entries.filter {
                 it != NavigationBarBackgroundStyle.GLASS || isGlassBackgroundSupported
             }
-        }
-    val displayedMiniPlayerBackground =
-        if (miniPlayerBackground == MiniPlayerBackgroundStyle.GLASS && !isGlassBackgroundSupported) {
-            MiniPlayerBackgroundStyle.BLUR
-        } else {
-            miniPlayerBackground
         }
     val displayedNavigationBarBackground =
         if (navigationBarBackground == NavigationBarBackgroundStyle.GLASS && !isGlassBackgroundSupported) {
@@ -1015,26 +985,6 @@ fun AppearanceSettings(navController: NavController) {
                         title = { Text(stringResource(R.string.customized_background)) },
                         icon = { Icon(painterResource(R.drawable.image), null) },
                         onClick = { navController.navigate("customize_background") },
-                    )
-                }
-
-                item {
-                    ListPreference(
-                        title = { Text(stringResource(R.string.mini_player_background_style)) },
-                        icon = { Icon(painterResource(R.drawable.gradient), null) },
-                        selectedValue = displayedMiniPlayerBackground,
-                        values = availableMiniPlayerBackgroundStyles,
-                        onValueSelected = onMiniPlayerBackgroundSelected,
-                        valueText = {
-                            when (it) {
-                                MiniPlayerBackgroundStyle.THEME -> stringResource(R.string.follow_theme)
-                                MiniPlayerBackgroundStyle.GRADIENT -> stringResource(R.string.gradient)
-                                MiniPlayerBackgroundStyle.GLOW -> stringResource(R.string.glow)
-                                MiniPlayerBackgroundStyle.ACRYLIC -> stringResource(R.string.acrylic)
-                                MiniPlayerBackgroundStyle.BLUR -> stringResource(R.string.blur)
-                                MiniPlayerBackgroundStyle.GLASS -> stringResource(R.string.glass)
-                            }
-                        },
                     )
                 }
 

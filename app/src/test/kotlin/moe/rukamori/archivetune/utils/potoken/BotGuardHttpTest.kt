@@ -69,6 +69,28 @@ class BotGuardHttpTest {
         }
 
     @Test
+    fun forwardsSetCookieAcrossYouTubeRedirectHops() =
+        runBlocking {
+            val google =
+                FakeGoogle { request ->
+                    val cookie = request.header("Cookie").orEmpty()
+                    if ("__Secure-YEC=token123" in cookie) {
+                        ok(request, "challenge page")
+                    } else {
+                        redirect(request, CHALLENGE_PAGE_URL)
+                            .newBuilder()
+                            .header("Set-Cookie", "__Secure-YEC=token123; Path=/; Domain=.youtube.com")
+                            .build()
+                    }
+                }
+
+            assertEquals("challenge page", google.botGuardHttp().fetch(CHALLENGE_PAGE_URL))
+            assertEquals(2, google.requests.size)
+            assertTrue(google.requests[1].header("Cookie").orEmpty().contains("SOCS=CAE="))
+            assertTrue(google.requests[1].header("Cookie").orEmpty().contains("__Secure-YEC=token123"))
+        }
+
+    @Test
     fun declaresConsentChoiceOnlyToYouTube() =
         runBlocking {
             val google = FakeGoogle { request -> ok(request, "ok") }

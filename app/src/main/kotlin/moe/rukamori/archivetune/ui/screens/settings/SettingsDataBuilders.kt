@@ -136,8 +136,8 @@ fun buildSettingsContent(
         SettingsItem(
             key = "vengeance_link",
             icon = painterResource(R.drawable.link),
-            title = "Vengeance Link",
-            subtitle = "LAN remote & 1-tap handoff with Vengeance Desktop",
+            title = stringResource(R.string.vlink_title),
+            subtitle = stringResource(R.string.vlink_settings_subtitle),
             accentColor = MaterialTheme.colorScheme.primary,
             onClick = { navController.navigate("settings/vengeance_link") },
         )

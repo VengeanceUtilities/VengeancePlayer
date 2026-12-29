@@ -7,6 +7,11 @@
 
 package moe.rukamori.archivetune.ui.screens.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -31,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -584,12 +590,29 @@ fun PlayerSettings(navController: NavController) {
                 }
 
                 item {
+                    val settingsContext = LocalContext.current
+                    val bluetoothPermissionLauncher =
+                        rememberLauncherForActivityResult(
+                            contract = ActivityResultContracts.RequestPermission(),
+                        ) { _ -> }
                     SwitchPreference(
                         title = { Text(stringResource(R.string.auto_start_on_bluetooth)) },
                         description = stringResource(R.string.auto_start_on_bluetooth_desc),
                         icon = { Icon(painterResource(R.drawable.bluetooth), null) },
                         checked = autoStartOnBluetooth,
-                        onCheckedChange = onAutoStartOnBluetoothChange,
+                        onCheckedChange = { enabled ->
+                            onAutoStartOnBluetoothChange(enabled)
+                            if (
+                                enabled &&
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                ContextCompat.checkSelfPermission(
+                                    settingsContext,
+                                    Manifest.permission.BLUETOOTH_CONNECT,
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                            }
+                        },
                     )
                 }
             }

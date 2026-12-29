@@ -59,6 +59,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.link.VengeanceLinkViewModel
 import moe.rukamori.archivetune.ui.player.HelioxPlayerHaptics
 import moe.rukamori.archivetune.ui.vengeance.HelioxDesignTokens
+import moe.rukamori.archivetune.ui.vengeance.LocalPureBlack
 import moe.rukamori.archivetune.ui.vengeance.UiSurfaceRole
 import moe.rukamori.archivetune.ui.vengeance.helioxSurface
 import moe.rukamori.archivetune.utils.makeTimeString
@@ -86,6 +88,7 @@ fun VengeanceLinkScreen(
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val haptic = LocalHapticFeedback.current
+    val pureBlack = LocalPureBlack.current
     val uiState by viewModel.uiState.collectAsState()
     val phoneMetadata by (playerConnection?.mediaMetadata?.collectAsState() ?: remember { mutableStateOf(null) })
 
@@ -112,13 +115,13 @@ fun VengeanceLinkScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Vengeance Link",
+                            text = stringResource(R.string.vlink_title),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "LAN Remote & 1-Tap Handoff",
+                            text = stringResource(R.string.vlink_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -128,7 +131,7 @@ fun VengeanceLinkScreen(
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             painter = painterResource(R.drawable.arrow_back),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.vlink_back),
                         )
                     }
                 },
@@ -136,7 +139,7 @@ fun VengeanceLinkScreen(
                     IconButton(onClick = { viewModel.refreshRemoteState(silent = false) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = "Refresh",
+                            contentDescription = stringResource(R.string.vlink_refresh),
                         )
                     }
                 },
@@ -200,12 +203,16 @@ fun VengeanceLinkScreen(
             if (uiState.pairing.isConfigured) {
                 Surface(
                     shape = cardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
+                    color = Color.Transparent,
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .clip(cardShape)
-                            .helioxSurface(shape = cardShape, role = UiSurfaceRole.CARD),
+                            .helioxSurface(
+                                shape = cardShape,
+                                role = UiSurfaceRole.CARD,
+                                pureBlack = pureBlack,
+                            ),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -223,7 +230,12 @@ fun VengeanceLinkScreen(
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = if (uiState.isConnected) "Connected (${uiState.pairing.host}:${uiState.pairing.port})" else "Offline / Reconnecting…",
+                                    text =
+                                        if (uiState.isConnected) {
+                                            stringResource(R.string.vlink_connected_host, uiState.pairing.host, uiState.pairing.port)
+                                        } else {
+                                            stringResource(R.string.vlink_reconnecting)
+                                        },
                                     style = MaterialTheme.typography.bodySmall,
                                     color =
                                         if (uiState.isConnected) {
@@ -234,7 +246,7 @@ fun VengeanceLinkScreen(
                                 )
                             }
                             OutlinedButton(onClick = { viewModel.disconnect() }) {
-                                Text("Unpair")
+                                Text(stringResource(R.string.vlink_unpair))
                             }
                         }
 
@@ -281,7 +293,12 @@ fun VengeanceLinkScreen(
                             }
                         } else {
                             Text(
-                                text = if (uiState.isConnected) "Nothing playing on Desktop" else "Waiting for Desktop player state…",
+                                text =
+                                    if (uiState.isConnected) {
+                                        stringResource(R.string.vlink_nothing_playing_pc)
+                                    } else {
+                                        stringResource(R.string.vlink_waiting_pc_state)
+                                    },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -299,7 +316,7 @@ fun VengeanceLinkScreen(
                                 },
                                 enabled = uiState.isConnected,
                             ) {
-                                Icon(painterResource(R.drawable.skip_previous), contentDescription = "Previous")
+                                Icon(painterResource(R.drawable.skip_previous), contentDescription = stringResource(R.string.vlink_previous))
                             }
                             Button(
                                 onClick = {
@@ -310,10 +327,14 @@ fun VengeanceLinkScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(if (remote?.isPlaying == true) R.drawable.pause else R.drawable.play),
-                                    contentDescription = "Play / Pause",
+                                    contentDescription = stringResource(R.string.vlink_play_pause_desc),
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (remote?.isPlaying == true) "Pause PC" else "Play PC")
+                                Text(
+                                    stringResource(
+                                        if (remote?.isPlaying == true) R.string.vlink_pause_pc else R.string.vlink_play_pc,
+                                    ),
+                                )
                             }
                             FilledTonalIconButton(
                                 onClick = {
@@ -322,7 +343,7 @@ fun VengeanceLinkScreen(
                                 },
                                 enabled = uiState.isConnected,
                             ) {
-                                Icon(painterResource(R.drawable.skip_next), contentDescription = "Next")
+                                Icon(painterResource(R.drawable.skip_next), contentDescription = stringResource(R.string.vlink_next))
                             }
                         }
 
@@ -333,7 +354,7 @@ fun VengeanceLinkScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text("PC Volume", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.vlink_pc_volume), style = MaterialTheme.typography.labelLarge)
                                 Text(
                                     text = "${volDrag.roundToInt()}%",
                                     style = MaterialTheme.typography.labelLarge,
@@ -358,9 +379,13 @@ fun VengeanceLinkScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("PC Gaming HUD Overlay", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                                 Text(
-                                    text = "Show or hide Desktop overlay (${remote?.hudLayout ?: "standard"})",
+                                    stringResource(R.string.vlink_hud_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.vlink_hud_desc, remote?.hudLayout ?: "standard"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -380,22 +405,51 @@ fun VengeanceLinkScreen(
                 // 1-Tap Handoff Card
                 Surface(
                     shape = cardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
+                    color = Color.Transparent,
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .clip(cardShape)
-                            .helioxSurface(shape = cardShape, role = UiSurfaceRole.CARD),
+                            .helioxSurface(
+                                shape = cardShape,
+                                role = UiSurfaceRole.CARD,
+                                pureBlack = pureBlack,
+                            ),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = "1-Tap Track Handoff",
+                            text = stringResource(R.string.vlink_handoff_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = stringResource(R.string.vlink_pause_pc_on_handoff),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.vlink_pause_pc_on_handoff_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = uiState.pausePcOnHandoff,
+                                onCheckedChange = {
+                                    HelioxPlayerHaptics.performScrubStart(haptic)
+                                    viewModel.setPausePcOnHandoff(it)
+                                },
+                            )
+                        }
                         Button(
                             onClick = {
                                 HelioxPlayerHaptics.performPlayPause(haptic)
@@ -409,8 +463,8 @@ fun VengeanceLinkScreen(
                                 text =
                                     phoneMetadata?.let {
                                         val posLabel = makeTimeString(playerConnection?.player?.currentPosition ?: 0L)
-                                        "Send to PC: ${it.title} ($posLabel)"
-                                    } ?: "No track playing on Phone",
+                                        stringResource(R.string.vlink_send_to_pc_track, it.title, posLabel)
+                                    } ?: stringResource(R.string.vlink_no_track_phone),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -427,8 +481,8 @@ fun VengeanceLinkScreen(
                                 text =
                                     remote?.track?.let {
                                         val posLabel = makeTimeString((remote.positionSec * 1000).roundToLong())
-                                        "Continue on Phone: ${it.title} ($posLabel)"
-                                    } ?: "No track playing on PC",
+                                        stringResource(R.string.vlink_continue_on_phone_track, it.title, posLabel)
+                                    } ?: stringResource(R.string.vlink_no_track_pc),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -440,12 +494,16 @@ fun VengeanceLinkScreen(
             // Pair / Discovery Card
             Surface(
                 shape = cardShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
+                color = Color.Transparent,
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .clip(cardShape)
-                        .helioxSurface(shape = cardShape, role = UiSurfaceRole.CARD),
+                        .helioxSurface(
+                            shape = cardShape,
+                            role = UiSurfaceRole.CARD,
+                            pureBlack = pureBlack,
+                        ),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -458,12 +516,19 @@ fun VengeanceLinkScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (uiState.pairing.isConfigured) "Pair Another PC" else "Connect to Vengeance Desktop",
+                                text =
+                                    stringResource(
+                                        if (uiState.pairing.isConfigured) {
+                                            R.string.vlink_pair_another_pc
+                                        } else {
+                                            R.string.vlink_connect_desktop
+                                        },
+                                    ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "Enable Vengeance Link in Desktop Settings -> Integrations, then scan QR or enter PIN",
+                                text = stringResource(R.string.vlink_pair_instructions),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -477,7 +542,11 @@ fun VengeanceLinkScreen(
                         ) {
                             Icon(painterResource(R.drawable.wifi), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (uiState.isScanning) "Scanning…" else "Scan Wi-Fi")
+                            Text(
+                                stringResource(
+                                    if (uiState.isScanning) R.string.vlink_scanning_wifi else R.string.vlink_scan_wifi,
+                                ),
+                            )
                         }
                         OutlinedButton(
                             onClick = {
@@ -486,13 +555,17 @@ fun VengeanceLinkScreen(
                                 if (text.startsWith("vengeance-link://", ignoreCase = true)) {
                                     viewModel.pairWithUri(text)
                                 } else {
-                                    Toast.makeText(context, "Copy a vengeance-link://pair URI first", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.vlink_copy_uri_first),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
                                 }
                             },
                         ) {
                             Icon(painterResource(R.drawable.link), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Paste QR Link")
+                            Text(stringResource(R.string.vlink_paste_qr_link))
                         }
                     }
 
@@ -513,16 +586,16 @@ fun VengeanceLinkScreen(
                     OutlinedTextField(
                         value = hostInput,
                         onValueChange = { hostInput = it },
-                        label = { Text("Desktop IP : Port") },
-                        placeholder = { Text("e.g. 192.168.1.42:38474") },
+                        label = { Text(stringResource(R.string.vlink_host_label)) },
+                        placeholder = { Text(stringResource(R.string.vlink_host_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = secretInput,
                         onValueChange = { secretInput = it },
-                        label = { Text("6-Digit PIN or Session Token") },
-                        placeholder = { Text("Shown next to Desktop QR Code") },
+                        label = { Text(stringResource(R.string.vlink_secret_label)) },
+                        placeholder = { Text(stringResource(R.string.vlink_secret_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -531,7 +604,11 @@ fun VengeanceLinkScreen(
                         enabled = !uiState.isConnecting && hostInput.isNotBlank() && secretInput.isNotBlank(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(if (uiState.isConnecting) "Connecting…" else "Connect & Pair")
+                        Text(
+                            stringResource(
+                                if (uiState.isConnecting) R.string.vlink_connecting else R.string.vlink_connect_and_pair,
+                            ),
+                        )
                     }
                 }
             }

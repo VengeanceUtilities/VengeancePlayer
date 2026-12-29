@@ -74,6 +74,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -301,12 +302,21 @@ fun LyricsEnhanced(
         onDispose { player.removeListener(listener) }
     }
 
-    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced) {
+    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced, isPlaying) {
         if (!isSynced) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             lyricsRenderViewModel.onPlaybackPositionChanged(
                 latestSliderPositionProvider.value() ?: player.currentPosition,
             )
+            if (!isPlaying) {
+                snapshotFlow { latestSliderPositionProvider.value() }
+                    .collect { sliderPosition ->
+                        if (sliderPosition != null) {
+                            lyricsRenderViewModel.onPlaybackPositionChanged(sliderPosition)
+                        }
+                    }
+                return@repeatOnLifecycle
+            }
             while (isActive) {
                 withFrameNanos { frameTimeNanos ->
                     val sliderPosition = latestSliderPositionProvider.value()

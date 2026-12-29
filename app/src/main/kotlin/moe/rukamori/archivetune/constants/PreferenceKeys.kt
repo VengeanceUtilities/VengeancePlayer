@@ -138,7 +138,6 @@ val BlurRadiusKey = floatKey("blurRadius")
 val BackdropEnabledKey = booleanKey("backdropEnabled")
 val BackdropBlurAmountKey = intKey("backdropBlurAmount")
 val MiniPlayerLastAnchorKey = intKey("miniPlayerLastAnchor")
-val MiniPlayerBackgroundStyleKey = stringKey("miniPlayerBackgroundStyle")
 val NavigationBarBackgroundStyleKey = stringKey("navigationBarBackgroundStyle")
 val NavigationBarModeKey = stringKey("navigationBarMode")
 val UiSurfaceStyleKey = stringKey("uiSurfaceStyle")
@@ -764,15 +763,6 @@ enum class LyricsBackgroundStyle {
             this == CUSTOM -> DEFAULT
             else -> this
         }
-}
-
-enum class MiniPlayerBackgroundStyle {
-    THEME,
-    GRADIENT,
-    GLOW,
-    ACRYLIC,
-    BLUR,
-    GLASS,
 }
 
 enum class NavigationBarBackgroundStyle {
